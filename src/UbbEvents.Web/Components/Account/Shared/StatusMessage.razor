@@ -1,0 +1,40 @@
+﻿@if (!string.IsNullOrEmpty(DisplayMessage))
+{
+    var statusMessageClass = DisplayMessage.StartsWith("Error", StringComparison.Ordinal) ? "danger" : "success";
+    <div class="alert alert-@statusMessageClass" role="alert">
+        @Text(DisplayMessage)
+    </div>
+}
+
+@code {
+    private string? messageFromCookie;
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private string? DisplayMessage => Message ?? messageFromCookie;
+
+    protected override void OnInitialized()
+    {
+        messageFromCookie = HttpContext.Request.Cookies[IdentityRedirectManager.StatusCookieName];
+
+        if (messageFromCookie is not null)
+        {
+            HttpContext.Response.Cookies.Delete(IdentityRedirectManager.StatusCookieName);
+        }
+    }
+
+    private string Text(string message)
+    {
+        var localized = A[message];
+        if (!localized.ResourceNotFound)
+        {
+            return localized.Value;
+        }
+
+        return message.StartsWith("Error:", StringComparison.Ordinal) ? message["Error:".Length..].Trim() : message;
+    }
+}

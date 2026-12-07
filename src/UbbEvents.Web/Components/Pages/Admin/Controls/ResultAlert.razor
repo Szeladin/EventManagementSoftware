@@ -1,0 +1,19 @@
+﻿@if (Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@((Texts ?? T)[$"Error.{Error}"])</div>
+}
+else if (Message is not null)
+{
+    <div class="alert alert-success" role="status">@Message</div>
+}
+
+@code {
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter]
+    public IStringLocalizer? Texts { get; set; }
+}

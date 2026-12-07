@@ -1,0 +1,14 @@
+﻿.change-compare th[scope="row"] {
+    width: 22%;
+    font-weight: 600;
+}
+
+.change-compare td {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.change-compare__new {
+    background: var(--ubb-bg-soft);
+    font-weight: 600;
+}

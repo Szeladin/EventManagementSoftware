@@ -1,0 +1,70 @@
+﻿@foreach (var block in Blocks())
+{
+    if (block.Kind == BlockKind.Heading)
+    {
+        <h2 class="h3 mt-4 mb-2">@block.Lines[0]</h2>
+    }
+    else if (block.Kind == BlockKind.List)
+    {
+        <ul>
+            @foreach (var line in block.Lines)
+            {
+                <li>@line</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>@string.Join(' ', block.Lines)</p>
+    }
+}
+
+@code {
+    private const string HeadingMark = "## ";
+    private const string ItemMark = "- ";
+
+    [Parameter, EditorRequired]
+    public string Content { get; set; } = "";
+
+    private List<Block> Blocks()
+    {
+        var blocks = new List<Block>();
+        Block? open = null;
+        foreach (var raw in Content.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0)
+            {
+                open = null;
+            }
+            else if (line.StartsWith(HeadingMark, StringComparison.Ordinal))
+            {
+                blocks.Add(new Block(BlockKind.Heading, [line[HeadingMark.Length..].Trim()]));
+                open = null;
+            }
+            else
+            {
+                var isItem = line.StartsWith(ItemMark, StringComparison.Ordinal);
+                var kind = isItem ? BlockKind.List : BlockKind.Paragraph;
+                if (open?.Kind != kind)
+                {
+                    open = new Block(kind, []);
+                    blocks.Add(open);
+                }
+
+                open.Lines.Add(isItem ? line[ItemMark.Length..].Trim() : line);
+            }
+        }
+
+        return blocks;
+    }
+
+    private enum BlockKind
+    {
+        Paragraph,
+        Heading,
+        List,
+    }
+
+    private sealed record Block(BlockKind Kind, List<string> Lines);
+}

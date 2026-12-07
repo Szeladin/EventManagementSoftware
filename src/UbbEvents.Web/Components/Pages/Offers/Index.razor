@@ -1,0 +1,79 @@
+﻿@page "/offers"
+@attribute [Authorize]
+@rendermode RenderModes.Panel
+
+@inject ListMyOffers ListMyOffers
+@inject TimeProvider Time
+
+<PageTitle>@T["Offers.Title"]</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">@T["Offers.Title"]</h1>
+        <p class="text-muted-ubb mb-0">@T["Offers.Lead"]</p>
+    </div>
+    @if (mine?.SubmissionOpen == true)
+    {
+        <a class="btn btn-primary" href="offers/new">@T["Offers.New"]</a>
+    }
+</div>
+
+<ResultAlert Message="@message" />
+
+@if (mine is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    @if (!mine.SubmissionOpen)
+    {
+        <div class="alert alert-info" role="status">@T["Offers.Closed"]</div>
+    }
+
+    @if (mine.Offers.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Offers.Empty"]</p>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var item in mine.Offers)
+            {
+                <div class="card p-3 d-flex flex-row flex-wrap align-items-center gap-3" @key="item.Id">
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            <OfferStatusBadge Status="item.Status" />
+                            @if (item.HasPendingChange)
+                            {
+                                <span class="badge badge-warn">@T["Change.Pending"]</span>
+                            }
+                        </div>
+                        <h2 class="h3 mb-1">@item.Title</h2>
+                        <span class="text-muted-ubb">
+                            @UiLanguage.Pick(item.EditionNamePl, item.EditionNameEn) · @UiLanguage.Pick(item.MainEventNamePl, item.MainEventNameEn)
+                            · @(item.SubmittedAt is DateTimeOffset sent
+                                                            ? T["Offers.SubmittedOn", DateText.Moment(sent, Time)]
+                                                            : T["Offers.UpdatedOn", DateText.Moment(item.UpdatedAt, Time)])
+                        </span>
+                    </div>
+                    <a class="btn btn-outline-primary" href="offers/@item.Id">@T["Offers.Open"]</a>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private MyOffers? mine;
+    private string? message;
+
+    [SupplyParameterFromQuery(Name = "done")]
+    public string? Done { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        mine = await ListMyOffers.ExecuteAsync();
+        message = Done == "deleted" ? T["Offers.Deleted"].Value : null;
+    }
+}

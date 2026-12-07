@@ -1,0 +1,101 @@
+﻿.grid-scroll {
+    overflow-x: auto;
+}
+
+.room-grid {
+    display: grid;
+    grid-auto-rows: minmax(56px, auto);
+    min-width: 1180px;
+    border: 1px solid var(--ubb-border-soft);
+}
+
+.room-grid__corner,
+.room-grid__hour {
+    grid-row: 1;
+    padding: .375rem .5rem;
+    background: var(--ubb-bg-soft);
+    border-bottom: 1px solid var(--ubb-border-soft);
+    color: var(--ubb-text-muted);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.room-grid__hour {
+    border-left: 1px solid var(--ubb-border-soft);
+}
+
+.room-grid__room {
+    grid-column: 1;
+    padding: .5rem;
+    border-bottom: 1px solid var(--ubb-border-soft);
+    overflow-wrap: anywhere;
+}
+
+.room-grid__lane {
+    border-bottom: 1px solid var(--ubb-border-soft);
+    border-left: 1px solid var(--ubb-border-soft);
+}
+
+.room-grid__slot {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 4px 1px;
+    padding: .25rem .5rem;
+    overflow: hidden;
+    background: #e3e9f4;
+    border-left: 4px solid var(--ubb-primary);
+    color: var(--ubb-primary);
+    font-size: .75rem;
+    line-height: 1.25;
+    text-decoration: none;
+    z-index: 1;
+}
+
+a.room-grid__slot:hover,
+a.room-grid__slot:focus-visible {
+    background: #d2dcee;
+}
+
+.room-grid__slot--other {
+    background: #edf0f3;
+    border-left-color: #8a94a1;
+    color: var(--ubb-ink);
+}
+
+.room-grid__slot--warn {
+    background: #fdf1d8;
+    border-left-color: #b97a00;
+    color: #6b4600;
+}
+
+.room-grid__time {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.room-grid__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.grid-key {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: .25rem;
+    vertical-align: -2px;
+    background: #e3e9f4;
+    border-left: 4px solid var(--ubb-primary);
+}
+
+.grid-key--other {
+    background: #edf0f3;
+    border-left-color: #8a94a1;
+}
+
+.grid-key--warn {
+    background: #fdf1d8;
+    border-left-color: #b97a00;
+}

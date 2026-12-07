@@ -1,0 +1,12 @@
+﻿@inject ProgramLink Link
+
+<NavLink href="@href" Match="NavLinkMatch.All">@ChildContent</NavLink>
+
+@code {
+    private string href = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnInitializedAsync() => href = await Link.HrefAsync();
+}

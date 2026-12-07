@@ -1,0 +1,7 @@
+﻿@inject NavigationManager Nav
+
+<a class="skip-link" href="@Url">@L["Nav.SkipToContent"]</a>
+
+@code {
+    private string Url => Nav.ToBaseRelativePath(Nav.Uri).Split('#')[0] + "#main-content";
+}

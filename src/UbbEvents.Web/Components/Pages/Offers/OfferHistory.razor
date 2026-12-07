@@ -1,0 +1,37 @@
+﻿@inject TimeProvider Time
+
+<section class="card p-4" aria-labelledby="d-history">
+    <h2 class="h3 mb-3" id="d-history">@T["History.Title"]</h2>
+    <ol class="list-unstyled mb-0 d-flex flex-column gap-2">
+        @foreach (var item in Items.Reverse())
+        {
+            <li>
+                <span class="fw-semibold">@T[$"History.{item.Action}"]</span>
+                <span class="text-muted-ubb small"> · @DateText.Moment(item.At, Time)@Who(item)</span>
+                @if (item.OwnReview)
+                {
+                    <span class="badge badge-warn">@T["History.OwnReview"]</span>
+                }
+                @if (item.ChangedFields.Count > 0)
+                {
+                    <span class="d-block small">@T["History.Fields", string.Join(", ", item.ChangedFields.Select(f => T[$"Field.{f}"].Value))]</span>
+                }
+                @if (item.Note is not null)
+                {
+                    <span class="d-block small text-muted-ubb">@item.Note</span>
+                }
+            </li>
+        }
+    </ol>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<OfferHistoryItem> Items { get; set; } = default!;
+
+    [Parameter]
+    public IReadOnlyDictionary<string, string>? Names { get; set; }
+
+    private string Who(OfferHistoryItem item) =>
+        Names is not null && item.UserId is not null && Names.TryGetValue(item.UserId, out var name) ? $" · {name}" : "";
+}

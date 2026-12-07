@@ -1,0 +1,160 @@
+﻿@page "/admin/editions"
+@attribute [Authorize(Policy = Permissions.ManageEditions)]
+@rendermode RenderModes.Panel
+
+@using VM = UbbEvents.Web.Resources.ValidationMessages
+@inject ListEditions ListEditions
+@inject SaveEdition SaveEdition
+@inject NavigationManager Nav
+
+<PageTitle>@T["Editions.Title"]</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">@T["Editions.Title"]</h1>
+        <p class="text-muted-ubb mb-0">@T["Editions.Lead"]</p>
+    </div>
+    @if (input is null)
+    {
+        <button type="button" class="btn btn-primary" @onclick="Add">@T["Editions.Add"]</button>
+    }
+</div>
+
+<ResultAlert Error="@(input is null ? error : null)" Message="@message" />
+
+@if (input is not null)
+{
+    <div class="card p-4 mb-4">
+        <h2 class="h3 mb-1">@T["Editions.Add"]</h2>
+        <p class="text-muted-ubb">@T["Editions.AddHint"]</p>
+        <ResultAlert Error="@error" />
+        <EditForm Model="input" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="e-name-pl">@VM.Field_NamePl</label>
+                    <InputText id="e-name-pl" class="form-control" maxlength="@Edition.NameMaxLength" @bind-Value="input.NamePl" />
+                    <ValidationMessage For="() => input.NamePl" class="text-danger" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="e-name-en">@VM.Field_NameEn <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                    <InputText id="e-name-en" class="form-control" maxlength="@Edition.NameMaxLength" @bind-Value="input.NameEn" />
+                    <ValidationMessage For="() => input.NameEn" class="text-danger" />
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label class="form-label" for="e-start">@VM.Field_StartDate</label>
+                    <InputDate id="e-start" class="form-control" @bind-Value="input.StartDate" />
+                    <ValidationMessage For="() => input.StartDate" class="text-danger" />
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label class="form-label" for="e-end">@VM.Field_EndDate</label>
+                    <InputDate id="e-end" class="form-control" @bind-Value="input.EndDate" />
+                    <ValidationMessage For="() => input.EndDate" class="text-danger" />
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+                <button type="button" class="btn btn-ghost" @onclick="Cancel">@T["Common.Cancel"]</button>
+            </div>
+        </EditForm>
+    </div>
+}
+
+@if (editions is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (editions.Count == 0)
+{
+    <p class="text-muted-ubb">@T["Editions.Empty"]</p>
+}
+else
+{
+    <div class="card p-0 table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">@T["Editions.Name"]</th>
+                    <th scope="col">@T["Editions.Dates"]</th>
+                    <th scope="col">@T["Common.Status"]</th>
+                    @foreach (var kind in WindowKinds)
+                    {
+                        <th scope="col">@T[$"Editions.Window.{kind}"]</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in editions)
+                {
+                    <tr @key="item.Id">
+                        <td class="fw-semibold cell-name">
+                            <a href="@EditionTabs.Href(item.Id, EditionTab.Details)">@UiLanguage.Pick(item.NamePl, item.NameEn)</a>
+                        </td>
+                        <td class="text-nowrap">@DateText.Day(item.StartDate) – @DateText.Day(item.EndDate)</td>
+                        <td><span class="badge @EditionTabs.StatusBadge(item.Status)">@T[$"Editions.Status.{item.Status}"]</span></td>
+                        @foreach (var kind in WindowKinds)
+                        {
+                            var window = item.Windows.FirstOrDefault(w => w.Kind == kind);
+                            var state = window?.State ?? TimeWindowState.NotSet;
+                            <td>
+                                <span class="badge @EditionTabs.WindowBadge(state)">@T[$"Editions.WindowState.{state}"]</span>
+                                @if (window is not null)
+                                {
+                                    <span class="d-block text-muted-ubb small text-nowrap">@DateText.Day(window.OpensOn) – @DateText.Day(window.ClosesOn)</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private static readonly TimeWindowKind[] WindowKinds = [TimeWindowKind.OfferSubmission, TimeWindowKind.Approval, TimeWindowKind.Registration];
+
+    private IReadOnlyList<EditionListItem>? editions;
+    private EditionFormModel? input;
+    private string? error;
+    private string? message;
+    private bool busy;
+
+    [SupplyParameterFromQuery(Name = "done")]
+    public string? Done { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        editions = await ListEditions.ExecuteAsync();
+        message = Done == "deleted" ? T["Editions.Deleted"].Value : null;
+    }
+
+    private void Add()
+    {
+        input = new EditionFormModel();
+        error = message = null;
+    }
+
+    private void Cancel()
+    {
+        input = null;
+        error = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SaveEdition.ExecuteAsync(input!.ToInput(null));
+        busy = false;
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            Nav.NavigateTo($"{EditionTabs.Href(result.Value, EditionTab.Details)}?done=created");
+        }
+    }
+}

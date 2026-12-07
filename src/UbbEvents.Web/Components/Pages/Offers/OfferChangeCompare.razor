@@ -1,0 +1,99 @@
+﻿<div class="table-responsive">
+    <table class="table align-top mb-0 change-compare">
+        <thead>
+            <tr>
+                <th scope="col">@T["Change.Col.Field"]</th>
+                <th scope="col">@T["Change.Col.Current"]</th>
+                <th scope="col">@T["Change.Col.Proposed"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Change.Fields.Contains(OfferFields.ImageId))
+            {
+                <tr>
+                    <th scope="row">@T["Change.Image"]</th>
+                    <td>@Image(Offer.Content.ImageId)</td>
+                    <td class="change-compare__new">@Image(Change.Proposed.ImageId)</td>
+                </tr>
+            }
+            @foreach (var row in Rows())
+            {
+                <tr>
+                    <th scope="row">@row.Label</th>
+                    <td>
+                        @foreach (var line in row.Current)
+                        {
+                            <span class="d-block">@line</span>
+                        }
+                    </td>
+                    <td class="change-compare__new">
+                        @foreach (var line in row.Proposed)
+                        {
+                            <span class="d-block">@line</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public OfferDetails Offer { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public OfferChangeView Change { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public OfferFormOptions Options { get; set; } = default!;
+
+    private IEnumerable<(string Label, IReadOnlyList<string> Current, IReadOnlyList<string> Proposed)> Rows()
+    {
+        var content = Offer.Content;
+        var change = Change.Proposed;
+        foreach (var field in Change.Fields.Where(f => f != OfferFields.ImageId))
+        {
+            yield return field switch
+            {
+                OfferFields.Title => (VM.Field_Title, One(content.Title), One(change.Title)),
+                OfferFields.Description => (VM.Field_OfferDescription, Lines(content.Description), Lines(change.Description)),
+                OfferFields.ScienceFieldId => (
+                    VM.Field_ScienceField,
+                    One(OfferNames.Of(Options.ScienceFields, content.ScienceFieldId, "")),
+                    One(OfferNames.Of(Options.ScienceFields, change.ScienceFieldId, ""))),
+                OfferFields.TargetGroupId => (
+                    VM.Field_TargetGroup,
+                    One(OfferNames.Of(Options.TargetGroups, content.TargetGroupId, "")),
+                    One(OfferNames.Of(Options.TargetGroups, change.TargetGroupId, ""))),
+                OfferFields.DurationMinutes =>
+                    (VM.Field_DurationMinutes, One(content.DurationMinutes?.ToString()), One(change.DurationMinutes?.ToString())),
+                OfferFields.Repetitions =>
+                    (VM.Field_Repetitions, One(content.Repetitions?.ToString()), One(change.Repetitions?.ToString())),
+                OfferFields.MaxParticipants =>
+                    (VM.Field_MaxParticipants, One(content.MaxParticipants?.ToString()), One(change.MaxParticipants?.ToString())),
+                OfferFields.PreferredLocationId => (
+                    VM.Field_PreferredLocation,
+                    One(OfferNames.Location(Options, content.PreferredLocationId)),
+                    One(OfferNames.Location(Options, change.PreferredLocationId))),
+                OfferFields.MaterialsNote => (VM.Field_MaterialsNote, One(content.MaterialsNote), One(change.MaterialsNote)),
+                OfferFields.Leaders => (VM.Field_Leaders, People(Offer.Leaders), People(change.Leaders)),
+                _ => (T["Details.Equipment"].Value, Items(Offer.Equipment), Items(change.Equipment)),
+            };
+        }
+    }
+    private RenderFragment Image(Guid? id) => id is null
+    ? @<span>@T["Details.None"]</span>
+        : @<ImageView Id="id" Alt="@Offer.Content.Title" Size="ImageSizes.Small" Sizes="200px" Class="change-compare__thumb" />;
+    private IReadOnlyList<string> One(string? value) => [string.IsNullOrEmpty(value) ? T["Details.None"].Value : value];
+
+    private IReadOnlyList<string> Lines(string? text) =>
+        string.IsNullOrEmpty(text) ? One(null) : text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private static IReadOnlyList<string> People(IReadOnlyList<OfferLeaderData> leaders) =>
+        [.. leaders.Select(LeaderText.Describe)];
+
+    private IReadOnlyList<string> Items(IReadOnlyList<OfferEquipmentData> equipment) => equipment.Count == 0
+        ? One(null)
+        : [.. equipment.Select(e => $"{OfferNames.Of(Options.EquipmentTypes, e.EquipmentTypeId, "?")} × {e.Quantity}")];
+}

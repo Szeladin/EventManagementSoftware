@@ -1,0 +1,89 @@
+﻿@inject SetTimeWindows SetTimeWindows
+
+<p class="text-muted-ubb">@T["Windows.Lead"]</p>
+
+@if (Edition.Warnings.Count > 0)
+{
+    <div class="alert alert-warning" role="status">
+        <p class="fw-semibold mb-1">@T["Windows.WarningsTitle"]</p>
+        <ul class="mb-0">
+            @foreach (var warning in Edition.Warnings)
+            {
+                <li>@T[$"Windows.Warning.{warning}"]</li>
+            }
+        </ul>
+    </div>
+}
+
+<ResultAlert Error="@error" />
+
+<div class="card p-4">
+    <EditForm Model="input" OnValidSubmit="SaveAsync">
+        @foreach (var row in input.Rows)
+        {
+            var state = Edition.Windows.FirstOrDefault(w => w.Kind == row.Kind)?.State ?? TimeWindowState.NotSet;
+            <fieldset class="row g-3 align-items-end mb-3" @key="row.Kind">
+                <legend class="col-12 h5 mb-0 d-flex flex-wrap align-items-center gap-2">
+                    @T[$"Editions.Window.{row.Kind}"]
+                    <span class="badge @EditionTabs.WindowBadge(state)">@T[$"Editions.WindowState.{state}"]</span>
+                </legend>
+                <div class="col-sm-6 col-md-3">
+                    <label class="form-label" for="w-@row.Kind-opens">@T["Windows.OpensOn"]</label>
+                    <InputDate id="@($"w-{row.Kind}-opens")" class="form-control" @bind-Value="row.OpensOn" />
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label class="form-label" for="w-@row.Kind-closes">@T["Windows.ClosesOn"]</label>
+                    <InputDate id="@($"w-{row.Kind}-closes")" class="form-control" @bind-Value="row.ClosesOn" />
+                </div>
+            </fieldset>
+        }
+        <p class="text-muted-ubb small">@T["Windows.Hint"]</p>
+        <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+    </EditForm>
+</div>
+
+@code {
+    private TimeWindowsFormModel input = new();
+    private string? error;
+    private bool busy;
+
+    [Parameter, EditorRequired]
+    public EditionDetails Edition { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<string> OnChanged { get; set; }
+
+    private EditionDetails? shown;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(shown, Edition))
+        {
+            shown = Edition;
+            input = TimeWindowsFormModel.From(Edition);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        if (!input.IsComplete)
+        {
+            error = "WindowIncomplete";
+            return;
+        }
+
+        busy = true;
+        var result = await SetTimeWindows.ExecuteAsync(input.ToInput(Edition.Id));
+        busy = false;
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            await OnChanged.InvokeAsync(T["Windows.Saved"]);
+        }
+    }
+}

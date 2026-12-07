@@ -1,0 +1,28 @@
+﻿<article class="card h-100 program-term">
+    <div class="program-term__media">
+        <ImageView Id="Path.ImageId" Alt="" Size="ImageSizes.Small" Sizes="(min-width: 1200px) 30vw, (min-width: 768px) 45vw, 100vw" Class="program-term__image" />
+        <span class="badge badge-glass program-term__type">@T["Program.Path"]</span>
+        @if (Path.StartTime is TimeOnly start && Path.EndTime is TimeOnly end)
+        {
+            <span class="badge badge-glass program-term__when">@DateText.TimeRange(start, end)</span>
+        }
+    </div>
+    <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+        <h3 class="h5 mb-0"><a href="program/sciezka/@Path.Id">@UiLanguage.Pick(Path.NamePl, Path.NameEn)</a></h3>
+        <span class="text-muted-ubb small">
+            @DateText.WeekDay(Path.Date) · @T["Program.Path.Activities", Path.Activities]
+            @if (Path.MeetingPoint is not null)
+            {
+                <span> · @T["Program.Path.Meeting", Path.MeetingPoint]</span>
+            }
+        </span>
+        <div class="mt-auto">
+            <PathPlaces Path="Path" />
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProgramPath Path { get; set; } = default!;
+}

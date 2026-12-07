@@ -1,0 +1,23 @@
+﻿@if (Recommendation != OfferRecommendation.None)
+{
+    <span class="badge @(Recommendation == OfferRecommendation.Recommended ? "badge-ok" : "badge-err")">@T[$"Recommendation.{Recommendation}"]</span>
+    @if (Changed)
+    {
+        <span class="badge badge-warn">@T["Recommendation.Changed"]</span>
+    }
+}
+else if (Pending)
+{
+    <span class="badge badge-mute">@T["Recommendation.None"]</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public OfferRecommendation Recommendation { get; set; }
+
+    [Parameter]
+    public bool Changed { get; set; }
+
+    [Parameter]
+    public bool Pending { get; set; }
+}

@@ -1,0 +1,25 @@
+﻿.edition-tile {
+    position: relative;
+    overflow: hidden;
+}
+
+    .edition-tile ::deep .edition-tile__photo {
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+    }
+
+.edition-tile__link {
+    color: var(--ubb-primary);
+    text-decoration: none;
+}
+
+    .edition-tile__link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+.edition-tile__events {
+    position: relative;
+    z-index: 1;
+}

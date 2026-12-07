@@ -1,0 +1,215 @@
+﻿@page "/admin/schedule/grid"
+@attribute [Authorize(Policy = Permissions.PlanSchedule)]
+@rendermode RenderModes.Panel
+
+@inject GetScheduleOptions GetScheduleOptions
+@inject GetScheduleGrid GetScheduleGrid
+@inject NavigationManager Nav
+@inject TimeProvider Time
+
+<PlacesWatch OnChange="RefreshAsync" />
+
+<PageTitle>@T["Grid.Title"]</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/schedule">@T["Schedule.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@T["Grid.Title"]</span>
+</nav>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Grid.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Grid.Lead"]</p>
+</div>
+
+@if (mainEvents is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (mainEvents.Count == 0)
+{
+    <p class="text-muted-ubb">@T["Schedule.NoScope"]</p>
+}
+else
+{
+    <div class="card p-3 mb-3">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-7">
+                <label class="form-label" for="g-event">@VM.Field_MainEvent <span class="text-muted-ubb fw-normal">@(mainEvents.EditionOf(mainEventId) is { } editionName ? $" · {editionName}" : null)</span></label>
+                <select id="g-event" class="form-select" value="@mainEventId" @onchange="OnEventChangedAsync">
+                    @foreach (var edition in mainEvents.ByEdition())
+                    {
+                        <optgroup label="@edition.Key" @key="edition.Key">
+                            @foreach (var item in edition)
+                            {
+                                <option value="@item.Id">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="g-day">@T["Grid.Day"]</label>
+                <select id="g-day" class="form-select" value="@DateText.Iso(day)" @onchange="OnDayChangedAsync">
+                    @foreach (var item in Days)
+                    {
+                        <option value="@DateText.Iso(item)">@DateText.WeekDay(item)</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    @if (grid is null)
+    {
+        <p class="text-muted-ubb">@T["Common.Loading"]</p>
+    }
+    else if (grid.Rooms.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Grid.Empty"]</p>
+    }
+    else
+    {
+        <div class="card p-3">
+            <div class="grid-scroll">
+                <div class="room-grid" style="grid-template-columns: minmax(150px, 190px) repeat(@Columns, minmax(6px, 1fr));" role="table" aria-label="@T["Grid.Title"]">
+                    <div class="room-grid__corner" role="columnheader">@T["Grid.Room"]</div>
+                    @for (var hour = FirstHour; hour < LastHour; hour++)
+                    {
+                        var column = 2 + ((hour - FirstHour) * StepsPerHour);
+                        <div class="room-grid__hour" style="grid-column: @column / span @StepsPerHour;" role="columnheader">@($"{hour:00}:00")</div>
+                    }
+
+                    @for (var index = 0; index < grid.Rooms.Count; index++)
+                    {
+                        var room = grid.Rooms[index];
+                        var row = index + 2;
+                        <div class="room-grid__room" style="grid-row: @row;" role="rowheader">
+                            <span class="fw-semibold d-block">@room.Name</span>
+                            <span class="text-muted-ubb small">
+                                @room.BuildingName
+                                @if (room.Capacity is int seats)
+                                {
+                                    <span>@(room.BuildingName is null ? null : " · ")@T["Plan.Seats", seats]</span>
+                                }
+                            </span>
+                        </div>
+                        <div class="room-grid__lane" style="grid-row: @row; grid-column: 2 / -1;" aria-hidden="true"></div>
+                        @foreach (var slot in room.Slots)
+                        {
+                            var css = $"room-grid__slot{(slot.MainEventId == mainEventId ? null : " room-grid__slot--other")}{(slot.ExceedsRoom ? " room-grid__slot--warn" : null)}";
+                            var place = $"grid-row: {row}; grid-column: {Column(slot.StartTime)} / {Column(slot.EndTime)};";
+                            var title = slot.Title ?? T["Grid.Busy"].Value;
+                            var label = $"{DateText.TimeRange(slot.StartTime, slot.EndTime)} {title}";
+                            @if (slot.CanOpen)
+                            {
+                                <a class="@css" style="@place" href="admin/schedule/offers/@slot.OfferId" title="@label">
+                                    <span class="room-grid__time">@DateText.TimeRange(slot.StartTime, slot.EndTime)</span>
+                                    <span class="room-grid__title">@title</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="@css" style="@place" title="@label">
+                                    <span class="room-grid__time">@DateText.TimeRange(slot.StartTime, slot.EndTime)</span>
+                                    <span class="room-grid__title">@title</span>
+                                </div>
+                            }
+                        }
+                    }
+                </div>
+            </div>
+            <ul class="list-unstyled d-flex flex-wrap gap-3 small text-muted-ubb mt-3 mb-0">
+                <li><span class="grid-key"></span> @T["Grid.Key.Event"]</li>
+                <li><span class="grid-key grid-key--other"></span> @T["Grid.Key.Other"]</li>
+                <li><span class="grid-key grid-key--warn"></span> @T["Grid.Key.Warn"]</li>
+            </ul>
+        </div>
+    }
+}
+
+@code {
+    private const int StepMinutes = 5;
+    private const int StepsPerHour = 60 / StepMinutes;
+    private const int DefaultFirstHour = 8;
+    private const int DefaultLastHour = 18;
+
+    private IReadOnlyList<ScheduleEventOption>? mainEvents;
+    private ScheduleGrid? grid;
+    private int mainEventId;
+    private DateOnly day;
+
+    [SupplyParameterFromQuery(Name = "event")]
+    private int? EventQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "day")]
+    private string? DayQuery { get; set; }
+
+    private ScheduleEventOption Selected => mainEvents!.First(m => m.Id == mainEventId);
+
+    private IEnumerable<DateOnly> Days =>
+        Enumerable.Range(0, Selected.EndDate.DayNumber - Selected.StartDate.DayNumber + 1).Select(Selected.StartDate.AddDays);
+
+    private IEnumerable<GridSlot> Slots => grid!.Rooms.SelectMany(r => r.Slots);
+
+    private int FirstHour => Math.Min(DefaultFirstHour, Slots.Min(s => s.StartTime.Hour));
+
+    private int LastHour => Math.Max(DefaultLastHour, Slots.Max(s => s.EndTime.Minute == 0 ? s.EndTime.Hour : s.EndTime.Hour + 1));
+
+    private int Columns => (LastHour - FirstHour) * StepsPerHour;
+
+    protected override async Task OnInitializedAsync()
+    {
+        mainEvents = await GetScheduleOptions.ExecuteAsync();
+        if (mainEvents.Count == 0)
+        {
+            return;
+        }
+
+        var today = Time.Today();
+        mainEventId = CurrentEvent.Pick(mainEvents, EventQuery, today)!.Id;
+        day = DateOnly.TryParseExact(DayQuery, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var asked)
+            && Days.Contains(asked) ? asked : CurrentEvent.Day(Selected, today);
+        grid = await GetScheduleGrid.ExecuteAsync(day);
+    }
+
+    private async Task OnEventChangedAsync(ChangeEventArgs e)
+    {
+        mainEventId = int.Parse((string)e.Value!, System.Globalization.CultureInfo.InvariantCulture);
+        day = CurrentEvent.Day(Selected, Time.Today());
+        await ReloadAsync();
+    }
+
+    private async Task OnDayChangedAsync(ChangeEventArgs e)
+    {
+        day = DateOnly.ParseExact((string)e.Value!, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        await ReloadAsync();
+    }
+
+    private Task RefreshAsync() => grid is null ? Task.CompletedTask : LoadAsync();
+
+    private async Task<bool> LoadAsync()
+    {
+        var asked = (mainEventId, day);
+        var loaded = await GetScheduleGrid.ExecuteAsync(day);
+        if (asked != (mainEventId, day))
+        {
+            return false;
+        }
+
+        grid = loaded;
+        return true;
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (!await LoadAsync())
+        {
+            return;
+        }
+
+        Nav.NavigateTo(Nav.GetUriWithQueryParameters(new Dictionary<string, object?> { ["event"] = mainEventId, ["day"] = DateText.Iso(day) }), replace: true);
+    }
+
+    private int Column(TimeOnly time) => 2 + ((((time.Hour - FirstHour) * 60) + time.Minute) / StepMinutes);
+}

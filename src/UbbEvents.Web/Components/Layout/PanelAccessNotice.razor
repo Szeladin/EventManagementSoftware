@@ -1,0 +1,40 @@
+﻿@using UbbEvents.Application.Accounts
+@inject GetPanelNotice GetNotice
+@inject NavigationManager Nav
+
+@if (notice == PanelNotice.SetUpTwoFactor)
+{
+    <div class="panel-notice" role="status" id="panel-notice">
+        <div class="panel-notice__inner">
+            <span>@L["PanelNotice.SetUp"]</span>
+            <a class="btn btn-primary btn-sm" href="@SetUpPath">@L["PanelNotice.SetUp.Link"]</a>
+        </div>
+    </div>
+}
+else if (notice == PanelNotice.SignInWithCode)
+{
+    <div class="panel-notice" role="status" id="panel-notice">
+        <div class="panel-notice__inner">
+            <span>@L["PanelNotice.SignIn"]</span>
+            <form action="Account/Logout" method="post">
+                <AntiforgeryToken />
+                <input type="hidden" name="ReturnUrl" value="Account/Login" />
+                <button type="submit" class="btn btn-primary btn-sm">@L["PanelNotice.SignIn.Link"]</button>
+            </form>
+        </div>
+    </div>
+}
+
+@code {
+    private const string SetUpPath = "Account/Manage/EnableAuthenticator";
+
+    private PanelNotice notice;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Nav.ToBaseRelativePath(Nav.Uri).StartsWith(SetUpPath, StringComparison.OrdinalIgnoreCase))
+        {
+            notice = await GetNotice.ExecuteAsync();
+        }
+    }
+}

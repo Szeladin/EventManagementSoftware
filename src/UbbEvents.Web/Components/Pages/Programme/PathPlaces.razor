@@ -1,0 +1,17 @@
+﻿@if (Path.IsFull)
+{
+    <span class="badge badge-err">@T["Program.Full"]</span>
+}
+else if (Path.FreePlaces is int free)
+{
+    <span class="small fw-bold d-block">@T["Program.Path.Free", free]</span>
+}
+else
+{
+    <span class="small fw-bold d-block">@T[Path.Mode == PathMode.Exclusive ? "Program.Path.Exclusive" : "Program.Path.NoLimit"]</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ProgramPath Path { get; set; } = default!;
+}

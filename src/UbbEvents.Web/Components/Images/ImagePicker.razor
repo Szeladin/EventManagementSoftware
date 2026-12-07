@@ -1,0 +1,121 @@
+﻿@using UbbEvents.Application.Images
+@using UbbEvents.Domain.Images
+@inject UploadImage UploadImage
+
+<div class="image-picker" id="@IdPrefix">
+    <ImageView Id="Value" Alt="@Alt" Large="@(ImageRules.SizesFor(Owner).HasFlag(ImageSizes.Large))" Class="image-picker__preview"
+               Sizes="(min-width: 992px) 33vw, 100vw" Placeholder="@L["Image.None"]" />
+    @if (!Disabled)
+    {
+        <div class="form-check mt-2">
+            <input id="@($"{IdPrefix}-rights")" type="checkbox" class="form-check-input @(rightsMissing ? "invalid" : null)" aria-invalid="@(rightsMissing ? "true" : null)" @bind="rights" @bind:after="RightsChanged" disabled="@busy" />
+            <label class="form-check-label small" for="@($"{IdPrefix}-rights")">@L["Image.Rights"]</label>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            @if (rights)
+            {
+                <label class="btn btn-outline-primary btn-sm mb-0 @(busy ? "disabled" : null)" for="@($"{IdPrefix}-file")" aria-disabled="@(busy ? "true" : null)">
+                    @L[Value is null ? "Image.Add" : "Image.Change"]
+                </label>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="AskForRights">@L[Value is null ? "Image.Add" : "Image.Change"]</button>
+            }
+            <InputFile @key="inputKey" id="@($"{IdPrefix}-file")" class="visually-hidden" accept="image/jpeg,image/png,image/webp" OnChange="UploadAsync" disabled="@(!rights || busy)" />
+            @if (Value is not null)
+            {
+                <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="RemoveAsync">@L["Image.Remove"]</button>
+            }
+            @if (busy)
+            {
+                <span class="small text-muted-ubb" role="status">@L["Image.Processing"]</span>
+            }
+        </div>
+        @if (rightsMissing)
+        {
+            <div class="validation-message mt-1" role="alert" id="@($"{IdPrefix}-rights-error")">@L["Image.Error.ImageRightsRequired"]</div>
+        }
+        @if (error is not null)
+        {
+            <div class="validation-message mt-1" role="alert" id="@($"{IdPrefix}-error")">@L[$"Image.Error.{error}"]</div>
+        }
+        <p class="form-text mb-0">@L["Image.Hint"]</p>
+    }
+</div>
+
+@code {
+    private bool rights;
+    private bool rightsMissing;
+    private bool busy;
+    private string? error;
+    private int inputKey;
+
+    [Parameter, EditorRequired]
+    public ImageOwner Owner { get; set; }
+
+    [Parameter]
+    public Guid? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid?> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Alt { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string IdPrefix { get; set; } = "image";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    private void AskForRights() => rightsMissing = true;
+
+    private void RightsChanged() => rightsMissing = false;
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        error = null;
+        if (e.File.Size > ImageRules.MaxBytes)
+        {
+            error = AppErrors.ImageTooLarge;
+            inputKey++;
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            await using var stream = e.File.OpenReadStream(ImageRules.MaxBytes);
+            var result = await UploadImage.ExecuteAsync(stream, Owner, rights);
+            if (result.Succeeded)
+            {
+                await ValueChanged.InvokeAsync(result.Value!.Id);
+            }
+            else
+            {
+                error = result.Error;
+            }
+        }
+        catch (IOException)
+        {
+            error = AppErrors.ImageInvalid;
+        }
+        finally
+        {
+            busy = false;
+            inputKey++;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        error = null;
+        await ValueChanged.InvokeAsync(null);
+    }
+}

@@ -1,0 +1,47 @@
+﻿@page "/Account/ConfirmEmail"
+@attribute [AllowAnonymous]
+
+@using System.Text
+@using Microsoft.AspNetCore.WebUtilities
+
+@inject ConfirmAccountEmail ConfirmAccountEmail
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["ConfirmEmail.Title"]</PageTitle>
+
+<h1>@A["ConfirmEmail.Title"]</h1>
+<StatusMessage Message="@statusMessage" />
+
+@code {
+    private string? statusMessage;
+
+    [SupplyParameterFromQuery]
+    private string? UserId { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Code { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserId is null || Code is null)
+        {
+            RedirectManager.RedirectTo("");
+            return;
+        }
+
+        var confirmed = TryDecode(Code) is { } code && await ConfirmAccountEmail.ExecuteAsync(UserId, code);
+        statusMessage = confirmed ? "Status.EmailConfirmed" : "Error.EmailConfirmFailed";
+    }
+
+    private static string? TryDecode(string code)
+    {
+        try
+        {
+            return Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+}

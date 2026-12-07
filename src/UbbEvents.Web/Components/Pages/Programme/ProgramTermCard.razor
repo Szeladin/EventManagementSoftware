@@ -1,0 +1,32 @@
+﻿<article class="card h-100 program-term">
+    <div class="program-term__media">
+        <ImageView Id="Term.ImageId" Alt="" Size="ImageSizes.Small" Sizes="(min-width: 1200px) 30vw, (min-width: 768px) 45vw, 100vw" Class="program-term__image" />
+        @if (Term.ActivityTypeNamePl is not null)
+        {
+            <span class="badge badge-glass program-term__type">@UiLanguage.Pick(Term.ActivityTypeNamePl, Term.ActivityTypeNameEn)</span>
+        }
+        <span class="badge badge-glass program-term__when">@DateText.TimeRange(Term.StartTime, Term.EndTime)</span>
+    </div>
+    <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+        <h3 class="h5 mb-0"><a href="program/zajecia/@Term.OfferId">@Term.Title</a></h3>
+        <span class="text-muted-ubb small">
+            @ProgramText.Place(Term)
+            @if (Term.UnitNamePl is not null)
+            {
+                <span> · @UiLanguage.Pick(Term.UnitNamePl, Term.UnitNameEn)</span>
+            }
+            @if (Term.TargetGroupNamePl is not null)
+            {
+                <span> · @UiLanguage.Pick(Term.TargetGroupNamePl, Term.TargetGroupNameEn)</span>
+            }
+        </span>
+        <div class="mt-auto" data-live="@($"t{Term.SlotId}")">
+            <TermPlaces Term="Term" />
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProgramTerm Term { get; set; } = default!;
+}

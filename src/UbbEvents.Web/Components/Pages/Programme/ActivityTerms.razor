@@ -1,0 +1,54 @@
+﻿<div id="activity-live" data-live="activity">
+    @if (Activity.Terms.Any(t => t.AcceptsReservations))
+    {
+        <p class="mb-3">
+            <RegistrationBadge State="Activity.Registration" OpensOn="Activity.RegistrationOpensOn" ClosesOn="Activity.RegistrationClosesOn"
+                               OpenText="Program.Path.RegistrationOpen" />
+        </p>
+    }
+    <ul class="list-unstyled activity-terms mb-0" id="activity-terms">
+        @foreach (var term in Activity.Terms)
+        {
+            <li class="activity-terms__row" @key="term.SlotId">
+                <span class="fw-semibold d-block">@DateText.WeekDay(term.Date)</span>
+                <span class="d-block">@DateText.TimeRange(term.StartTime, term.EndTime)</span>
+                <span class="text-muted-ubb small d-block mb-2">@ProgramText.Place(term)</span>
+                <TermPlaces Term="term" />
+                @if (term.Booking == TermBooking.Reserve)
+                {
+                    <a class="btn btn-primary btn-sm mt-2" href="rezerwacja/@term.SlotId"
+                       aria-label="@T["Reserve.ButtonFor", DateText.WeekDay(term.Date), DateText.TimeRange(term.StartTime, term.EndTime)]">@T["Reserve.Button"]</a>
+                }
+                @if (term.Booking == TermBooking.Waitlist)
+                {
+                    <div class="mt-2">
+                        <a class="btn btn-outline-primary btn-sm" href="rezerwacja/@term.SlotId"
+                           aria-label="@T["Reserve.Waitlist.ButtonFor", DateText.WeekDay(term.Date), DateText.TimeRange(term.StartTime, term.EndTime)]">@T["Reserve.Waitlist.Button"]</a>
+                    </div>
+                }
+                @if (Activity.Paths.TryGetValue(term.SlotId, out var inPaths))
+                {
+                    <span class="small d-block mt-1">
+                        <span class="me-1">@T["Activity.InPaths"]</span>
+                        @for (var i = 0; i < inPaths.Count; i++)
+                        {
+                            var item = inPaths[i];
+                            <a href="program/sciezka/@item.Id">@Name(item)</a>@(i < inPaths.Count - 1 ? ", " : "")
+                        }
+                    </span>
+                }
+                @if (Activity.Waiting.GetValueOrDefault(term.SlotId) is var waiting and > 0)
+                {
+                    <span class="text-muted-ubb small d-block mt-1">@T["Activity.Waiting", waiting]</span>
+                }
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProgramActivity Activity { get; set; } = default!;
+
+    private static string Name(NamedOption item) => UiLanguage.Pick(item.NamePl, item.NameEn);
+}

@@ -1,0 +1,105 @@
+﻿@page "/admin/schedule/paths"
+@attribute [Authorize(Policy = Permissions.PlanSchedule)]
+@rendermode RenderModes.Panel
+
+@inject ListPaths List
+@inject NavigationManager Navigation
+
+<PageTitle>@T["Paths.Title"]</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/schedule">@T["Schedule.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@T["Paths.Title"]</span>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">@T["Paths.Title"]</h1>
+        <p class="text-muted-ubb mb-0">@T["Paths.Lead"]</p>
+    </div>
+    @if (paths?.MainEventId is int eventId)
+    {
+        <a class="btn btn-primary" href="admin/schedule/paths/new?event=@eventId">@T["Paths.New"]</a>
+    }
+</div>
+
+@if (paths is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (paths.Events.Count == 0)
+{
+    <p class="text-muted-ubb">@T["Schedule.NoScope"]</p>
+}
+else
+{
+    <div class="card p-3 mb-3">
+        <label class="form-label" for="pa-event">@VM.Field_MainEvent <span class="text-muted-ubb fw-normal">@(paths.Events.EditionOf(paths.MainEventId) is { } editionName ? $" · {editionName}" : null)</span></label>
+        <select id="pa-event" class="form-select" value="@paths.MainEventId" @onchange="Choose">
+            @foreach (var edition in paths.Events.ByEdition())
+            {
+                <optgroup label="@edition.Key" @key="edition.Key">
+                    @foreach (var item in edition)
+                    {
+                        <option value="@item.Id">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </div>
+
+    @if (paths.Paths.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Paths.Empty"]</p>
+    }
+    else
+    {
+        <div class="card p-0 table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Paths.Col.Day"]</th>
+                        <th scope="col">@T["Paths.Col.Name"]</th>
+                        <th scope="col">@T["Paths.Col.Mode"]</th>
+                        <th scope="col">@T["Paths.Col.Content"]</th>
+                        <th scope="col">@T["Paths.Col.Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var path in paths.Paths)
+                    {
+                        <tr @key="path.Id">
+                            <td class="text-nowrap">@DateText.ShortDay(path.Date)</td>
+                            <td class="cell-name"><a class="fw-semibold" href="admin/schedule/paths/@path.Id">@UiLanguage.Pick(path.NamePl, path.NameEn)</a></td>
+                            <td class="text-nowrap">@ModeText(path.Mode, path.Capacity, path.ReservedPlaces)</td>
+                            <td class="text-nowrap">@T["Paths.Content", path.Terms, path.Points]</td>
+                            <td><PathStatusBadge Status="path.Status" IsPublished="path.IsPublished" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private PathList? paths;
+
+    [SupplyParameterFromQuery(Name = "event")]
+    public int? EventId { get; set; }
+
+    protected override async Task OnParametersSetAsync() => paths = await List.ExecuteAsync(EventId);
+
+    private string ModeText(PathMode mode, int? capacity, int reserved) => mode == PathMode.Exclusive
+        ? T[reserved > 0 ? "Paths.Mode.ExclusiveTaken" : "Paths.Mode.Exclusive"]
+        : T["Paths.Mode.LimitedOf", reserved, capacity!];
+
+    private void Choose(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var id))
+        {
+            Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("event", id));
+        }
+    }
+}

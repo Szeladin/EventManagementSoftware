@@ -1,0 +1,94 @@
+﻿@page "/program/zajecia/{OfferId:int}"
+@attribute [AllowAnonymous]
+
+@inject GetProgramActivity GetActivity
+
+@if (activity is not null)
+{
+    <PageTitle>@activity.Title</PageTitle>
+}
+
+<div class="site-container">
+    @if (activity is not null)
+    {
+        <nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]" id="activity-path">
+            <a href="wydarzenie/@activity.Edition.Id">@Name(activity.Edition)</a>
+            @if (!activity.OneEvent)
+            {
+                <span aria-hidden="true"> / </span>
+                <a href="wydarzenie/@activity.Edition.Id?event=@activity.MainEvent.Id">@Name(activity.MainEvent)</a>
+            }
+            <span aria-hidden="true"> / </span>
+            <span class="text-muted-ubb">@activity.Title</span>
+        </nav>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    @if (activity.ActivityType is not null)
+                    {
+                        <span class="badge badge-info">@Name(activity.ActivityType)</span>
+                    }
+                    @if (activity.TargetGroup is not null)
+                    {
+                        <span class="badge badge-mute">@Name(activity.TargetGroup)</span>
+                    }
+                </div>
+                <h1 class="mb-3 activity-title">@activity.Title</h1>
+                @if (activity.ImageId is not null)
+                {
+                    <ImageView Id="activity.ImageId" Alt="@activity.Title" Class="activity-image mb-3" Eager="true" Sizes="(min-width: 992px) 58vw, 100vw" />
+                }
+                @if (!string.IsNullOrWhiteSpace(activity.Description))
+                {
+                    <p class="activity-text">@activity.Description</p>
+                }
+
+                <dl class="activity-facts mb-0">
+                    @if (activity.ScienceField is not null)
+                    {
+                        <dt>@VM.Field_ScienceField</dt>
+                        <dd>@Name(activity.ScienceField)</dd>
+                    }
+                    @if (activity.Unit is not null)
+                    {
+                        <dt>@VM.Field_Unit</dt>
+                        <dd>@Name(activity.Unit)</dd>
+                    }
+                    @if (activity.Leaders.Count > 0)
+                    {
+                        <dt>@VM.Field_Leaders</dt>
+                        <dd>@string.Join(", ", activity.Leaders)</dd>
+                    }
+                </dl>
+            </div>
+            <div class="col-lg-5">
+                <section class="card p-4" aria-labelledby="a-terms">
+                    <h2 class="h3 mb-3" id="a-terms">@T["Activity.Terms"]</h2>
+                    <div data-live-page="program/zajecia/@OfferId/miejsca"><ActivityTerms Activity="activity" /></div>
+                </section>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private ProgramActivity? activity;
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [Parameter]
+    public int OfferId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        activity = await GetActivity.ExecuteAsync(OfferId);
+        if (activity is null && HttpContext is not null)
+        {
+            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+    }
+
+    private static string Name(NamedOption item) => UiLanguage.Pick(item.NamePl, item.NameEn);
+}

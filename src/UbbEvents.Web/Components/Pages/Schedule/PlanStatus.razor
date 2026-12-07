@@ -1,0 +1,6 @@
+﻿<span class="badge @(Status == OfferStatus.Scheduled ? "badge-ok" : "badge-info") badge-dot">@T[$"Status.{Status}"]</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public OfferStatus Status { get; set; }
+}

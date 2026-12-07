@@ -1,0 +1,21 @@
+﻿.offer-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.offer-facts {
+    display: grid;
+    grid-template-columns: minmax(120px, max-content) 1fr;
+    gap: .5rem 1.25rem;
+}
+
+    .offer-facts dt {
+        color: var(--ubb-text-muted);
+        font-size: .8125rem;
+        font-weight: 700;
+    }
+
+    .offer-facts dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }

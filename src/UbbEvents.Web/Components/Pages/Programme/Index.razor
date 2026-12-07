@@ -1,0 +1,330 @@
+﻿@page "/wydarzenie/{EditionId:int}"
+@attribute [AllowAnonymous]
+
+@inject GetProgram GetProgram
+@inject NavigationManager Nav
+
+@if (page is not null)
+{
+    <PageTitle>@($"{UiLanguage.Pick(page.Edition.NamePl, page.Edition.NameEn)} – {T["Program.Title"]}")</PageTitle>
+}
+
+<div class="site-container">
+    @if (page is not null)
+    {
+        var name = UiLanguage.Pick(page.Edition.NamePl, page.Edition.NameEn);
+        var description = UiLanguage.Pick(page.DescriptionPl ?? "", page.DescriptionEn);
+
+        <section class="event-hero mb-4" aria-labelledby="event-title">
+            <nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+                <a href="">@T["Program.BackHome"]</a>
+                <span aria-hidden="true"> / </span>
+                <span class="text-muted-ubb">@name</span>
+            </nav>
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-7 d-flex flex-column align-items-start gap-3">
+                    @if (page.TakesReservations)
+                    {
+                        <RegistrationBadge State="page.Registration" OpensOn="page.RegistrationOpensOn" ClosesOn="page.RegistrationClosesOn" />
+                    }
+                    <h1 class="hero-title mb-0" id="event-title">@name</h1>
+                    @if (description.Length > 0)
+                    {
+                        <p class="lead mb-0">@description</p>
+                    }
+                    <span class="text-muted-ubb small">
+                        <b>@DateText.Range(page.StartDate, page.EndDate)</b> · @T["Program.Place"]
+                    </span>
+                    @if (page.HasAnyTerms)
+                    {
+                        <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0" id="program-stats" data-live="stats" data-live-page="@LiveUrl()">
+                            <ProgramStatsItems Stats="page.Stats" />
+                        </ul>
+                    }
+                </div>
+                <div class="col-lg-5">
+                    <ImageView Id="page.ImageId" Alt="@name" Class="event-hero__photo" Eager="true" Sizes="(min-width: 992px) 40vw, 100vw" />
+                </div>
+            </div>
+        </section>
+
+        @if (page.MainEvents.Count > 1)
+        {
+            <nav class="seg mb-3" aria-label="@T["Program.Events"]" id="program-events">
+                @Seg(T["Program.AllEvents"], page.MainEventId is null, Link(("event", null), ("day", null)))
+                @foreach (var item in page.MainEvents)
+                {
+                    @Seg(UiLanguage.Pick(item.NamePl, item.NameEn), page.MainEventId == item.Id, Link(("event", item.Id), ("day", null)))
+                }
+            </nav>
+        }
+
+        @if (!page.HasAnyTerms)
+        {
+            <div class="alert alert-info" role="status">@T["Program.Pending"]</div>
+        }
+        else
+        {
+            <form class="program-tools mb-3" method="get" action="wydarzenie/@EditionId" role="search">
+                @Hidden("event", page.MainEventId)
+                @Hidden("day", day is DateOnly chosen ? DateText.Iso(chosen) : null)
+                @Hidden("type", TypeId)
+                @Hidden("scope", KnownScope)
+                @Hidden("view", KnownView)
+                @Hidden("layout", Calendar ? KnownLayout : null)
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <label class="visually-hidden" for="pf-q">@T["Program.Search"]</label>
+                    <input id="pf-q" name="q" type="search" class="form-control program-tools__search" value="@SearchText"
+                           placeholder="@T["Program.SearchPlaceholder"]" maxlength="@ProgramView.SearchMaxLength" />
+                    <button type="submit" class="btn btn-primary">@T["Program.SearchButton"]</button>
+                    @if (Filtered)
+                    {
+                        <a class="btn btn-ghost" href="@Clear()">@T["Program.Clear"]</a>
+                    }
+                </div>
+                <details class="mt-2" open="@(GroupId is not null || FieldId is not null || UnitId is not null)">
+                    <summary class="small fw-semibold">@T["Program.MoreFilters"]</summary>
+                    <div class="row g-3 align-items-end mt-0">
+                        @Select("pf-group", "group", VM.Field_TargetGroup, page.TargetGroups, GroupId)
+                        @Select("pf-field", "field", VM.Field_ScienceField, page.ScienceFields, FieldId)
+                        @Select("pf-unit", "unit", VM.Field_Unit, page.Units, UnitId)
+                        <div class="col-sm-12 col-lg-auto">
+                            <button type="submit" class="btn btn-outline-primary">@T["Program.Filter"]</button>
+                        </div>
+                    </div>
+                </details>
+            </form>
+
+            <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="@T["Program.Filters"]" id="program-chips">
+                @Chip(T["Program.Chip.All"], TypeId is null && KnownScope is null, Link(("type", null), ("scope", null)))
+                @foreach (var type in page.ActivityTypes)
+                {
+                    @Chip(UiLanguage.Pick(type.NamePl, type.NameEn), TypeId == type.Id, Link(("type", type.Id), ("scope", null)))
+                }
+                @Chip(T["Program.Chip.OpenAccess"], KnownScope == ProgramView.ScopeOpen, Link(("type", null), ("scope", ProgramView.ScopeOpen)))
+                @Chip(T["Program.Chip.FreePlaces"], KnownScope == ProgramView.ScopeFree, Link(("type", null), ("scope", ProgramView.ScopeFree)))
+                @if (page.Paths.Count > 0 || KnownScope == ProgramView.ScopePaths)
+                {
+                    @Chip(T["Program.Chip.Paths"], KnownScope == ProgramView.ScopePaths, Link(("type", null), ("scope", ProgramView.ScopePaths)))
+                }
+            </nav>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <nav class="seg" aria-label="@T["Program.Days"]" id="program-days">
+                    @if (!Calendar)
+                    {
+                        @Seg(T["Program.AllDays"], day is null, Link(("day", null)))
+                    }
+                    @foreach (var item in page.Days)
+                    {
+                        @Seg(DateText.ShortDay(item), item == shownDay, Link(("day", DateText.Iso(item))), DateText.WeekDay(item))
+                    }
+                </nav>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Calendar)
+                    {
+                        <nav class="seg d-none d-md-inline-flex" aria-label="@T["Program.Layout"]" id="program-layout">
+                            @Seg(T["Program.Layout.Rooms"], KnownLayout is null, Link(("layout", null)))
+                            @Seg(T["Program.Layout.All"], KnownLayout is not null, Link(("layout", ProgramView.LayoutAll)))
+                        </nav>
+                    }
+                    <nav class="seg" aria-label="@T["Program.View"]" id="program-view">
+                        @Seg(T["Program.View.List"], !Calendar, Link(("view", null), ("layout", null)))
+                        @Seg(T["Program.View.Calendar"], Calendar, Link(("view", ProgramView.ViewCalendar)))
+                    </nav>
+                </div>
+            </div>
+
+            @if (Calendar)
+            {
+                <ProgramCalendar Day="shownDay!.Value" Terms="@(page.Terms.Where(t => t.Date == shownDay && (!OnlyPaths || t.InPath)).ToList())" Types="page.ActivityTypes"
+                                 Together="@(KnownLayout is not null)" ByType="@ProgramView.ByType(Type, Scope)" Now="page.Now" />
+            }
+            else if (!OnlyPaths && page.Terms.Count == 0 && page.Paths.Count == 0
+                || OnlyPaths && page.Paths.Count == 0)
+            {
+                <p class="text-muted-ubb">@T["Program.NoMatch"]</p>
+            }
+            else if (!OnlyPaths && page.Terms.Count > 0)
+            {
+                <div id="program-terms"></div>
+                @foreach (var group in page.Terms.Skip((TermPage - 1) * TermSize).Take(TermSize).GroupBy(t => t.Date))
+                {
+                    <section class="mb-5" aria-labelledby="@($"day-{DateText.Iso(group.Key)}")">
+                        <h2 class="h3 mb-3 program-day" id="@($"day-{DateText.Iso(group.Key)}")">@DateText.WeekDay(group.Key)</h2>
+                        <ul class="list-unstyled row g-3 mb-0">
+                            @foreach (var term in group)
+                            {
+                                <li class="col-md-6 col-xl-4" @key="term.SlotId">
+                                    <ProgramTermCard Term="term" />
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+                <Pager Page="TermPage" Total="page.Terms.Count" Size="TermSize" Label="@T["Program.TermPages"]" Id="terms-pager"
+                       Href="@(n => Link(("page", n)) + "#program-terms")" />
+            }
+
+            @if (!Calendar && page.Paths.Count > 0)
+            {
+                <section class="mb-5" aria-labelledby="program-paths" id="program-paths-list">
+                    <h2 class="h3 mb-3 program-day" id="program-paths">@T["Program.Paths"]</h2>
+                    <ul class="list-unstyled row g-3 mb-0">
+                        @foreach (var path in page.Paths.Skip((PathPage - 1) * PathSize).Take(PathSize))
+                        {
+                            <li class="col-md-6 col-xl-4" @key="path.Id">
+                                <PathCard Path="path" />
+                            </li>
+                        }
+                    </ul>
+                </section>
+                <Pager Page="PathPage" Total="page.Paths.Count" Size="PathSize" Label="@T["Program.PathPages"]" Id="paths-pager"
+                       Href="@(n => Link(("sp", n)) + "#program-paths-list")" />
+            }
+        }
+    }
+</div>
+
+@code {
+    private const int TermSize = 24;
+    private const int PathSize = 12;
+
+    private ProgramPage? page;
+    private DateOnly? day;
+    private DateOnly? shownDay;
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [Parameter]
+    public int EditionId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "event")]
+    private string? Event { get; set; }
+
+    [SupplyParameterFromQuery(Name = "day")]
+    private string? Day { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")]
+    private string? Type { get; set; }
+
+    [SupplyParameterFromQuery(Name = "group")]
+    private string? Group { get; set; }
+
+    [SupplyParameterFromQuery(Name = "field")]
+    private string? Field { get; set; }
+
+    [SupplyParameterFromQuery(Name = "unit")]
+    private string? Unit { get; set; }
+
+    [SupplyParameterFromQuery(Name = "q")]
+    private string? Q { get; set; }
+
+    [SupplyParameterFromQuery(Name = "scope")]
+    private string? Scope { get; set; }
+    [SupplyParameterFromQuery(Name = "view")]
+    private string? View { get; set; }
+
+    [SupplyParameterFromQuery(Name = "layout")]
+    private string? Layout { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")]
+    private string? PageNo { get; set; }
+
+    [SupplyParameterFromQuery(Name = "sp")]
+    private string? PathPageNo { get; set; }
+
+    private int? TypeId => ProgramView.Number(Type);
+
+    private int? GroupId => ProgramView.Number(Group);
+
+    private int? FieldId => ProgramView.Number(Field);
+
+    private int? UnitId => ProgramView.Number(Unit);
+
+    private string? KnownScope => ProgramView.KnownScope(Scope);
+    private string? KnownView => ProgramView.KnownView(View);
+
+    private string? KnownLayout => ProgramView.KnownLayout(Layout);
+
+    private bool Calendar => KnownView is not null && page?.Days.Count > 0;
+
+    private string? SearchText => ProgramView.Search(Q);
+
+    private int TermPage => Math.Clamp(ProgramView.Number(PageNo) ?? 1, 1, Math.Max(1, (page!.Terms.Count + TermSize - 1) / TermSize));
+
+    private int PathPage => Math.Clamp(ProgramView.Number(PathPageNo) ?? 1, 1, Math.Max(1, (page!.Paths.Count + PathSize - 1) / PathSize));
+
+    private bool OnlyPaths => KnownScope == ProgramView.ScopePaths;
+
+    private bool Filtered => TypeId is not null || GroupId is not null || FieldId is not null || UnitId is not null
+        || SearchText is not null || KnownScope is not null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        day = ProgramView.ParseDay(Day);
+        page = await GetProgram.ExecuteAsync(
+            EditionId, ProgramView.Filter(KnownView is null ? day : null, UnitId, FieldId, TypeId, GroupId, Q, KnownScope, ProgramView.Number(Event)));
+        if (page is null && HttpContext is not null)
+        {
+            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+
+        shownDay = day;
+        if (Calendar)
+        {
+            day = day is DateOnly chosen && page!.Days.Contains(chosen) ? chosen : null;
+            shownDay = ProgramView.ShownDay(page!.Days, day, DateOnly.FromDateTime(page.Now));
+        }
+    }
+
+    private string Link(params (string Key, object? Value)[] changes)
+    {
+        var values = new Dictionary<string, object?>
+        {
+            ["event"] = page?.MainEventId,
+            ["day"] = day is DateOnly chosen ? DateText.Iso(chosen) : null,
+            ["type"] = TypeId,
+            ["group"] = GroupId,
+            ["field"] = FieldId,
+            ["unit"] = UnitId,
+            ["q"] = SearchText,
+            ["scope"] = KnownScope,
+            ["view"] = KnownView,
+            ["layout"] = Calendar ? KnownLayout : null,
+            ["page"] = null,
+            ["sp"] = null,
+        };
+        foreach (var (key, value) in changes)
+        {
+            values[key] = value;
+        }
+
+        return Nav.GetUriWithQueryParameters(values);
+    }
+    private string LiveUrl() => $"wydarzenie/{EditionId}/miejsca{new Uri(Link()).Query}";
+
+    private string Clear() => Link(("type", null), ("group", null), ("field", null), ("unit", null), ("q", null), ("scope", null));
+
+    private static RenderFragment Hidden(string name, object? value) => value is null
+        ? _ => { }
+    : @<input type="hidden" name="@name" value="@value" />;
+
+    private static RenderFragment Chip(string label, bool on, string href) =>
+        @<a class="chip @(on ? "chip-on" : null)" href="@href" aria-current="@(on ? "true" : null)">@label</a>;
+
+    private static RenderFragment Seg(string label, bool on, string href, string? title = null) =>
+        @<a class="seg__item @(on ? "seg__item--on" : null)" href="@href" title="@title" aria-current="@(on ? "true" : null)">@label</a>;
+
+    private RenderFragment Select(string id, string name, string label, IReadOnlyList<NamedOption> options, int? selected) =>
+        @<div class="col-sm-6 col-lg">
+            <label class="form-label" for="@id">@label</label>
+            <select id="@id" name="@name" class="form-select">
+                <option value="">@T["Program.All"]</option>
+                @foreach (var item in options)
+                {
+                    <option value="@item.Id" selected="@(item.Id == selected)">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                }
+            </select>
+        </div>;
+}

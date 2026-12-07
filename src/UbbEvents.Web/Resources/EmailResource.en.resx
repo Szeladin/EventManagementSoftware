@@ -1,0 +1,518 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+  <data name="Email.Brand" xml:space="preserve">
+    <value>UBB Events – University of Bielsko-Biala</value>
+  </data>
+  <data name="Email.Greeting" xml:space="preserve">
+    <value>Hello {0},</value>
+  </data>
+  <data name="Email.GreetingNoName" xml:space="preserve">
+    <value>Hello,</value>
+  </data>
+  <data name="Email.LinkFallback" xml:space="preserve">
+    <value>If the button does not work, copy this address into your browser:</value>
+  </data>
+  <data name="Email.IgnoreNote" xml:space="preserve">
+    <value>If you did not make this request, you can ignore this email.</value>
+  </data>
+  <data name="Email.Signature" xml:space="preserve">
+    <value>The UBB Events team</value>
+  </data>
+  <data name="Email.Footer" xml:space="preserve">
+    <value>This message was generated automatically – please do not reply.</value>
+  </data>
+  <data name="Confirm.Subject" xml:space="preserve">
+    <value>Confirm your email – UBB Events</value>
+  </data>
+  <data name="Confirm.Title" xml:space="preserve">
+    <value>Confirm your email address</value>
+  </data>
+  <data name="Confirm.Intro" xml:space="preserve">
+    <value>Click the button below to confirm this email address in the UBB Events system.</value>
+  </data>
+  <data name="Confirm.Button" xml:space="preserve">
+    <value>Confirm email address</value>
+  </data>
+  <data name="Reset.Subject" xml:space="preserve">
+    <value>Password reset – UBB Events</value>
+  </data>
+  <data name="Reset.Title" xml:space="preserve">
+    <value>Set a new password</value>
+  </data>
+  <data name="Reset.Intro" xml:space="preserve">
+    <value>We received a request to reset the password for your account. Click the button to set a new password.</value>
+  </data>
+  <data name="Reset.Button" xml:space="preserve">
+    <value>Set new password</value>
+  </data>
+  <data name="ResetCode.Subject" xml:space="preserve">
+    <value>Password reset code – UBB Events</value>
+  </data>
+  <data name="ResetCode.Title" xml:space="preserve">
+    <value>Password reset code</value>
+  </data>
+  <data name="ResetCode.Intro" xml:space="preserve">
+    <value>Enter the code below to set a new password.</value>
+  </data>
+  <data name="OfferSubmitted.Subject" xml:space="preserve">
+    <value>Offer submitted – UBB Events</value>
+  </data>
+  <data name="OfferSubmitted.Title" xml:space="preserve">
+    <value>Offer submitted</value>
+  </data>
+  <data name="OfferSubmitted.Intro" xml:space="preserve">
+    <value>Your offer “{0}” for the {1} edition has been sent to the coordinator. We will let you know once a decision is made.</value>
+  </data>
+  <data name="OfferSubmitted.Button" xml:space="preserve">
+    <value>My offers</value>
+  </data>
+  <data name="OfferSubmitted.Note" xml:space="preserve">
+    <value>You can still edit the offer until the coordinator makes a decision.</value>
+  </data>
+  <data name="OfferAccepted.Subject" xml:space="preserve">
+    <value>Offer accepted – UBB Events</value>
+  </data>
+  <data name="OfferAccepted.Title" xml:space="preserve">
+    <value>Your offer has been accepted</value>
+  </data>
+  <data name="OfferAccepted.Intro" xml:space="preserve">
+    <value>Your offer “{0}” has been accepted.</value>
+  </data>
+  <data name="OfferAccepted.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferAccepted.Note" xml:space="preserve">
+    <value>We will let you know the date and room once the offer is scheduled.</value>
+  </data>
+  <data name="OfferRejected.Subject" xml:space="preserve">
+    <value>Offer rejected – UBB Events</value>
+  </data>
+  <data name="OfferRejected.Title" xml:space="preserve">
+    <value>Your offer has been rejected</value>
+  </data>
+  <data name="OfferRejected.Intro" xml:space="preserve">
+    <value>Your offer “{0}” has been rejected.</value>
+  </data>
+  <data name="OfferRejected.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferRejected.Note" xml:space="preserve">
+    <value>If you have questions, add a comment on the offer page.</value>
+  </data>
+  <data name="OfferReturned.Subject" xml:space="preserve">
+    <value>Offer returned for correction – UBB Events</value>
+  </data>
+  <data name="OfferReturned.Title" xml:space="preserve">
+    <value>Your offer needs correction</value>
+  </data>
+  <data name="OfferReturned.Intro" xml:space="preserve">
+    <value>The coordinator has returned the offer “{0}” for correction.</value>
+  </data>
+  <data name="OfferReturned.Button" xml:space="preserve">
+    <value>Correct the offer</value>
+  </data>
+  <data name="OfferReturned.Note" xml:space="preserve">
+    <value>After the corrections, submit the offer again.</value>
+  </data>
+  <data name="OfferCommented.Subject" xml:space="preserve">
+    <value>New comment on your offer – UBB Events</value>
+  </data>
+  <data name="OfferCommented.Title" xml:space="preserve">
+    <value>New comment on your offer</value>
+  </data>
+  <data name="OfferCommented.Intro" xml:space="preserve">
+    <value>A coordinator has commented on the offer “{0}”:</value>
+  </data>
+  <data name="OfferCommented.Button" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="OfferCommented.Note" xml:space="preserve">
+    <value>You can reply on the offer page.</value>
+  </data>
+  <data name="OfferChangeAccepted.Subject" xml:space="preserve">
+    <value>Offer change approved – UBB Events</value>
+  </data>
+  <data name="OfferChangeAccepted.Title" xml:space="preserve">
+    <value>The change to your offer has been approved</value>
+  </data>
+  <data name="OfferChangeAccepted.Intro" xml:space="preserve">
+    <value>The coordinator has approved the change to the offer “{0}”. The new data replaced the previous one.</value>
+  </data>
+  <data name="OfferChangeAccepted.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferChangeRejected.Subject" xml:space="preserve">
+    <value>Offer change rejected – UBB Events</value>
+  </data>
+  <data name="OfferChangeRejected.Title" xml:space="preserve">
+    <value>The change to your offer has been rejected</value>
+  </data>
+  <data name="OfferChangeRejected.Intro" xml:space="preserve">
+    <value>The coordinator has rejected the change to the offer “{0}”. The current version of the offer applies.</value>
+  </data>
+  <data name="OfferChangeRejected.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferChangeRejected.Note" xml:space="preserve">
+    <value>If you have questions, add a comment on the offer page.</value>
+  </data>
+  <data name="OfferImageRemoved.Subject" xml:space="preserve">
+    <value>Offer photo removed – UBB Events</value>
+  </data>
+  <data name="OfferImageRemoved.Title" xml:space="preserve">
+    <value>The photo of your offer has been removed</value>
+  </data>
+  <data name="OfferImageRemoved.Intro" xml:space="preserve">
+    <value>A coordinator has removed the photo from the offer “{0}”. The reason is given below. You can add a different photo on the offer page.</value>
+  </data>
+  <data name="OfferImageRemoved.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferImageRemoved.Note" xml:space="preserve">
+    <value>If you have questions, add a comment on the offer page.</value>
+  </data>
+  <data name="OfferChangeAccepted.Note" xml:space="preserve">
+    <value>The new details apply right away. If you have questions, add a comment on the offer page.</value>
+  </data>
+  <data name="OfferScheduled.Subject" xml:space="preserve">
+    <value>Your activity has been scheduled – UBB Events</value>
+  </data>
+  <data name="OfferScheduled.Title" xml:space="preserve">
+    <value>Your activity has been scheduled</value>
+  </data>
+  <data name="OfferScheduled.Intro" xml:space="preserve">
+    <value>The offer “{0}” has been scheduled. Dates:</value>
+  </data>
+  <data name="OfferScheduled.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferScheduled.Note" xml:space="preserve">
+    <value>We will let you know by email about any change of date or room.</value>
+  </data>
+  <data name="OfferTermsChanged.Subject" xml:space="preserve">
+    <value>Activity dates changed – UBB Events</value>
+  </data>
+  <data name="OfferTermsChanged.Title" xml:space="preserve">
+    <value>The dates of your activity have changed</value>
+  </data>
+  <data name="OfferTermsChanged.Intro" xml:space="preserve">
+    <value>The coordinator has changed the dates of the offer “{0}”. Current dates:</value>
+  </data>
+  <data name="OfferTermsChanged.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferTermsChanged.Note" xml:space="preserve">
+    <value>If a date does not suit you, add a comment on the offer page.</value>
+  </data>
+  <data name="Email.NoTerms" xml:space="preserve">
+    <value>The activity currently has no dates.</value>
+  </data>
+  <data name="Email.TermCancelled" xml:space="preserve">
+    <value>{0} (cancelled)</value>
+  </data>
+  <data name="TermMoved.Subject" xml:space="preserve">
+    <value>Activity date changed – UBB Events</value>
+  </data>
+  <data name="TermMoved.Title" xml:space="preserve">
+    <value>The activity date has changed</value>
+  </data>
+  <data name="TermMoved.Intro" xml:space="preserve">
+    <value>The date of “{0}”, which you have booked, has changed. New date: {1}, {2}. Place: {3}. Previously: {5}.</value>
+  </data>
+  <data name="TermMoved.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="TermMoved.Note" xml:space="preserve">
+    <value>Your booking remains valid. If the new date does not suit you, cancel it on the “My bookings” page or contact the organiser.</value>
+  </data>
+  <data name="ReservationCancelledByOrganizer.Subject" xml:space="preserve">
+    <value>The organiser has cancelled your booking – UBB Events</value>
+  </data>
+  <data name="ReservationCancelledByOrganizer.Title" xml:space="preserve">
+    <value>The organiser has cancelled your booking</value>
+  </data>
+  <data name="ReservationCancelledByOrganizer.Intro" xml:space="preserve">
+    <value>The organiser has cancelled your booking “{0}” ({1}, {2}, {3}; places: {4}).</value>
+  </data>
+  <data name="ReservationCancelledByOrganizer.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="ReservationCancelledByOrganizer.Note" xml:space="preserve">
+    <value>We apologise for the inconvenience. You can find other activities in the programme.</value>
+  </data>
+  <data name="PathTermCancelled.Subject" xml:space="preserve">
+    <value>An activity in your path was cancelled – UBB Events</value>
+  </data>
+  <data name="PathTermCancelled.Title" xml:space="preserve">
+    <value>An activity in your path was cancelled</value>
+  </data>
+  <data name="PathTermCancelled.Intro" xml:space="preserve">
+    <value>In the path “{0}” ({1}) the activity “{5}” has been cancelled.</value>
+  </data>
+  <data name="PathTermCancelled.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="PathTermCancelled.Note" xml:space="preserve">
+    <value>Your path booking remains valid for the other activities.</value>
+  </data>
+  <data name="ReservationConfirmed.Subject" xml:space="preserve">
+    <value>Booking confirmed – UBB Events</value>
+  </data>
+  <data name="ReservationConfirmed.Title" xml:space="preserve">
+    <value>Your booking is confirmed</value>
+  </data>
+  <data name="ReservationConfirmed.Intro" xml:space="preserve">
+    <value>We confirm your booking for “{0}”: {1}, {2}, {3}. Places: {4}.</value>
+  </data>
+  <data name="ReservationConfirmed.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="ReservationConfirmed.Note" xml:space="preserve">
+    <value>You can change or cancel the booking on the My bookings page until the deadline set for the event.</value>
+  </data>
+  <data name="ReservationCancelled.Subject" xml:space="preserve">
+    <value>Booking cancelled – UBB Events</value>
+  </data>
+  <data name="ReservationCancelled.Title" xml:space="preserve">
+    <value>Your booking has been cancelled</value>
+  </data>
+  <data name="ReservationCancelled.Intro" xml:space="preserve">
+    <value>We have cancelled your booking for “{0}” ({1}, {2}, {3}; places: {4}).</value>
+  </data>
+  <data name="ReservationCancelled.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="ReservationCancelled.Note" xml:space="preserve">
+    <value>If this was a mistake, you can book again while places are still free.</value>
+  </data>
+  <data name="ReservationChanged.Subject" xml:space="preserve">
+    <value>Booking changed – UBB Events</value>
+  </data>
+  <data name="ReservationChanged.Title" xml:space="preserve">
+    <value>The organiser has changed your booking</value>
+  </data>
+  <data name="ReservationChanged.Intro" xml:space="preserve">
+    <value>The organiser has changed your booking for “{0}” ({1}, {2}, {3}). Places now: {4}.</value>
+  </data>
+  <data name="ReservationChanged.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="ReservationChanged.Note" xml:space="preserve">
+    <value>You can find the booking details on the My bookings page.</value>
+  </data>
+  <data name="WaitlistBooked.Subject" xml:space="preserve">
+    <value>A place from the waiting list – UBB Events</value>
+  </data>
+  <data name="WaitlistBooked.Title" xml:space="preserve">
+    <value>A place has become free</value>
+  </data>
+  <data name="WaitlistBooked.Intro" xml:space="preserve">
+    <value>Places have become free for “{0}” ({1}, {2}, {3}), so we have booked them from your waiting list entry. Places: {4}.</value>
+  </data>
+  <data name="WaitlistBooked.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="WaitlistBooked.Note" xml:space="preserve">
+    <value>If you cannot come, cancel the booking on the My bookings page — the place will go to the next person on the list.</value>
+  </data>
+  <data name="WaitlistExpired.Subject" xml:space="preserve">
+    <value>Waiting list closed – UBB Events</value>
+  </data>
+  <data name="WaitlistExpired.Title" xml:space="preserve">
+    <value>Your waiting list entry has expired</value>
+  </data>
+  <data name="WaitlistExpired.Intro" xml:space="preserve">
+    <value>Your waiting list entry for “{0}” ({1}, {2}, {3}; places: {4}) has expired because booking has closed or the activity was cancelled.</value>
+  </data>
+  <data name="WaitlistExpired.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="WaitlistExpired.Note" xml:space="preserve">
+    <value>No places were booked from this entry.</value>
+  </data>
+  <data name="ReservationReminder.Subject" xml:space="preserve">
+    <value>Activity reminder – UBB Events</value>
+  </data>
+  <data name="ReservationReminder.Title" xml:space="preserve">
+    <value>A reminder about your activity</value>
+  </data>
+  <data name="ReservationReminder.Intro" xml:space="preserve">
+    <value>This is a reminder of your booking for “{0}”: {1}, {2}, {3}. Places: {4}.</value>
+  </data>
+  <data name="ReservationReminder.Button" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="ReservationReminder.Note" xml:space="preserve">
+    <value>You can find the booking details on the My bookings page.</value>
+  </data>
+  <data name="AccountInactive.Subject" xml:space="preserve">
+    <value>Inactive account – UBB Events</value>
+  </data>
+  <data name="AccountInactive.Title" xml:space="preserve">
+    <value>Your account is inactive</value>
+  </data>
+  <data name="AccountInactive.Intro" xml:space="preserve">
+    <value>Nobody has signed in to your account for a long time. If you do not sign in by {0}, we will delete the account together with your personal data.</value>
+  </data>
+  <data name="AccountInactive.Button" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="AccountInactive.Note" xml:space="preserve">
+    <value>If you no longer need the account, you do not have to do anything.</value>
+  </data>
+  <data name="EmailChanged.Subject" xml:space="preserve">
+    <value>Email address changed – UBB Events</value>
+  </data>
+  <data name="EmailChanged.Title" xml:space="preserve">
+    <value>Your email address has been changed</value>
+  </data>
+  <data name="EmailChanged.Intro" xml:space="preserve">
+    <value>The email address of your UBB Events account has just been changed. We will send further messages to the new address, not to this one.</value>
+  </data>
+  <data name="EmailChanged.Note" xml:space="preserve">
+    <value>If you did not change the address, contact the event organisers as soon as possible.</value>
+  </data>
+  <data name="TwoFactorFailed.Subject" xml:space="preserve">
+    <value>Are you signing in? – UBB Events</value>
+  </data>
+  <data name="TwoFactorFailed.Title" xml:space="preserve">
+    <value>Are you signing in?</value>
+  </data>
+  <data name="TwoFactorFailed.Intro" xml:space="preserve">
+    <value>Someone entered the correct password for your account but gave a wrong code from the authenticator app several times. Signing in is paused for a few minutes.</value>
+  </data>
+  <data name="TwoFactorFailed.Button" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="TwoFactorFailed.Note" xml:space="preserve">
+    <value>If it is you, do nothing and try again in a moment. If it is not you, change your password.</value>
+  </data>
+  <data name="PanelAccess.Subject" xml:space="preserve">
+    <value>You have access to the panel – UBB Events</value>
+  </data>
+  <data name="PanelAccess.Title" xml:space="preserve">
+    <value>You have access to the panel</value>
+  </data>
+  <data name="PanelAccess.Intro" xml:space="preserve">
+    <value>An administrator has given your account access to the panel. Role: {0}.</value>
+  </data>
+  <data name="PanelAccess.Button" xml:space="preserve">
+    <value>Open the panel</value>
+  </data>
+  <data name="PanelAccess.Note" xml:space="preserve">
+    <value>If the role requires it, you will be asked to set up two-factor authentication on your first visit.</value>
+  </data>
+  <data name="OfferCancelled.Subject" xml:space="preserve">
+    <value>Offer cancelled – UBB Events</value>
+  </data>
+  <data name="OfferCancelled.Title" xml:space="preserve">
+    <value>Your offer has been cancelled</value>
+  </data>
+  <data name="OfferCancelled.Intro" xml:space="preserve">
+    <value>The organiser has cancelled the offer “{0}”. The reason is given below. Its upcoming sessions have been cancelled.</value>
+  </data>
+  <data name="OfferCancelled.Button" xml:space="preserve">
+    <value>View the offer</value>
+  </data>
+  <data name="OfferCancelled.Note" xml:space="preserve">
+    <value>If you have questions, add a comment on the offer page.</value>
+  </data>
+</root>

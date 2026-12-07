@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/UbbEvents.Application/UbbEvents.Application.csproj" Id="3b136a50-c8ce-45ca-87cf-88a472218e71" />
+    <Project Path="src/UbbEvents.Domain/UbbEvents.Domain.csproj" Id="f5ba837c-4a96-4637-86f8-35fe6fd35397" />
+    <Project Path="src/UbbEvents.Infrastructure/UbbEvents.Infrastructure.csproj" Id="e8f743e8-0154-4cc8-9ac4-45c750959f35" />
+    <Project Path="src/UbbEvents.Web/UbbEvents.Web.csproj" Id="8a686a3c-28bd-4b19-a700-a24fa1eac16e" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UbbEvents.Application.Tests/UbbEvents.Application.Tests.csproj" Id="88da32c0-1af8-4f4b-ac2d-bede9321a520" />
+    <Project Path="tests/UbbEvents.Domain.Tests/UbbEvents.Domain.Tests.csproj" Id="6ad5a3e4-a13e-4b8b-9af0-ecbd6ecdda9a" />
+    <Project Path="tests/UbbEvents.IntegrationTests/UbbEvents.IntegrationTests.csproj" Id="a7a15cf0-0443-4d69-8093-b17d487e917e" />
+  </Folder>
+</Solution>

@@ -1,0 +1,213 @@
+﻿@page "/admin/audit"
+@attribute [Authorize(Policy = Policies.Admin)]
+@rendermode RenderModes.Panel
+
+@using UbbEvents.Application.Audit
+@using UbbEvents.Domain.Audit
+@using UbbEvents.Web.Formatting
+@inject ListAuditEntries Audit
+@inject TimeProvider Time
+
+<PageTitle>@T["Audit.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Audit.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Audit.Lead"]</p>
+</div>
+
+<form class="card p-3 mb-3" @onsubmit="SearchAsync">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6 col-xl-2">
+            <label class="form-label" for="a-user">@T["Audit.Filter.User"]</label>
+            <input id="a-user" type="search" class="form-control" maxlength="100" placeholder="@T["Audit.Filter.UserHint"]" @bind="user" />
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <label class="form-label" for="a-action">@T["Audit.Filter.Action"]</label>
+            <select id="a-action" class="form-select" @bind="action">
+                <option value="">@T["Audit.Filter.All"]</option>
+                @foreach (var item in Enum.GetValues<AuditAction>())
+                {
+                    <option value="@item">@T[$"Audit.Action.{item}"]</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <label class="form-label" for="a-entity">@T["Audit.Filter.Entity"]</label>
+            <select id="a-entity" class="form-select" @bind="entity">
+                <option value="">@T["Audit.Filter.All"]</option>
+                @foreach (var item in AuditEntities.All.OrderBy(name => T[$"Audit.Entity.{name}"].Value))
+                {
+                    <option value="@item">@T[$"Audit.Entity.{item}"]</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <label class="form-label" for="a-from">@T["Audit.Filter.From"]</label>
+            <input id="a-from" type="date" class="form-control" @bind="from" />
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <label class="form-label" for="a-to">@T["Audit.Filter.To"]</label>
+            <input id="a-to" type="date" class="form-control" @bind="to" />
+        </div>
+        <div class="col-xl-2 d-grid">
+            <button type="submit" class="btn btn-primary">@T["Audit.Filter.Apply"]</button>
+        </div>
+    </div>
+</form>
+
+@if (items is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (items.Count == 0)
+{
+    <p class="text-muted-ubb">@T["Audit.Empty"]</p>
+}
+else
+{
+    <div class="card p-0 table-responsive mb-3">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">@T["Audit.Col.When"]</th>
+                    <th scope="col">@T["Audit.Col.Who"]</th>
+                    <th scope="col">@T["Audit.Col.Action"]</th>
+                    <th scope="col">@T["Audit.Col.Object"]</th>
+                    <th scope="col"><span class="visually-hidden">@T["Audit.Col.Details"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items)
+                {
+                    var isOpen = open.Contains(item.Id);
+                    <tr @key="item.Id">
+                        <td class="text-nowrap">@At(item.At)</td>
+                        <td>@Who(item)</td>
+                        <td><span class="badge @Badge(item.Action)">@T[$"Audit.Action.{item.Action}"]</span></td>
+                        <td>@What(item)</td>
+                        <td class="text-end">
+                            @if (item.Changes.Count > 0)
+                            {
+                                <button type="button" class="btn btn-ghost btn-sm" aria-expanded="@(isOpen ? "true" : "false")" @onclick="() => Toggle(item.Id)">
+                                    @(isOpen ? T["Audit.Hide"] : T["Audit.Show", item.Changes.Count])
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                    @if (isOpen)
+                    {
+                        <tr @key="@($"d{item.Id}")" class="audit-details">
+                            <td colspan="5">
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">@T["Audit.Col.Field"]</th>
+                                            <th scope="col">@T["Audit.Col.Before"]</th>
+                                            <th scope="col">@T["Audit.Col.After"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var change in item.Changes)
+                                        {
+                                            <tr>
+                                                <td><code>@change.Field</code></td>
+                                                @if (change.Hidden)
+                                                {
+                                                    <td colspan="2" class="text-muted-ubb">@T["Audit.HiddenValue"]</td>
+                                                }
+                                                else if (change.Before is not null && change.Before == change.After)
+                                                {
+                                                    <td colspan="2">@AuditText.Value(change, change.After) <span class="text-muted-ubb small">@T["Audit.Unchanged"]</span></td>
+                                                }
+                                                else
+                                                {
+                                                    <td>@(AuditText.Value(change, change.Before) ?? "—")</td>
+                                                    <td>@(AuditText.Value(change, change.After) ?? "—")</td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <span class="text-muted-ubb small">@T["Audit.Shown", items.Count, total]</span>
+        @if (items.Count < total)
+        {
+            <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="LoadMoreAsync">@T["Audit.More"]</button>
+        }
+    </div>
+}
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly HashSet<long> open = [];
+    private List<AuditItem>? items;
+    private int total;
+    private string? user;
+    private string? action;
+    private string? entity;
+    private DateOnly? from;
+    private DateOnly? to;
+    private AuditFilter applied = new();
+    private bool busy;
+
+    protected override Task OnInitializedAsync() => SearchAsync();
+
+    private async Task SearchAsync()
+    {
+        applied = new AuditFilter(user, Enum.TryParse<AuditAction>(action, out var selected) ? selected : null, entity, from, to);
+        var page = await Audit.ExecuteAsync(applied, 0, PageSize);
+        open.Clear();
+        items = [.. page.Items];
+        total = page.Total;
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var page = await Audit.ExecuteAsync(applied, items!.Count, PageSize);
+        items.AddRange(page.Items.Where(item => !items.Exists(shown => shown.Id == item.Id)));
+        total = page.Total;
+        busy = false;
+    }
+
+    private void Toggle(long id)
+    {
+        if (!open.Remove(id))
+        {
+            open.Add(id);
+        }
+    }
+
+    private string At(DateTimeOffset moment) =>
+        TimeZoneInfo.ConvertTime(moment, Time.LocalTimeZone).ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string Who(AuditItem item) =>
+        item.UserName ?? (item.UserId is null ? T["Audit.NoUser"] : T["Audit.DeletedAccount"]);
+
+    private string What(AuditItem item)
+    {
+        var kind = T[$"Audit.Entity.{item.EntityType}"].Value;
+        return AuditText.Label(item) is { } label ? $"{kind}: {label}" : item.EntityId is { } id ? $"{kind} {id}" : kind;
+    }
+
+    private static string Badge(AuditAction action) => action switch
+    {
+        AuditAction.Delete or AuditAction.Anonymize or AuditAction.LoginFailed => "badge-warn",
+        AuditAction.ReadPersonalData or AuditAction.Export => "badge-info",
+        _ => "badge-mute",
+    };
+}

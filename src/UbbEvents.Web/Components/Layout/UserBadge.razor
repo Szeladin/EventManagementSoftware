@@ -1,0 +1,9 @@
+﻿@using UbbEvents.Web.Formatting
+
+<span class="user-badge__av" aria-hidden="true">@AccountName.Initials(Name)</span>
+<span class="user-badge__name" title="@Name">@Name</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string? Name { get; set; }
+}

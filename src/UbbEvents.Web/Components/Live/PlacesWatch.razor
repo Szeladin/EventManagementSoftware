@@ -1,0 +1,7 @@
+﻿@using UbbEvents.Application.Programme
+@inherits LiveWatch
+@inject IPlacesChanges Changes
+
+@code {
+    protected override Task FollowAsync(Func<Task> refresh, CancellationToken ct) => Changes.FollowAsync(Time, refresh, ct);
+}

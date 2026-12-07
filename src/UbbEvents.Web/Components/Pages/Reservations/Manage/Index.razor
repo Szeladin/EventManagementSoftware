@@ -1,0 +1,163 @@
+﻿@page "/admin/reservations"
+@attribute [Authorize(Policy = Permissions.ManageReservations)]
+@rendermode RenderModes.Panel
+
+@inject ListReservationTerms ListTerms
+@inject NavigationManager Navigation
+
+@using UbbEvents.Web.Exports
+
+<PlacesWatch OnChange="LoadAsync" />
+
+<PageTitle>@T["Desk.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Desk.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Desk.Lead"]</p>
+</div>
+
+@if (panel is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (panel.Events.Count == 0)
+{
+    <p class="text-muted-ubb">@T["Desk.NoScope"]</p>
+}
+else
+{
+    <div class="card p-3 mb-3">
+        <label class="form-label" for="d-event">@VM.Field_MainEvent <span class="text-muted-ubb fw-normal">@(panel.Events.EditionOf(panel.MainEventId) is { } editionName ? $" · {editionName}" : null)</span></label>
+        <select id="d-event" class="form-select" value="@panel.MainEventId" @onchange="Choose">
+            @foreach (var edition in panel.Events.ByEdition())
+            {
+                <optgroup label="@edition.Key" @key="edition.Key">
+                    @foreach (var item in edition)
+                    {
+                        <option value="@item.Id">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </div>
+
+    @if (panel.MainEventId is int chosen)
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <a class="btn btn-outline-primary btn-sm" href="@ExportEndpoints.ReservationsHref(ReservationExportScope.MainEvent, chosen)" download id="reservations-export">@T["Export.EventReservations"]</a>
+        </div>
+    }
+
+    @if (panel.Terms.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Desk.Empty"]</p>
+    }
+    else
+    {
+        <div class="card p-0 table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Desk.Col.Term"]</th>
+                        <th scope="col">@VM.Field_Title</th>
+                        <th scope="col">@T["Desk.Col.Places"]</th>
+                        <th scope="col">@T["Desk.Col.Reservations"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var term in panel.Terms)
+                    {
+                        <tr @key="term.SlotId">
+                            <td class="text-nowrap">
+                                @DateText.ShortDay(term.Date)
+                                <span class="d-block text-muted-ubb small">@DateText.TimeRange(term.StartTime, term.EndTime)</span>
+                            </td>
+                            <td class="cell-name">
+                                <a class="fw-semibold" href="admin/reservations/@term.SlotId">@term.Title</a>
+                                <span class="d-block text-muted-ubb small">@term.Place</span>
+                                @if (term.IsCancelled)
+                                {
+                                    <span class="badge badge-mute">@T["Mine.Status.SlotCancelled"]</span>
+                                }
+                                else if (term.AllowedKinds == ReservationKinds.None)
+                                {
+                                    <span class="badge badge-mute">@T["Desk.NoBooking"]</span>
+                                }
+                            </td>
+                            <td class="text-nowrap">@PanelText.Places(T, term)</td>
+                            <td>@term.ActiveReservations</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (panel.Paths.Count > 0)
+    {
+        <h2 class="h3 mt-4 mb-3" id="d-paths">@T["Program.Paths"]</h2>
+        <div class="card p-0 table-responsive">
+            <table class="table align-middle mb-0" aria-labelledby="d-paths">
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Desk.Col.Term"]</th>
+                        <th scope="col">@T["Program.Path"]</th>
+                        <th scope="col">@T["Desk.Col.Places"]</th>
+                        <th scope="col">@T["Desk.Col.Reservations"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var path in panel.Paths)
+                    {
+                        <tr @key="path.PathId">
+                            <td class="text-nowrap">
+                                @DateText.ShortDay(path.Date)
+                                <span class="d-block text-muted-ubb small">@PanelText.Hours(path)</span>
+                            </td>
+                            <td class="cell-name">
+                                <a class="fw-semibold" href="admin/reservations/sciezka/@path.PathId">@UiLanguage.Pick(path.NamePl, path.NameEn)</a>
+                                @if (path.IsCancelled)
+                                {
+                                    <span class="badge badge-mute d-table mt-1">@T["Mine.Status.PathCancelled"]</span>
+                                }
+                                else if (path.Mode == PathMode.Exclusive)
+                                {
+                                    <span class="d-block text-muted-ubb small">@T["Program.Path.Exclusive"]</span>
+                                }
+                            </td>
+                            <td class="text-nowrap">@PanelText.Places(T, path)</td>
+                            <td>@path.ActiveReservations</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private ReservationPanel? panel;
+
+    [SupplyParameterFromQuery(Name = "event")]
+    public int? EventId { get; set; }
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var asked = EventId;
+        var loaded = await ListTerms.ExecuteAsync(asked);
+        if (asked == EventId)
+        {
+            panel = loaded;
+        }
+    }
+
+    private void Choose(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var id))
+        {
+            Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("event", id));
+        }
+    }
+}

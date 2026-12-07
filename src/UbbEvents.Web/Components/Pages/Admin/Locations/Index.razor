@@ -1,0 +1,448 @@
+﻿@page "/admin/locations"
+@page "/admin/locations/{BuildingId:int}"
+@attribute [Authorize(Policy = Permissions.ManageLocations)]
+@rendermode RenderModes.Panel
+
+@using UbbEvents.Application.Offers
+@using VM = UbbEvents.Web.Resources.ValidationMessages
+@inject ListBuildings ListBuildings
+@inject SaveBuilding SaveBuilding
+@inject SetBuildingActive SetBuildingActive
+@inject DeleteBuilding DeleteBuilding
+@inject ListRooms ListRooms
+@inject SaveRoom SaveRoom
+@inject SetLocationActive SetLocationActive
+@inject DeleteLocation DeleteLocation
+@inject GetRoomUsage GetRoomUsage
+@inject NavigationManager Nav
+
+<PageTitle>@T["Locations.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Locations.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Locations.Lead"]</p>
+</div>
+
+<ResultAlert Error="@(buildingInput is null && roomInput is null ? error : null)" Message="@message" />
+
+@if (buildings is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-4 col-xl-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h3 mb-0">@T["Buildings.Title"]</h2>
+                @if (buildingInput is null)
+                {
+                    <button type="button" class="btn btn-primary btn-sm" @onclick="AddBuilding">@T["Buildings.Add"]</button>
+                }
+            </div>
+            @if (buildings.Count == 0)
+            {
+                <p class="text-muted-ubb">@T["Buildings.Empty"]</p>
+            }
+            else
+            {
+                <nav aria-label="@T["Buildings.Title"]">
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        @foreach (var item in buildings)
+                        {
+                            var current = item.Id == selected?.Id;
+                            <li @key="item.Id">
+                                <a href="admin/locations/@item.Id" aria-current="@(current ? "page" : null)"
+                                   class="card card-link p-3 d-flex flex-row justify-content-between align-items-center gap-3 @(current ? "card-link--on" : null)">
+                                    <span class="fw-semibold text-truncate @(item.IsActive ? null : "text-muted-ubb")" title="@item.Name">@item.Name</span>
+                                    <span class="d-flex flex-shrink-0 justify-content-end align-items-center gap-2">
+                                        @if (!item.IsActive)
+                                        {
+                                            <span class="badge badge-mute">@T["Buildings.HiddenState"]</span>
+                                        }
+                                        <span class="text-muted-ubb small text-nowrap">@T["Buildings.RoomCount", item.RoomCount]</span>
+                                    </span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+
+        <div class="col-lg-8 col-xl-9">
+            @if (buildingInput is not null)
+            {
+                <FormCard @key="@((newBuilding, selected?.Id))" Title="@T[newBuilding ? "Buildings.Add" : "Buildings.Edit"]" TitleId="b-form" Error="@error">
+                    <EditForm Model="buildingInput" OnValidSubmit="SaveBuildingAsync">
+                        <DataAnnotationsValidator />
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label" for="b-name">@VM.Field_BuildingName</label>
+                                <InputText id="b-name" class="form-control" maxlength="@Building.NameMaxLength" @bind-Value="buildingInput.Name" />
+                                <ValidationMessage For="() => buildingInput.Name" class="text-danger" />
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label" for="b-address">@VM.Field_Address <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                                <InputText id="b-address" class="form-control" maxlength="@Building.AddressMaxLength" @bind-Value="buildingInput.Address" />
+                                <ValidationMessage For="() => buildingInput.Address" class="text-danger" />
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+                            <button type="button" class="btn btn-ghost" @onclick="CloseForms">@T["Common.Cancel"]</button>
+                        </div>
+                    </EditForm>
+                </FormCard>
+            }
+
+            @if (selected is { } building)
+            {
+                <div class="card p-4 mb-4 d-flex flex-row flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <h2 class="h3 mb-1">@building.Name</h2>
+                        @if (building.Address is not null)
+                        {
+                            <p class="text-muted-ubb mb-0 text-break">@building.Address</p>
+                        }
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" @onclick="EditBuilding">@T["Common.Edit"]</button>
+                        <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="ToggleBuildingAsync">
+                            @T[building.IsActive ? "Common.Hide" : "Common.Restore"]
+                        </button>
+                        <ConfirmButton Disabled="@busy" Label="@T["Common.Delete"]" OnConfirm="DeleteBuildingAsync" />
+                    </div>
+                </div>
+
+                @if (!building.IsActive)
+                {
+                    <div class="alert alert-warning" role="status">@T["Buildings.HiddenNote"]</div>
+                }
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                    <h3 class="h4 mb-0">@T["Rooms.Title"]</h3>
+                    @if (rooms is not null && roomInput is null)
+                    {
+                        <button type="button" class="btn btn-primary btn-sm" @onclick="AddRoom">@T["Rooms.Add"]</button>
+                    }
+                </div>
+
+                @if (roomInput is not null)
+                {
+                    <FormCard @key="editingRoomId ?? 0" Level="3" Title="@T[editingRoomId is null ? "Rooms.Add" : "Rooms.Edit"]" TitleId="r-form" Error="@error">
+                        <EditForm Model="roomInput" OnValidSubmit="SaveRoomAsync">
+                            <DataAnnotationsValidator />
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="r-name">@VM.Field_RoomName</label>
+                                    <InputText id="r-name" class="form-control" maxlength="@Location.NameMaxLength" @bind-Value="roomInput.Name" />
+                                    <ValidationMessage For="() => roomInput.Name" class="text-danger" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="r-capacity">@VM.Field_Capacity <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                                    <WholeNumber id="r-capacity" class="form-control" min="1" max="@Location.MaxCapacity" aria-describedby="r-capacity-hint" @bind-Value="roomInput.Capacity" />
+                                    <ValidationMessage For="() => roomInput.Capacity" class="text-danger" />
+                                    <span class="text-muted-ubb small" id="r-capacity-hint">@T["Rooms.CapacityHint"]</span>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+                                <button type="button" class="btn btn-ghost" @onclick="CloseForms">@T["Common.Cancel"]</button>
+                            </div>
+                        </EditForm>
+                    </FormCard>
+                }
+
+                @if (usage is not null && usedRoom is not null)
+                {
+                    <UsageCard @key="usedRoom.Id" Name="@usedRoom.Name" Usage="usage" Level="3" OnClose="CloseForms" />
+                }
+
+                @if (rooms is null)
+                {
+                    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+                }
+                else if (rooms.Count == 0)
+                {
+                    <p class="text-muted-ubb">@T["Rooms.Empty"]</p>
+                }
+                else
+                {
+                    <div class="card p-0 table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@VM.Field_RoomName</th>
+                                    <th scope="col">@VM.Field_Capacity</th>
+                                    <th scope="col">@T["Common.Status"]</th>
+                                    <th scope="col"><span class="visually-hidden">@T["Common.Actions"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var room in rooms)
+                                {
+                                    <tr @key="room.Id" class="@(room.IsActive ? null : "text-muted-ubb")">
+                                        <td class="fw-semibold cell-name">@room.Name</td>
+                                        <td>@(room.Capacity?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? T["Rooms.NoCapacity"])</td>
+                                        <td>
+                                            <span class="badge @(room.IsActive ? "badge-ok" : "badge-mute")">@T[room.IsActive ? "Common.Visible" : "Common.HiddenState"]</span>
+                                        </td>
+                                        <td>
+                                            <div class="row-actions">
+                                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditRoom(room)">@T["Common.Edit"]</button>
+                                                <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="() => ToggleRoomAsync(room)">
+                                                    @T[room.IsActive ? "Common.Hide" : "Common.Restore"]
+                                                </button>
+                                                <button type="button" class="btn btn-ghost btn-sm text-nowrap" disabled="@busy" aria-label="@T["Usage.Title", room.Name]"
+                                                        @onclick="() => ShowUsageAsync(room)">
+                                                    @T["Usage.Show"]
+                                                </button>
+                                                <ConfirmButton Disabled="@busy" Label="@T["Common.Delete"]" OnConfirm="() => DeleteRoomAsync(room)" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<BuildingItem>? buildings;
+    private BuildingItem? selected;
+    private IReadOnlyList<RoomItem>? rooms;
+    private BuildingFormModel? buildingInput;
+    private bool newBuilding;
+    private RoomFormModel? roomInput;
+    private int? editingRoomId;
+    private OfferUsage? usage;
+    private RoomItem? usedRoom;
+    private string? error;
+    private string? message;
+    private bool busy;
+
+    [Parameter]
+    public int? BuildingId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "done")]
+    public string? Done { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        CloseForms();
+        await LoadAsync(BuildingId);
+        error = BuildingId is not null && selected is null ? AppErrors.NotFound : null;
+        message = Done switch
+        {
+            "saved" => T["Buildings.Saved"].Value,
+            "deleted" => T["Buildings.Deleted"].Value,
+            _ => null,
+        };
+    }
+
+    private async Task LoadAsync(int? buildingId)
+    {
+        buildings = await ListBuildings.ExecuteAsync();
+        selected = buildingId is int id ? buildings.FirstOrDefault(b => b.Id == id) : buildings.FirstOrDefault();
+        rooms = selected is null ? null : await ListRooms.ExecuteAsync(selected.Id);
+    }
+
+    private async Task RefreshAsync(string text)
+    {
+        CloseForms();
+        await LoadAsync(selected?.Id);
+        error = null;
+        message = text;
+    }
+
+    private void CloseForms()
+    {
+        buildingInput = null;
+        roomInput = null;
+        editingRoomId = null;
+        usage = null;
+        usedRoom = null;
+    }
+
+    private async Task ShowUsageAsync(RoomItem room)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        CloseForms();
+        error = message = null;
+        await LoadUsageAsync(room);
+        busy = false;
+    }
+
+    private async Task LoadUsageAsync(RoomItem room)
+    {
+        usage = await GetRoomUsage.ExecuteAsync(room.Id);
+        usedRoom = room;
+        error ??= usage is null ? AppErrors.NotFound : null;
+    }
+
+    private void AddBuilding()
+    {
+        CloseForms();
+        newBuilding = true;
+        buildingInput = new BuildingFormModel();
+        error = message = null;
+    }
+
+    private void EditBuilding()
+    {
+        CloseForms();
+        newBuilding = false;
+        buildingInput = BuildingFormModel.From(selected!);
+        error = message = null;
+    }
+
+    private void AddRoom()
+    {
+        CloseForms();
+        roomInput = new RoomFormModel();
+        error = message = null;
+    }
+
+    private void EditRoom(RoomItem room)
+    {
+        CloseForms();
+        editingRoomId = room.Id;
+        roomInput = RoomFormModel.From(room);
+        error = message = null;
+    }
+
+    private async Task SaveBuildingAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SaveBuilding.ExecuteAsync(buildingInput!.ToInput(newBuilding ? null : selected!.Id));
+        busy = false;
+
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            if (newBuilding)
+            {
+                Nav.NavigateTo($"admin/locations/{result.Value}?done=saved");
+            }
+            else
+            {
+                await RefreshAsync(T["Buildings.Saved"]);
+            }
+        }
+    }
+
+    private async Task ToggleBuildingAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var building = selected!;
+        var result = await SetBuildingActive.ExecuteAsync(building.Id, !building.IsActive);
+        busy = false;
+
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            await RefreshAsync(T[building.IsActive ? "Buildings.Hidden" : "Buildings.Restored"]);
+        }
+    }
+
+    private async Task DeleteBuildingAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await DeleteBuilding.ExecuteAsync(selected!.Id);
+        busy = false;
+
+        error = result.Error == AppErrors.InUse ? "BuildingInUse" : result.Error;
+        message = null;
+        if (result.Succeeded)
+        {
+            Nav.NavigateTo("admin/locations?done=deleted");
+        }
+    }
+
+    private async Task SaveRoomAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var buildingId = selected!.Id;
+        var result = await SaveRoom.ExecuteAsync(roomInput!.ToInput(buildingId, editingRoomId));
+        busy = false;
+
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            await RefreshAsync(T["Rooms.Saved"]);
+        }
+    }
+
+    private async Task ToggleRoomAsync(RoomItem room)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SetLocationActive.ExecuteAsync(room.Id, !room.IsActive);
+        busy = false;
+
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            await RefreshAsync(T[room.IsActive ? "Rooms.Hidden" : "Rooms.Restored"]);
+        }
+    }
+
+    private async Task DeleteRoomAsync(RoomItem room)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await DeleteLocation.ExecuteAsync(room.Id);
+        busy = false;
+
+        error = result.Error == AppErrors.InUse ? "RoomInUse" : result.Error;
+        message = null;
+        if (result.Error == AppErrors.InUse)
+        {
+            CloseForms();
+            await LoadUsageAsync(room);
+        }
+
+        if (result.Succeeded)
+        {
+            await RefreshAsync(T["Rooms.Deleted"]);
+        }
+    }
+}

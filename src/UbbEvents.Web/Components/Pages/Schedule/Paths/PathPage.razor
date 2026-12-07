@@ -1,0 +1,554 @@
+﻿@page "/admin/schedule/paths/new"
+@page "/admin/schedule/paths/{Id:int}"
+@attribute [Authorize(Policy = Permissions.PlanSchedule)]
+@rendermode RenderModes.Panel
+
+@inject GetPath GetPath
+@inject GetPathDayTerms GetDayTerms
+@inject GetScheduleOptions GetOptions
+@inject SavePath Save
+@inject SetPathPublished SetPublished
+@inject CancelPath Cancel
+@inject RestorePath Restore
+@inject RemovePath Remove
+@inject ListPaths List
+@inject SavePathPoint SavePoint
+@inject RemovePathPoint RemovePoint
+@inject CopyPathPoints CopyPoints
+@inject SetPathImage SetImage
+@inject NavigationManager Navigation
+
+<PageTitle>@Title</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/schedule">@T["Schedule.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <a href="@ListHref">@T["Paths.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@Title</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Paths.NotFound"]</h1>
+    <p class="text-muted-ubb">@T["Paths.NotFoundHint"]</p>
+    <a class="btn btn-primary" href="@ListHref">@T["Paths.Back"]</a>
+}
+else if (model is null || mainEvent is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <span class="kicker">@UiLanguage.Pick(mainEvent.EditionNamePl, mainEvent.EditionNameEn) · @UiLanguage.Pick(mainEvent.NamePl, mainEvent.NameEn)</span>
+            @if (editor is not null)
+            {
+                <PathStatusBadge Status="editor.Status" IsPublished="editor.IsPublished" />
+            }
+        </div>
+        <h1 class="mb-0">@Title</h1>
+        @if (editor is { HasReservations: true })
+        {
+            <p class="text-muted-ubb mb-0 mt-2">@T["Paths.Reserved", editor.ReservedPlaces]</p>
+        }
+    </div>
+
+    @if (ReadOnly)
+    {
+        <div class="alert alert-warning" role="status">
+            @T["Paths.CancelledInfo"]
+            @if (!string.IsNullOrWhiteSpace(editor!.CancellationMessage))
+            {
+                <span class="d-block mt-1"><span class="fw-semibold">@T["Paths.CancelNote"]:</span> @editor.CancellationMessage</span>
+            }
+        </div>
+    }
+
+    <ResultAlert Error="@error" Message="@message" Texts="T" />
+
+    <form @onsubmit="SaveAsync">
+        <fieldset disabled="@ReadOnly">
+            <section class="card p-4 mb-3" aria-labelledby="pa-details">
+                <h2 class="h3 mb-3" id="pa-details">@T["Paths.Details"]</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="pa-name-pl">@T["Paths.NamePl"]</label>
+                        <input id="pa-name-pl" class="form-control" maxlength="@EducationPath.NameMaxLength" @bind="model.NamePl" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="pa-name-en">@T["Paths.NameEn"] (@T["Paths.Optional"])</label>
+                        <input id="pa-name-en" class="form-control" maxlength="@EducationPath.NameMaxLength" @bind="model.NameEn" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="pa-description-pl">@T["Paths.DescriptionPl"] (@T["Paths.Optional"])</label>
+                        <textarea id="pa-description-pl" class="form-control" rows="3" maxlength="@EducationPath.DescriptionMaxLength" @bind="model.DescriptionPl"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="pa-description-en">@T["Paths.DescriptionEn"] (@T["Paths.Optional"])</label>
+                        <textarea id="pa-description-en" class="form-control" rows="3" maxlength="@EducationPath.DescriptionMaxLength" @bind="model.DescriptionEn"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="pa-date">@T["Paths.Date"]</label>
+                        <select id="pa-date" class="form-select" value="@DateText.Iso(model.Date)"
+                                disabled="@Locked" @onchange="ChangeDayAsync">
+                            @for (var day = mainEvent.StartDate; day <= mainEvent.EndDate; day = day.AddDays(1))
+                            {
+                                <option value="@DateText.Iso(day)">@DateText.WeekDay(day)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label" for="pa-meeting">@T["Paths.MeetingPoint"] (@T["Paths.Optional"])</label>
+                        <input id="pa-meeting" class="form-control" maxlength="@EducationPath.MeetingPointMaxLength" @bind="model.MeetingPoint" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="pa-meeting-time">@T["Paths.MeetingTime"] (@T["Paths.Optional"])</label>
+                        <input id="pa-meeting-time" type="time" class="form-control" @bind="model.MeetingTime" />
+                    </div>
+                    <div class="col-md-8">
+                        <fieldset disabled="@Locked">
+                            <legend class="form-label">@T["Paths.Mode"]</legend>
+                            <div class="form-check">
+                                <input id="pa-mode-exclusive" type="radio" name="pa-mode" class="form-check-input"
+                                       checked="@(model.Mode == PathMode.Exclusive)" @onchange="() => model.Mode = PathMode.Exclusive" />
+                                <label class="form-check-label" for="pa-mode-exclusive">@T["Paths.Mode.Exclusive.Label"]</label>
+                            </div>
+                            <div class="form-check">
+                                <input id="pa-mode-limited" type="radio" name="pa-mode" class="form-check-input"
+                                       checked="@(model.Mode == PathMode.Limited)" @onchange="() => model.Mode = PathMode.Limited" />
+                                <label class="form-check-label" for="pa-mode-limited">@T["Paths.Mode.Limited.Label"]</label>
+                            </div>
+                        </fieldset>
+                    </div>
+                    @if (model.Mode == PathMode.Limited)
+                    {
+                        <div class="col-md-4">
+                            <label class="form-label" for="pa-capacity">@T["Paths.Capacity"]</label>
+                            <input id="pa-capacity" type="number" class="form-control" min="1" @bind="model.Capacity" />
+                        </div>
+                    }
+                    <div class="col-12">
+                        <fieldset>
+                            <legend class="form-label">@T["Paths.Kinds"]</legend>
+                            <div class="form-check">
+                                <input id="pa-kind-group" type="checkbox" class="form-check-input" @bind="model.AllowGroups" />
+                                <label class="form-check-label" for="pa-kind-group">@T["Paths.Kinds.Group"]</label>
+                            </div>
+                            <div class="form-check">
+                                <input id="pa-kind-private" type="checkbox" class="form-check-input" @bind="model.AllowPrivate" />
+                                <label class="form-check-label" for="pa-kind-private">@T["Paths.Kinds.Private"]</label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card p-4 mb-3" aria-labelledby="pa-terms">
+                <h2 class="h3 mb-1" id="pa-terms">@T["Paths.Terms"]</h2>
+                <p class="text-muted-ubb">@T[Locked ? "Paths.Terms.Locked" : "Paths.Terms.Lead"]</p>
+                @if (dayTerms.Count == 0)
+                {
+                    <p class="text-muted-ubb mb-0">@T["Paths.Terms.Empty"]</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        @foreach (var term in dayTerms)
+                        {
+                            var chosen = model.Slots.Contains(term.SlotId);
+                            <li class="form-check" @key="term.SlotId">
+                                <input id="@($"pa-term-{term.SlotId}")" type="checkbox" class="form-check-input" checked="@chosen"
+                                       disabled="@(Locked || (term.IsCancelled && !chosen))" @onchange="e => Toggle(term.SlotId, e)" />
+                                <label class="form-check-label" for="@($"pa-term-{term.SlotId}")">
+                                    <span class="fw-semibold">@DateText.TimeRange(term.StartTime, term.EndTime)</span> · @term.Title
+                                    <span class="d-block text-muted-ubb small">
+                                        @term.Place · @(term.Capacity is int capacity ? T["Paths.Terms.Places", term.ReservedPlaces, capacity] : T["Paths.Terms.NoLimit"])
+                                    </span>
+                                    @if (term.IsCancelled)
+                                    {
+                                        <span class="badge badge-err">@T["Program.Cancelled"]</span>
+                                    }
+                                </label>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <button type="submit" class="btn btn-primary" disabled="@busy">@T["Paths.Save"]</button>
+                <a class="btn btn-ghost" href="@ListHref">@T["Paths.Back"]</a>
+            </div>
+        </fieldset>
+    </form>
+
+    @if (editor is not null)
+    {
+        <section class="card p-4 mb-3" aria-labelledby="pa-points">
+            <h2 class="h3 mb-1" id="pa-points">@T["Paths.Points"]</h2>
+            <p class="text-muted-ubb">@T["Paths.Points.Lead"]</p>
+            @if (editor.Points.Count == 0)
+            {
+                <p class="text-muted-ubb">@T["Paths.Points.Empty"]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-3">
+                    @foreach (var item in editor.Points)
+                    {
+                        <li class="d-flex flex-wrap justify-content-between align-items-start gap-2" @key="item.Id">
+                            <span>
+                                <span class="fw-semibold">@DateText.TimeRange(item.StartTime, item.EndTime)</span> · @UiLanguage.Pick(item.NamePl, item.NameEn)
+                                @if (item.Place is not null)
+                                {
+                                    <span class="d-block text-muted-ubb small">@item.Place</span>
+                                }
+                            </span>
+                            @if (!ReadOnly)
+                            {
+                                <span class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="() => EditPoint(item)">@T["Paths.Points.Edit"]</button>
+                                    <ConfirmButton Disabled="@busy" Label="@T["Paths.Points.Remove"]" Question="@T["Paths.Points.RemoveQuestion"]" ConfirmLabel="@T["Paths.RemoveYes"]"
+                                                   OnConfirm="() => RemovePointAsync(item.Id)" />
+                                </span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (!ReadOnly)
+            {
+                <form class="row g-3 align-items-end" @onsubmit="SavePointAsync">
+                    <div class="col-6 col-md-2">
+                        <label class="form-label" for="pa-point-start">@T["Paths.Points.Start"]</label>
+                        <input id="pa-point-start" type="time" class="form-control" @bind="point.StartTime" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label" for="pa-point-end">@T["Paths.Points.End"]</label>
+                        <input id="pa-point-end" type="time" class="form-control" @bind="point.EndTime" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="pa-point-name-pl">@T["Paths.NamePl"]</label>
+                        <input id="pa-point-name-pl" class="form-control" maxlength="@PathPoint.NameMaxLength" @bind="point.NamePl" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="pa-point-name-en">@T["Paths.NameEn"] (@T["Paths.Optional"])</label>
+                        <input id="pa-point-name-en" class="form-control" maxlength="@PathPoint.NameMaxLength" @bind="point.NameEn" />
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label" for="pa-point-place">@T["Paths.Points.Place"] (@T["Paths.Optional"])</label>
+                        <input id="pa-point-place" class="form-control" maxlength="@PathPoint.PlaceMaxLength" @bind="point.Place" />
+                    </div>
+                    <div class="col-md-4 d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary" disabled="@busy">@T[point.Id is null ? "Paths.Points.Add" : "Paths.Points.Save"]</button>
+                        @if (point.Id is not null)
+                        {
+                            <button type="button" class="btn btn-ghost" @onclick="() => point = new()">@T["Paths.CancelBack"]</button>
+                        }
+                    </div>
+                </form>
+
+                @if (copySources.Count > 0)
+                {
+                    <div class="d-flex flex-wrap align-items-end gap-2 mt-3">
+                        <div>
+                            <label class="form-label" for="pa-copy">@T["Paths.Points.CopyFrom"]</label>
+                            <select id="pa-copy" class="form-select" @bind="copyFrom">
+                                <option value="">—</option>
+                                @foreach (var source in copySources)
+                                {
+                                    <option value="@source.Id">@UiLanguage.Pick(source.NamePl, source.NameEn) (@source.Points)</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary" disabled="@(busy || copyFrom is null)" @onclick="CopyPointsAsync">@T["Paths.Points.Copy"]</button>
+                    </div>
+                }
+            }
+        </section>
+
+        <section class="card p-4 mb-3" aria-labelledby="pa-banner">
+            <h2 class="h3 mb-3" id="pa-banner">@T["Paths.Banner"]</h2>
+            <ImagePicker Owner="ImageOwner.Path" Value="editor.ImageId" ValueChanged="SetBannerAsync" Alt="@Title" IdPrefix="pa-banner-image" Disabled="ReadOnly" />
+        </section>
+
+        <section class="card p-4 mb-3" aria-labelledby="pa-lifecycle">
+            <h2 class="h3 mb-3" id="pa-lifecycle">@T["Paths.Lifecycle"]</h2>
+            @if (ReadOnly)
+            {
+                <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="RestoreAsync">@T["Paths.Restore"]</button>
+            }
+            else if (cancelling)
+            {
+                <form @onsubmit="CancelAsync">
+                    <p class="mb-2">@T["Paths.CancelInfo"]</p>
+                    <label class="form-label" for="pa-cancel-note">@T["Paths.CancelNote"] (@T["Paths.Optional"])</label>
+                    <textarea id="pa-cancel-note" class="form-control" rows="2" maxlength="@EducationPath.CancellationMessageMaxLength" @bind="cancelMessage"></textarea>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="submit" class="btn btn-outline-danger" disabled="@busy">@T["Paths.CancelYes"]</button>
+                        <button type="button" class="btn btn-ghost" @onclick="() => cancelling = false">@T["Paths.CancelBack"]</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="TogglePublishedAsync">
+                        @T[editor.IsPublished ? "Paths.Unpublish" : "Paths.Publish"]
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" disabled="@busy" @onclick="() => cancelling = true">@T["Paths.Cancel"]</button>
+                    @if (editor.CanRemove)
+                    {
+                        <ConfirmButton Disabled="@busy" Label="@T["Paths.Remove"]" Question="@T["Paths.RemoveQuestion"]" ConfirmLabel="@T["Paths.RemoveYes"]"
+                                       OnConfirm="RemoveAsync" />
+                    }
+                </div>
+            }
+        </section>
+    }
+}
+
+@code {
+    private sealed class PointForm
+    {
+        public int? Id { get; set; }
+
+        public TimeOnly? StartTime { get; set; }
+
+        public TimeOnly? EndTime { get; set; }
+
+        public string? NamePl { get; set; }
+
+        public string? NameEn { get; set; }
+
+        public string? Place { get; set; }
+    }
+
+    private PathEditor? editor;
+    private PointForm point = new();
+    private IReadOnlyList<PathRow> copySources = [];
+    private int? copyFrom;
+    private PathFormModel? model;
+    private ScheduleEventOption? mainEvent;
+    private IReadOnlyList<PathTermRow> dayTerms = [];
+    private bool notFound;
+    private bool busy;
+    private bool cancelling;
+    private string? cancelMessage;
+    private string? error;
+    private string? message;
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "event")]
+    public int? EventId { get; set; }
+
+    private bool Locked => editor is { HasReservations: true };
+
+    private bool ReadOnly => editor is { IsCancelled: true };
+
+    private string Title => editor is null ? T["Paths.New"] : UiLanguage.Pick(editor.Details.NamePl, editor.Details.NameEn);
+
+    private string ListHref => mainEvent is null ? "admin/schedule/paths" : $"admin/schedule/paths?event={mainEvent.Id}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        error = null;
+        message = null;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync(bool keepForm = false)
+    {
+        var events = await GetOptions.ExecuteAsync();
+        if (Id is int id)
+        {
+            editor = await GetPath.ExecuteAsync(id);
+            mainEvent = editor is null ? null : events.FirstOrDefault(e => e.Id == editor.MainEventId);
+            model = editor is null ? null : keepForm && model is not null ? model : PathFormModel.From(editor);
+        }
+        else
+        {
+            editor = null;
+            mainEvent = events.FirstOrDefault(e => e.Id == EventId);
+            model = mainEvent is null ? null : new PathFormModel { Date = mainEvent.StartDate };
+        }
+
+        notFound = model is null || mainEvent is null;
+        dayTerms = notFound ? [] : await GetDayTerms.ExecuteAsync(mainEvent!.Id, model!.Date);
+        copySources = editor is null
+            ? []
+            : [.. (await List.ExecuteAsync(editor.MainEventId)).Paths
+                .Where(p => p.Id != editor.Id && p.Date == editor.Details.Date && p.Points > 0)];
+    }
+
+    private void EditPoint(PathPointRow item) => point = new PointForm
+    {
+        Id = item.Id,
+        StartTime = item.StartTime,
+        EndTime = item.EndTime,
+        NamePl = item.NamePl,
+        NameEn = item.NameEn,
+        Place = item.Place,
+    };
+
+    private Task SavePointAsync()
+    {
+        if (point.StartTime is not TimeOnly start || point.EndTime is not TimeOnly end)
+        {
+            error = DomainErrors.PathPointTimes;
+            message = null;
+            return Task.CompletedTask;
+        }
+
+        var input = new SavePathPointInput(editor!.Id, point.Id, new PathPointInput(start, end, point.NamePl ?? "", point.NameEn, point.Place));
+        return RunAsync(async () =>
+        {
+            var saved = await SavePoint.ExecuteAsync(input);
+            return saved.Succeeded ? Result.Success : Result.Fail(saved.Error!);
+        }, "Paths.Points.Saved");
+    }
+
+    private Task RemovePointAsync(int pointId) => RunAsync(() => RemovePoint.ExecuteAsync(editor!.Id, pointId), "Paths.Points.Removed");
+
+    private async Task CopyPointsAsync()
+    {
+        if (busy || copyFrom is not int sourceId)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var copied = await CopyPoints.ExecuteAsync(editor!.Id, sourceId);
+            await LoadAsync(keepForm: true);
+            error = copied.Succeeded ? null : copied.Error;
+            message = copied.Succeeded ? T["Paths.Points.Copied", copied.Value].Value : null;
+            copyFrom = null;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task SetBannerAsync(Guid? imageId) => RunAsync(() => SetImage.ExecuteAsync(editor!.Id, imageId), "Paths.Banner.Saved");
+
+    private async Task ChangeDayAsync(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+        {
+            model!.Date = day;
+            model.Slots.Clear();
+            dayTerms = await GetDayTerms.ExecuteAsync(mainEvent!.Id, day);
+        }
+    }
+
+    private void Toggle(int slotId, ChangeEventArgs e)
+    {
+        if (e.Value is true)
+        {
+            model!.Slots.Add(slotId);
+        }
+        else
+        {
+            model!.Slots.Remove(slotId);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy || model is null || mainEvent is null)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Save.ExecuteAsync(
+                new SavePathInput(editor?.Id, mainEvent.Id, model.ToDetails(), [.. model.Slots], editor?.Version));
+            if (!result.Succeeded)
+            {
+                error = result.Error;
+                message = null;
+                return;
+            }
+
+            if (editor is null)
+            {
+                Navigation.NavigateTo($"admin/schedule/paths/{result.Value}");
+                return;
+            }
+
+            await LoadAsync();
+            error = null;
+            message = T["Paths.Saved"].Value;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task TogglePublishedAsync() =>
+        RunAsync(() => SetPublished.ExecuteAsync(editor!.Id, !editor.IsPublished), editor!.IsPublished ? "Paths.Unpublished" : "Paths.Published");
+
+    private Task CancelAsync() => RunAsync(() => Cancel.ExecuteAsync(editor!.Id, cancelMessage), "Paths.Cancelled");
+
+    private Task RestoreAsync() => RunAsync(() => Restore.ExecuteAsync(editor!.Id), "Paths.Restored");
+
+    private async Task RemoveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Remove.ExecuteAsync(editor!.Id);
+            if (result.Succeeded)
+            {
+                Navigation.NavigateTo(ListHref);
+                return;
+            }
+
+            error = result.Error;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task RunAsync(Func<Task<Result>> action, string done)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await action();
+            await LoadAsync(keepForm: true);
+            error = result.Succeeded ? null : result.Error;
+            message = result.Succeeded ? T[done].Value : null;
+            cancelling = cancelling && !result.Succeeded;
+            cancelMessage = result.Succeeded ? null : cancelMessage;
+            point = result.Succeeded ? new PointForm() : point;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

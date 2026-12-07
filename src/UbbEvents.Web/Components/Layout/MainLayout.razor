@@ -1,0 +1,109 @@
+﻿@inherits LayoutComponentBase
+@using UbbEvents.Web.Formatting
+@inject NavigationManager Nav
+
+<SkipLink />
+
+<header class="site-header">
+    <div class="site-container site-header__inner">
+        <a class="brand" href="">
+            <img class="brand__logo" src="@Assets["img/ubb-logo-white.svg"]" alt="@L["Brand.University"]" width="246" height="44" />
+            <span class="brand__app">@L["Brand.App"]</span>
+        </a>
+
+        <button type="button" class="site-menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="@L["Nav.Menu"]" data-menu-toggle>
+            <svg class="site-menu-btn__open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+            <svg class="site-menu-btn__close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+        </button>
+
+        <div class="site-menu" id="site-menu">
+            <nav class="site-nav" aria-label="@L["Nav.Main"]">
+                <ProgramNavLink>@L["Nav.Program"]</ProgramNavLink>
+                <AuthorizeView>
+                    <NavLink href="reservations">@L["Nav.MyReservations"]</NavLink>
+                    <NavLink href="offers">@L["Nav.MyOffers"]</NavLink>
+                </AuthorizeView>
+                <AuthorizeView Policy="@Policies.Panel">
+                    <NavLink href="admin">@L["Nav.Panel"]</NavLink>
+                </AuthorizeView>
+            </nav>
+
+            <div class="site-actions">
+                <LangSwitch />
+                <AuthorizeView>
+                    <Authorized>
+                        <NavLink href="Account/Manage" class="user-badge">
+                            <UserBadge Name="@AccountName.Of(context.User)" />
+                        </NavLink>
+                        <form action="Account/Logout" method="post">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="ReturnUrl" value="@Nav.ToBaseRelativePath(Nav.Uri)" />
+                            <button type="submit" class="btn btn-outline-light btn-sm">@L["Auth.Logout"]</button>
+                        </form>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a class="btn btn-outline-light btn-sm" href="Account/Login">@L["Auth.Login"]</a>
+                        <a class="btn btn-secondary btn-sm" href="Account/Register">@L["Auth.Register"]</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+    </div>
+</header>
+
+<PanelAccessNotice />
+
+<main class="site-main" id="main-content" tabindex="-1">
+    @Body
+</main>
+
+<footer class="site-footer">
+    <div class="site-container site-footer__inner">
+        <div>
+            <img class="site-footer__logo" src="@Assets["img/ubb-logo-white.svg"]" alt="@L["Brand.University"]" width="220" height="39" loading="lazy" />
+            <address>
+                ul. Willowa 2<br />
+                43-309 Bielsko-Biała
+            </address>
+        </div>
+        <div>
+            <h2 class="site-footer__title">@L["Footer.Links"]</h2>
+            <ul class="site-footer__links">
+                <li><a href="privacy">@L["Footer.Privacy"]</a></li>
+                <li><a href="dostepnosc">@L["Footer.Accessibility"]</a></li>
+                <li><a href="https://ubb.edu.pl" rel="noopener">ubb.edu.pl</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="site-credits">
+        <div class="site-container">@L["Footer.Copyright"]</div>
+    </div>
+</footer>
+
+@if (ShowCookieNotice)
+{
+    <div class="cookie-notice" role="region" aria-label="@L["CookieNotice.Label"]">
+        <p>
+            @L["CookieNotice.Text"]
+            <a href="privacy">@L["CookieNotice.More"]</a>
+        </p>
+        <a class="btn btn-light btn-sm" href="@CookieNoticeDismissUrl" data-enhance-nav="false">@L["CookieNotice.Ok"]</a>
+    </div>
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    @L["Error.Unexpected"]
+    <a href="." class="reload">@L["Error.Reload"]</a>
+    <button type="button" class="dismiss" aria-label="@L["Error.Dismiss"]">🗙</button>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private bool ShowCookieNotice =>
+        HttpContext is not null && !HttpContext.Request.Cookies.ContainsKey(CookieNotice.CookieName);
+
+    private string CookieNoticeDismissUrl =>
+        $"{CookieNotice.DismissPath.TrimStart('/')}?redirectUri={Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))}";
+}

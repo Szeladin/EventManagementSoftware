@@ -1,0 +1,22 @@
+﻿@using Microsoft.Extensions.Options
+@using UbbEvents.Web.Security.BotProtection
+@inject IOptions<RecaptchaOptions> RecaptchaOptions
+
+<div class="ubb-hp" aria-hidden="true">
+    <label for="@BotProtectionService.HoneypotFieldName">@A["BotProtection.Honeypot"]</label>
+    <input type="text" id="@BotProtectionService.HoneypotFieldName" name="@BotProtectionService.HoneypotFieldName"
+           tabindex="-1" autocomplete="off" value="" />
+</div>
+
+@if (ShowCaptcha && RecaptchaOptions.Value.Enabled && !string.IsNullOrEmpty(RecaptchaOptions.Value.SiteKey))
+{
+    <div class="mb-3">
+        <div class="ubb-recaptcha" data-sitekey="@RecaptchaOptions.Value.SiteKey"></div>
+        <noscript><p class="text-danger">@A["Captcha.NoScript"]</p></noscript>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool ShowCaptcha { get; set; } = true;
+}

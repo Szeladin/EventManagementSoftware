@@ -1,0 +1,11 @@
+﻿@page "/Account/Lockout"
+@attribute [AllowAnonymous]
+
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
+@inject IOptions<IdentityOptions> IdentityOptions
+
+<PageTitle>@A["Lockout.Title"]</PageTitle>
+
+<h1 class="text-danger">@A["Lockout.Title"]</h1>
+<p class="text-danger" role="alert">@A["Lockout.Text", (int)IdentityOptions.Value.Lockout.DefaultLockoutTimeSpan.TotalMinutes]</p>

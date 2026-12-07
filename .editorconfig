@@ -1,0 +1,8 @@
+root = true
+
+[*.cs]
+# Nazwy RolePermission, PlacesStream, AppCollection i DatabaseCollection są celowe (uprawnienie roli, strumień zmian miejsc, kolekcje testów xUnit).
+dotnet_diagnostic.CA1711.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true

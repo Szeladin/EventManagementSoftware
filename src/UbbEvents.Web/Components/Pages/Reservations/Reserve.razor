@@ -1,0 +1,443 @@
+﻿@page "/rezerwacja/{SlotId:int}"
+@page "/rezerwacja/sciezka/{PathId:int}"
+@attribute [Authorize]
+@rendermode RenderModes.Panel
+
+@inject GetReservationForm GetForm
+@inject GetPathReservationForm GetPathForm
+@inject ReserveSlot Booking
+@inject ReservePath PathBooking
+@inject JoinWaitlist Joining
+@inject ReservationAttempts Attempts
+
+<AccessGuard />
+<PlacesWatch OnChange="RefreshPlacesAsync" />
+
+<PageTitle>@T["Reserve.Title"]</PageTitle>
+
+<div class="site-container reserve">
+    @if (notFound)
+    {
+        <h1>@T[Text("Reserve.NotFound")]</h1>
+        <a class="btn btn-primary" href="">@T["Program.BackHome"]</a>
+    }
+    else if (form is null)
+    {
+        <p class="text-muted-ubb">@T["Common.Loading"]</p>
+    }
+    else
+    {
+        <nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+            <a href="@form.BackHref">@form.Title</a>
+            <span aria-hidden="true"> / </span>
+            <span class="text-muted-ubb">@T["Reserve.Title"]</span>
+        </nav>
+
+        <h1 class="mb-3">@T["Reserve.Title"]</h1>
+
+        <section class="card p-4 mb-3" aria-labelledby="r-term">
+            <h2 class="h3 mb-2" id="r-term">@form.Title</h2>
+            <p class="mb-1 fw-semibold">@WhenText</p>
+            @if (!string.IsNullOrEmpty(form.Place))
+            {
+                <p class="text-muted-ubb small mb-2">@form.Place</p>
+            }
+            @if (form.FreeText is not null)
+            {
+                <p class="small fw-bold mb-0" id="r-free" aria-live="polite">@form.FreeText</p>
+            }
+            @if (form.Hint is not null)
+            {
+                <p class="text-muted-ubb small mt-1 mb-0">@form.Hint</p>
+            }
+        </section>
+
+        @if (form.MyActiveReservations > 0 && step != Step.Done)
+        {
+            <div class="alert alert-info" role="status">@T[Text("Reserve.Existing"), form.MyActiveReservations]</div>
+        }
+
+        @if (form.MyWaitlistPosition is int position && step != Step.Done)
+        {
+            <div class="alert alert-info" role="status">
+                @T["Reserve.Waitlist.Position", position] <a href="reservations">@T["Reserve.Waitlist.Manage"]</a>
+            </div>
+        }
+
+        @if (step == Step.Done)
+        {
+            <section class="card p-4 mb-3" aria-labelledby="r-done">
+                <h2 class="h3 mb-2" id="r-done">@T[waitlist ? "Reserve.Waitlist.Done" : "Reserve.Done"]</h2>
+                <p class="mb-3">@T[waitlist ? "Reserve.Waitlist.Done.Text" : "Reserve.Done.Text"]</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" href="@form.BackHref">@T[Text("Reserve.BackToActivity")]</a>
+                    @if (form.Booking.CanReserve && !waitlist)
+                    {
+                        <button type="button" class="btn btn-ghost" @onclick="StartAgain">@T["Reserve.Another"]</button>
+                    }
+                </div>
+            </section>
+        }
+        else if (!form.Booking.CanReserve && !waitlist)
+        {
+            <div class="alert alert-warning" role="status">@T[Text($"Reserve.Blocker.{form.Booking.Blocker}")]</div>
+            <div class="d-flex flex-wrap gap-2">
+                @if (form.CanJoinWaitlist)
+                {
+                    <button type="button" class="btn btn-primary" id="r-waitlist" @onclick="StartWaitlist">@T["Reserve.Waitlist.Join"]</button>
+                }
+                <a class="btn @(form.CanJoinWaitlist ? "btn-ghost" : "btn-primary")" href="@form.BackHref">@T[Text("Reserve.BackToActivity")]</a>
+            </div>
+        }
+        else if (step == Step.Summary)
+        {
+            <section class="card p-4 mb-3" aria-labelledby="r-summary">
+                <h2 class="h3 mb-3" id="r-summary">@T["Reserve.Summary"]</h2>
+                <dl class="reserve-summary mb-3">
+                    <dt>@T["Reserve.Kind"]</dt>
+                    <dd>@T[$"Reserve.Kind.{input.Kind}"]</dd>
+                    @if (input.IsGroup)
+                    {
+                        <dt>@VM.Field_InstitutionName</dt>
+                        <dd>@input.InstitutionName</dd>
+                        @if (!string.IsNullOrWhiteSpace(input.InstitutionAddress))
+                        {
+                            <dt>@VM.Field_InstitutionAddress</dt>
+                            <dd>@input.InstitutionAddress</dd>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(input.GroupDescription))
+                        {
+                            <dt>@VM.Field_GroupDescription</dt>
+                            <dd>@input.GroupDescription</dd>
+                        }
+                        <dt>@VM.Field_Participants</dt>
+                        <dd>@input.Participants</dd>
+                        <dt>@VM.Field_Guardians</dt>
+                        <dd>@input.Guardians</dd>
+                        <dt>@T["Reserve.BusParking"]</dt>
+                        <dd>@(input.NeedsBusParking ? T["Reserve.Yes"] : T["Reserve.No"])</dd>
+                    }
+                    <dt>@T["Reserve.Places"]</dt>
+                    <dd class="fw-bold" id="r-places">@input.Places</dd>
+                </dl>
+                <p class="small text-muted-ubb mb-3">@T["Reserve.ChangeUntil", DateText.Day(form.LastChangeDay)]</p>
+                @if (error is not null)
+                {
+                    <div class="alert alert-danger" role="alert">@T[Text($"Reserve.Error.{error}"), form.Booking.FreePlaces ?? 0]</div>
+                }
+                <p class="fw-semibold mb-3">@T[waitlist ? "Reserve.Waitlist.Question" : "Reserve.Question", input.Places]</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-ghost" disabled="@busy" @onclick="BackToForm">@T["Reserve.Back"]</button>
+                    <button type="button" class="btn btn-primary" disabled="@busy" @onclick="ConfirmAsync" id="r-confirm">@T[waitlist ? "Reserve.Waitlist.Confirm" : "Reserve.Confirm"]</button>
+                </div>
+            </section>
+        }
+        else
+        {
+            <EditForm Model="input" OnValidSubmit="ToSummary" FormName="reserve">
+                <DataAnnotationsValidator />
+                @if (waitlist)
+                {
+                    <div class="alert alert-info" role="status">@T["Reserve.Waitlist.Lead"]</div>
+                }
+                <section class="card p-4 mb-3">
+                    @if (form.Booking.Allows(ReservationKind.Private) && form.Booking.Allows(ReservationKind.Group))
+                    {
+                        <fieldset class="mb-3">
+                            <legend class="form-label">@T["Reserve.Kind"]</legend>
+                            <InputRadioGroup @bind-Value="input.Kind">
+                                <div class="form-check">
+                                    <InputRadio id="r-private" class="form-check-input" Value="ReservationKind.Private" />
+                                    <label class="form-check-label" for="r-private">@T["Reserve.Kind.Private"]</label>
+                                </div>
+                                <div class="form-check">
+                                    <InputRadio id="r-group" class="form-check-input" Value="ReservationKind.Group" />
+                                    <label class="form-check-label" for="r-group">@T["Reserve.Kind.Group"]</label>
+                                </div>
+                            </InputRadioGroup>
+                        </fieldset>
+                    }
+                    else
+                    {
+                        <p class="mb-3"><span class="badge badge-info">@T[$"Reserve.Kind.{input.Kind}"]</span></p>
+                    }
+
+                    <div class="row g-3">
+                        @if (input.IsGroup)
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label" for="r-institution">@VM.Field_InstitutionName</label>
+                                <InputText id="r-institution" class="form-control" maxlength="@Reservation.InstitutionNameMaxLength" @bind-Value="input.InstitutionName" autocomplete="organization" />
+                                <ValidationMessage For="() => input.InstitutionName" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="r-address">@VM.Field_InstitutionAddress (@T["Reserve.Optional"])</label>
+                                <InputText id="r-address" class="form-control" maxlength="@Reservation.InstitutionAddressMaxLength" @bind-Value="input.InstitutionAddress" autocomplete="street-address" />
+                                <ValidationMessage For="() => input.InstitutionAddress" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="r-description">@VM.Field_GroupDescription (@T["Reserve.Optional"])</label>
+                                <InputText id="r-description" class="form-control" maxlength="@Reservation.GroupDescriptionMaxLength" placeholder="@T["Reserve.GroupDescription.Placeholder"]" @bind-Value="input.GroupDescription" />
+                                <ValidationMessage For="() => input.GroupDescription" />
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="r-participants">@VM.Field_Participants</label>
+                                <WholeNumber id="r-participants" class="form-control" min="1" @bind-Value="input.Participants" />
+                                <ValidationMessage For="() => input.Participants" />
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="r-guardians">@VM.Field_Guardians</label>
+                                <WholeNumber id="r-guardians" class="form-control" min="0" aria-describedby="r-guardians-hint" @bind-Value="input.Guardians" />
+                                <span class="text-muted-ubb small" id="r-guardians-hint">@T["Reserve.Guardians.Hint"]</span>
+                                <ValidationMessage For="() => input.Guardians" />
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <InputCheckbox id="r-bus" class="form-check-input" @bind-Value="input.NeedsBusParking" />
+                                    <label class="form-check-label" for="r-bus">@T["Reserve.BusParking"]</label>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-sm-6">
+                                <label class="form-label" for="r-participants">@VM.Field_Participants</label>
+                                <WholeNumber id="r-participants" class="form-control" min="1" max="@Reservation.MaxPrivateParticipants" aria-describedby="r-participants-hint" @bind-Value="input.Participants" />
+                                <span class="text-muted-ubb small" id="r-participants-hint">@T["Reserve.Private.Hint"]</span>
+                                <ValidationMessage For="() => input.Participants" />
+                            </div>
+                        }
+                        <div class="col-12">
+                            <div class="form-check">
+                                <InputCheckbox id="r-clause" class="form-check-input" aria-required="true" @bind-Value="input.ClauseAccepted" />
+                                <label class="form-check-label" for="r-clause">
+                                    @T["Reserve.Clause"] <a href="privacy" target="_blank" rel="noopener">@T["Reserve.ClauseLink"]</a>
+                                </label>
+                            </div>
+                            <ValidationMessage For="() => input.ClauseAccepted" />
+                        </div>
+                    </div>
+                </section>
+                @if (error is not null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @T[Text($"Reserve.Error.{error}"), form.Booking.FreePlaces ?? 0]
+                        @if ((error is NotEnoughFree or AppErrors.NoPlaces) && form.CanJoinWaitlist)
+                        {
+                            <button type="button" class="btn btn-outline-primary btn-sm ms-2" id="r-waitlist" @onclick="StartWaitlist">@T["Reserve.Waitlist.Join"]</button>
+                        }
+                    </div>
+                }
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a class="btn btn-ghost" href="@form.BackHref">@T[Text("Reserve.BackToActivity")]</a>
+                    <button type="submit" class="btn btn-primary" id="r-next">@T["Reserve.Next"]</button>
+                </div>
+            </EditForm>
+        }
+    }
+</div>
+
+@code {
+    private const string NotEnoughFree = "NotEnoughFree";
+
+    private enum Step
+    {
+        Form,
+        Summary,
+        Done,
+    }
+
+    private static readonly HashSet<string> PathTexts =
+    [
+        "Reserve.NotFound", "Reserve.Existing", "Reserve.BackToActivity", "Reserve.Blocker.Full", "Reserve.Blocker.Closed",
+        "Reserve.Blocker.NotReservable", "Reserve.Error.NotFound", "Reserve.Error.RegistrationUnavailable",
+        "Reserve.Error.ReservationKindNotAllowed",
+    ];
+
+    private sealed record Target(
+        string Title,
+        string BackHref,
+        DateOnly Date,
+        TimeOnly? StartTime,
+        TimeOnly? EndTime,
+        string? Place,
+        BookingOptions Booking,
+        string? FreeText,
+        string? Hint,
+        int MyActiveReservations,
+        DateOnly LastChangeDay,
+        int? MyWaitlistPosition,
+        bool CanJoinWaitlist);
+
+    private Target? form;
+    private ReservationFormModel input = new();
+    private Step step;
+    private bool notFound;
+    private bool waitlist;
+    private bool busy;
+    private string? error;
+
+    [CascadingParameter]
+    private Task<AuthenticationState> Authentication { get; set; } = default!;
+
+    [Parameter]
+    public int SlotId { get; set; }
+
+    [Parameter]
+    public int PathId { get; set; }
+
+    private bool IsPath => PathId > 0;
+
+    private string WhenText => form!.StartTime is TimeOnly start && form.EndTime is TimeOnly end
+        ? $"{DateText.WeekDay(form.Date)}, {DateText.TimeRange(start, end)}"
+        : DateText.WeekDay(form.Date);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        input.Kind = ReservationKind.Private;
+        await LoadAsync();
+    }
+
+    private async Task RefreshPlacesAsync()
+    {
+        if (busy || step != Step.Form || form is null)
+        {
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        form = IsPath ? FromPath(await GetPathForm.ExecuteAsync(PathId)) : FromSlot(await GetForm.ExecuteAsync(SlotId));
+        notFound = form is null;
+        if (form is not null && !form.Booking.Allows(input.Kind))
+        {
+            input.Kind = form.Booking.Allows(ReservationKind.Private) ? ReservationKind.Private : ReservationKind.Group;
+        }
+    }
+
+    private Target? FromSlot(ReservationForm? slot) => slot is null ? null : new Target(
+        slot.Title,
+        $"program/zajecia/{slot.OfferId}",
+        slot.Date,
+        slot.StartTime,
+        slot.EndTime,
+        slot.Place,
+        slot.Booking,
+        slot.Blocker == ReserveBlocker.NotReservable ? null : T["Program.Free", slot.FreePlaces, slot.Capacity].Value,
+        null,
+        slot.MyActiveReservations,
+        slot.LastChangeDay,
+        slot.MyWaitlistPosition,
+        slot.CanJoinWaitlist);
+
+    private Target? FromPath(PathReservationForm? path) => path is null ? null : new Target(
+        UiLanguage.Pick(path.NamePl, path.NameEn),
+        $"program/sciezka/{path.PathId}",
+        path.Date,
+        path.StartTime,
+        path.EndTime,
+        path.MeetingPoint is null ? null : T["Program.Path.Meeting", path.MeetingPoint].Value,
+        path.Booking,
+        path.Blocker == ReserveBlocker.NotReservable ? null
+            : path.FreePlaces is int free ? T["Program.Path.Free", free].Value
+            : T[path.Mode == PathMode.Exclusive ? "Program.Path.Exclusive" : "Program.Path.NoLimit"].Value,
+        T[path.Mode == PathMode.Exclusive ? "Program.Path.ExclusiveHint" : "Program.Path.LimitedHint"].Value,
+        path.MyActiveReservations,
+        path.LastChangeDay,
+        null,
+        false);
+
+    private string Text(string key) =>
+        IsPath && PathTexts.Contains(key) ? string.Concat("Reserve.Path.", key.AsSpan("Reserve.".Length)) : key;
+
+    private void ToSummary()
+    {
+        if (!waitlist && !form!.Booking.Fits(input.Places))
+        {
+            error = NotEnoughFree;
+            return;
+        }
+
+        if (waitlist && form!.Booking.CanReserve && form.Booking.Fits(input.Places))
+        {
+            waitlist = false;
+            error = DomainErrors.PlacesAvailable;
+            return;
+        }
+
+        error = null;
+        step = Step.Summary;
+    }
+
+    private void BackToForm()
+    {
+        error = null;
+        step = Step.Form;
+    }
+
+    private void StartWaitlist()
+    {
+        waitlist = true;
+        error = null;
+        step = Step.Form;
+    }
+
+    private void StartAgain()
+    {
+        var kind = input.Kind;
+        input = new ReservationFormModel { Kind = kind };
+        waitlist = false;
+        error = null;
+        step = Step.Form;
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var user = (await Authentication).User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
+            if (!Attempts.TryAttempt(user))
+            {
+                error = ReservationAttempts.TooManyAttempts;
+                return;
+            }
+
+            var request = new ReserveSlotInput(SlotId, input.ToDetails(), input.ClauseAccepted);
+            var result = IsPath ? await PathBooking.ExecuteAsync(new ReservePathInput(PathId, input.ToDetails(), input.ClauseAccepted))
+                : waitlist ? await Joining.ExecuteAsync(request)
+                : await Booking.ExecuteAsync(request);
+            await LoadAsync();
+            if (result.Succeeded)
+            {
+                step = Step.Done;
+                error = null;
+                return;
+            }
+
+            error = result.Error;
+            if (result.Error == DomainErrors.PlacesAvailable)
+            {
+                waitlist = false;
+            }
+
+            if (result.Error is AppErrors.NoPlaces or AppErrors.AlreadyOnWaitlist or AppErrors.PrivateReservationExists or DomainErrors.PlacesAvailable
+                or DomainErrors.RegistrationUnavailable or DomainErrors.ReservationKindNotAllowed)
+            {
+                step = Step.Form;
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

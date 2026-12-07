@@ -1,0 +1,26 @@
+﻿.event-hero {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--ubb-border);
+}
+
+    .event-hero ::deep .event-hero__photo {
+        min-height: 220px;
+    }
+
+.program-tools__search {
+    width: min(100%, 22rem);
+}
+
+.program-tools summary {
+    color: var(--ubb-primary);
+    cursor: pointer;
+}
+
+.program-day {
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--ubb-primary);
+}
+
+    .program-day::first-letter {
+        text-transform: uppercase;
+    }

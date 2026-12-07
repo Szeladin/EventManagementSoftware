@@ -1,0 +1,559 @@
+﻿@page "/admin/schedule/offers/{Id:int}"
+@attribute [Authorize(Policy = Permissions.PlanSchedule)]
+@rendermode RenderModes.Panel
+
+@inject GetSchedulePlan GetSchedulePlan
+@inject SavePlanSlot SavePlanSlot
+@inject CancelPlanSlot CancelPlanSlot
+@inject RestorePlanSlot RestorePlanSlot
+@inject RemovePlanSlot RemovePlanSlot
+@inject FinishPlanning FinishPlanning
+@inject TimeProvider Time
+
+<PlacesWatch OnChange="CheckAsync" />
+
+<PageTitle>@(plan?.Title ?? T["Schedule.Title"])</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/schedule">@T["Schedule.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@(plan?.Title ?? "…")</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Plan.NotFound"]</h1>
+    <p class="text-muted-ubb">@T["Plan.NotFoundHint"]</p>
+    <a class="btn btn-primary" href="admin/schedule">@T["Plan.Back"]</a>
+}
+else if (plan is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <span class="kicker">@UiLanguage.Pick(plan.Edition.NamePl, plan.Edition.NameEn) · @UiLanguage.Pick(plan.MainEvent.NamePl, plan.MainEvent.NameEn)</span>
+            <PlanStatus Status="plan.Status" />
+        </div>
+        <h1 class="mb-3">@plan.Title</h1>
+        <dl class="plan-facts mb-0">
+            <dt>@T["Plan.EventDates"]</dt>
+            <dd>@DateText.Day(plan.MainEvent.StartDate) – @DateText.Day(plan.MainEvent.EndDate)</dd>
+            <dt>@VM.Field_ActivityType</dt>
+            <dd>@Name(plan.ActivityType)</dd>
+            <dt>@VM.Field_Unit</dt>
+            <dd>@Name(plan.Unit)</dd>
+            <dt>@T["Schedule.Col.Duration"]</dt>
+            <dd>@(plan.DurationMinutes is int minutes ? T["Schedule.Minutes", minutes] : T["Plan.NoDuration"])</dd>
+            <dt>@VM.Field_MaxParticipants</dt>
+            <dd>@(plan.MaxParticipants?.ToString() ?? T["Plan.NoLimit"])</dd>
+            <dt>@VM.Field_PreferredLocation</dt>
+            <dd>@(plan.PreferredLocation is null ? "—" : PlaceText.Of(plan.PreferredLocation.Name, plan.PreferredLocation.BuildingName))</dd>
+            <dt>@VM.Field_Leaders</dt>
+            <dd>@string.Join(", ", plan.Leaders)</dd>
+        </dl>
+    </div>
+
+    @if (changed)
+    {
+        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="status" id="p-changed">
+            <span>@T["Plan.Changed"]</span>
+            <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="RefreshAsync">@T["Plan.Refresh"]</button>
+        </div>
+    }
+
+    <ResultAlert Error="@error" Message="@message" Texts="T" />
+
+    <section class="card p-4 mb-3" aria-labelledby="p-terms">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+            <h2 class="h3 mb-0" id="p-terms">@T["Plan.Terms"]</h2>
+            <span class="badge @(plan.IsComplete ? "badge-ok" : "badge-warn")">@T["Plan.TermsOf", plan.ActiveSlots, plan.RequiredSlots]</span>
+        </div>
+        <p class="text-muted-ubb">@T[plan.Status == OfferStatus.Scheduled ? "Plan.Hint.Scheduled" : "Plan.Hint.Accepted", plan.RequiredSlots]</p>
+
+        @if (plan.Slots.Count == 0)
+        {
+            <p class="text-muted-ubb mb-0">@T["Plan.NoTerms"]</p>
+        }
+        else
+        {
+            <ol class="list-unstyled plan-terms mb-0">
+                @foreach (var slot in plan.Slots)
+                {
+                    <li class="plan-terms__row @(editingId == slot.Id ? "plan-terms__row--editing" : null)" @key="slot.Id">
+                        <PlanTermInfo Slot="slot" />
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (!slot.IsCancelled)
+                            {
+                                <a class="btn btn-ghost btn-sm" href="@($"admin/schedule/grid?day={DateText.Iso(slot.Date)}&event={plan.MainEvent.Id}")">@T["Plan.ShowDay"]</a>
+                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => Edit(slot)">@T["Plan.Change"]</button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => StartCancel(slot.Id)">@T["Plan.CancelTerm"]</button>
+                            }
+                            @if (slot.CanRestore)
+                            {
+                                <ConfirmButton Disabled="@busy" Label="@T["Plan.Restore"]" Question="@T["Plan.RestoreQuestion"]" ConfirmLabel="@T["Plan.RestoreYes"]"
+                                               OnConfirm="() => RestoreAsync(slot.Id)" />
+                            }
+                            @if (slot.CanRemove)
+                            {
+                                <ConfirmButton Disabled="@busy" Label="@T["Plan.Remove"]" Question="@T["Plan.RemoveQuestion"]" ConfirmLabel="@T["Plan.RemoveYes"]"
+                                               OnConfirm="() => RemoveAsync(slot.Id)" />
+                            }
+                            else if (RemoveHint(slot) is { } hint)
+                            {
+                                <span class="text-muted-ubb small align-self-center">@T[hint]</span>
+                            }
+                        </div>
+                        @if (cancelSlotId == slot.Id)
+                        {
+                            <form class="plan-terms__cancel" @onsubmit="() => CancelTermAsync(slot.Id)">
+                                <p class="mb-2">@T["Plan.CancelInfo", slot.Reservations]</p>
+                                <label class="form-label" for="p-cancel-note">@T["Plan.CancelPublicNote"]</label>
+                                <textarea id="p-cancel-note" class="form-control" rows="2" maxlength="@Slot.CancellationMessageMaxLength" @bind="cancelMessage"></textarea>
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" disabled="@busy">@T["Plan.CancelYes"]</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" @onclick="() => cancelSlotId = null">@T["Plan.Cancel"]</button>
+                                </div>
+                            </form>
+                        }
+                    </li>
+                }
+            </ol>
+        }
+
+        @if (plan.CanFinish)
+        {
+            <div class="plan-finish mt-3">
+                <span class="text-muted-ubb small">@T["Plan.FinishHint", plan.MissingSlots]</span>
+                <ConfirmButton Disabled="@busy" Label="@T["Plan.Finish", plan.ActiveSlots]" Question="@T["Plan.FinishQuestion"]" ConfirmLabel="@T["Plan.FinishYes"]"
+                               OnConfirm="FinishAsync" />
+            </div>
+        }
+    </section>
+
+    <section class="card p-4" aria-labelledby="p-form">
+        <h2 class="h3 mb-3" id="p-form">@T[editingId is null ? "Plan.Add" : "Plan.Edit"]</h2>
+
+        @if (conflicts.Count > 0)
+        {
+            <div class="alert alert-danger" role="alert">
+                <span class="fw-semibold d-block mb-1">@T["Plan.Conflicts"]</span>
+                <ul class="mb-0">
+                    @foreach (var conflict in conflicts)
+                    {
+                        <li>@ConflictText(conflict)</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if (roomCapacity is int room)
+        {
+            <div class="alert alert-warning" role="alert">
+                <span class="d-block mb-2">@T["Plan.CapacityWarning", capacity ?? plan.MaxParticipants ?? 0, room]</span>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => SaveWithCapacityAsync(room)">@T["Plan.ReduceLimit", room]</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="() => SaveAsync(true)">@T["Plan.SaveAnyway"]</button>
+                </div>
+            </div>
+        }
+
+        @if (moveAffected is { } affected)
+        {
+            <div class="alert alert-warning" role="alert">
+                <span class="d-block mb-2">@T["Plan.MoveWarning", affected.Reservations, affected.Places]</span>
+                <label class="form-label" for="p-move-note">@T["Plan.CancelNote"]</label>
+                <textarea id="p-move-note" class="form-control mb-2" rows="2" maxlength="@Slot.CancellationMessageMaxLength" @bind="moveMessage"></textarea>
+                <button type="button" class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => SaveAsync(capacityAccepted, true)">@T["Plan.MoveYes"]</button>
+            </div>
+        }
+        else if (EditingReserved)
+        {
+            <div class="alert alert-info" role="status">@T["Plan.MoveHint"]</div>
+        }
+
+        <form @onsubmit="() => SaveAsync(false)">
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="p-date">@T["Plan.Date"]</label>
+                    <input id="p-date" type="date" class="form-control" min="@DateText.Iso(plan.FirstDay(Time.Today()))" max="@DateText.Iso(plan.MainEvent.EndDate)" @bind="date" />
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label class="form-label" for="p-start">@T["Plan.Start"]</label>
+                    <input id="p-start" type="time" class="form-control" step="300" @bind="start" />
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label class="form-label" for="p-end">@T["Plan.End"]</label>
+                    @if (plan.DurationMinutes is null)
+                    {
+                        <input id="p-end" type="time" class="form-control" step="300" @bind="end" />
+                    }
+                    else
+                    {
+                        <input id="p-end" type="text" class="form-control" value="@ComputedEnd" disabled />
+                    }
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="p-location">@T["Plan.Location"]</label>
+                    <select id="p-location" class="form-select" @bind="locationId">
+                        <option value="">@T["Plan.Choose"]</option>
+                        @foreach (var group in plan.Locations.GroupBy(l => l.BuildingName ?? T["Plan.Temporary"].Value))
+                        {
+                            <optgroup label="@group.Key">
+                                @foreach (var location in group)
+                                {
+                                    <option value="@location.Id">@location.Name@(location.Capacity is int seats ? $" ({T["Plan.Seats", seats]})" : null)</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </div>
+                @if (plan.MaxParticipants is not null)
+                {
+                    <div class="col-sm-6 col-lg-2">
+                        <label class="form-label" for="p-capacity">@T["Plan.Capacity"]</label>
+                        <input id="p-capacity" type="number" class="form-control" min="1" max="@Slot.MaxCapacity" @bind="capacity" />
+                    </div>
+                }
+            </div>
+            @if (plan.MaxParticipants is not null)
+            {
+                <fieldset class="mt-3">
+                    <legend class="form-label">@T["Plan.Registration"]</legend>
+                    <div class="form-check form-check-inline">
+                        <input id="p-kind-group" type="checkbox" class="form-check-input" @bind="allowGroups" />
+                        <label class="form-check-label" for="p-kind-group">@T["Plan.Kind.Group"]</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input id="p-kind-private" type="checkbox" class="form-check-input" @bind="allowPrivate" />
+                        <label class="form-check-label" for="p-kind-private">@T["Plan.Kind.Private"]</label>
+                    </div>
+                    <span class="form-text d-block">@T["Plan.RegistrationHint"]</span>
+                </fieldset>
+            }
+            else
+            {
+                <p class="form-text mb-0 mt-3">@T["Plan.OpenAccessHint"]</p>
+            }
+            @if (required)
+            {
+                <div class="validation-message mt-2" role="alert">@T["Plan.Required"]</div>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="submit" class="btn btn-primary" disabled="@busy">@T[editingId is null ? "Plan.AddSubmit" : "Plan.EditSubmit"]</button>
+                @if (editingId is not null)
+                {
+                    <button type="button" class="btn btn-ghost" @onclick="ResetForm">@T["Plan.Cancel"]</button>
+                }
+            </div>
+        </form>
+    </section>
+}
+
+@code {
+    private SchedulePlan? plan;
+    private bool notFound;
+    private bool busy;
+    private bool changed;
+    private bool required;
+    private string? error;
+    private string? message;
+    private int? editingId;
+    private string? editingVersion;
+    private DateOnly? date;
+    private TimeOnly? start;
+    private TimeOnly? end;
+    private int? locationId;
+    private int? capacity;
+    private int? roomCapacity;
+    private bool allowGroups = true;
+    private bool allowPrivate = true;
+    private bool capacityAccepted;
+    private (int Reservations, int Places)? moveAffected;
+    private string? moveMessage;
+    private int? cancelSlotId;
+    private string? cancelMessage;
+    private IReadOnlyList<SlotConflictItem> conflicts = [];
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private bool EditingReserved => plan?.Slots.FirstOrDefault(s => s.Id == editingId) is { Reservations: > 0 };
+
+    private ReservationKinds Kinds =>
+        (allowGroups ? ReservationKinds.Group : ReservationKinds.None) | (allowPrivate ? ReservationKinds.Private : ReservationKinds.None);
+
+    private string ComputedEnd => start is TimeOnly from && plan!.EndOf(from) is TimeOnly computed
+        ? computed.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+        : "—";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync(recordRead: true);
+        ResetForm();
+    }
+
+    private async Task LoadAsync(bool recordRead = false)
+    {
+        plan = await GetSchedulePlan.ExecuteAsync(Id, recordRead);
+        notFound = plan is null;
+        changed = false;
+    }
+
+    private async Task CheckAsync()
+    {
+        if (busy || plan is not { } shown)
+        {
+            return;
+        }
+
+        var current = await GetSchedulePlan.ExecuteAsync(Id, recordRead: false);
+        if (busy || !ReferenceEquals(plan, shown))
+        {
+            return;
+        }
+
+        changed = !shown.SameTermsAs(current);
+        if (!changed)
+        {
+            plan = current;
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        await LoadAsync();
+        busy = false;
+        if (editingId is not null && plan?.Slots.Any(s => s.Id == editingId && !s.IsCancelled) != true)
+        {
+            ResetForm();
+        }
+
+        if (cancelSlotId is not null && plan?.Slots.Any(s => s.Id == cancelSlotId && !s.IsCancelled) != true)
+        {
+            cancelSlotId = null;
+        }
+    }
+
+    private void ResetForm()
+    {
+        editingId = null;
+        editingVersion = null;
+        ClearWarnings();
+        if (plan is null)
+        {
+            return;
+        }
+
+        var last = plan.Slots.LastOrDefault(s => !s.IsCancelled);
+        date = plan.SuggestedDate(Time.Today());
+        start = last?.EndTime;
+        end = null;
+        locationId = last?.LocationId ?? plan.PreferredLocation?.Id;
+        capacity = plan.MaxParticipants;
+        allowGroups = true;
+        allowPrivate = true;
+    }
+
+    private void Edit(SlotItem slot)
+    {
+        editingId = slot.Id;
+        editingVersion = slot.Version;
+        cancelSlotId = null;
+        moveMessage = null;
+        ClearWarnings();
+        date = slot.Date;
+        start = slot.StartTime;
+        end = slot.EndTime;
+        locationId = slot.LocationId;
+        capacity = slot.Capacity;
+        allowGroups = slot.AllowedKinds.HasFlag(ReservationKinds.Group);
+        allowPrivate = slot.AllowedKinds.HasFlag(ReservationKinds.Private);
+    }
+
+    private void ClearWarnings()
+    {
+        required = false;
+        conflicts = [];
+        roomCapacity = null;
+        moveAffected = null;
+        error = null;
+    }
+
+    private void StartCancel(int slotId)
+    {
+        ClearWarnings();
+        message = null;
+        cancelMessage = null;
+        cancelSlotId = slotId;
+    }
+
+    private async Task CancelTermAsync(int slotId)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await CancelPlanSlot.ExecuteAsync(Id, slotId, cancelMessage);
+        busy = false;
+        cancelSlotId = null;
+        await ShowAsync(result, "Plan.TermCancelled");
+    }
+
+    private async Task RestoreAsync(int slotId)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await RestorePlanSlot.ExecuteAsync(Id, slotId);
+        busy = false;
+        await ShowAsync(result, "Plan.TermRestored");
+    }
+
+    private Task SaveWithCapacityAsync(int limit)
+    {
+        capacity = limit;
+        return SaveAsync(false);
+    }
+
+    private async Task SaveAsync(bool acceptCapacityWarning, bool confirmMove = false)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        ClearWarnings();
+        capacityAccepted = acceptCapacityWarning;
+        cancelSlotId = null;
+        message = null;
+        required = date is null || start is null || locationId is null || (plan!.DurationMinutes is null && end is null);
+        if (required)
+        {
+            return;
+        }
+
+        busy = true;
+        var wasEditing = editingId is not null;
+        var result = await SavePlanSlot.ExecuteAsync(
+            Id, editingId, new SlotInput(date!.Value, start!.Value, end, locationId!.Value, capacity, Kinds, editingVersion),
+            new SlotSaveOptions(acceptCapacityWarning, confirmMove, moveMessage));
+        busy = false;
+
+        if (result.Error == AppErrors.SlotConflict)
+        {
+            conflicts = result.Conflicts;
+            return;
+        }
+
+        if (result.Error == AppErrors.CapacityExceedsRoom)
+        {
+            roomCapacity = result.RoomCapacity;
+            return;
+        }
+
+        if (result.Error == AppErrors.MoveNeedsConfirmation)
+        {
+            moveAffected = (result.Affected, result.AffectedPlaces);
+            return;
+        }
+
+        if (result.Error == AppErrors.Concurrency)
+        {
+            await KeepFormAfterConflictAsync();
+            return;
+        }
+
+        error = result.Error;
+        if (!result.Succeeded)
+        {
+            return;
+        }
+
+        var wasScheduled = plan!.Status == OfferStatus.Scheduled;
+        moveMessage = null;
+        await LoadAsync();
+        ResetForm();
+        message = plan is { Status: OfferStatus.Scheduled } && !wasScheduled
+            ? T["Plan.Scheduled"].Value
+            : T[wasEditing ? "Plan.TermChanged" : "Plan.TermAdded"].Value;
+    }
+
+    private async Task KeepFormAfterConflictAsync()
+    {
+        await LoadAsync();
+        var current = plan?.Slots.FirstOrDefault(s => s.Id == editingId && !s.IsCancelled);
+        if (editingId is not null && current is null)
+        {
+            ResetForm();
+        }
+
+        error = current is null ? AppErrors.Concurrency : "SlotChanged";
+        editingVersion = current?.Version;
+    }
+
+    private async Task RemoveAsync(int slotId)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var wasScheduled = plan!.Status == OfferStatus.Scheduled;
+        var result = await RemovePlanSlot.ExecuteAsync(Id, slotId);
+        busy = false;
+        await LoadAsync();
+        ResetForm();
+        error = result.Error;
+        message = !result.Succeeded ? null
+            : wasScheduled && plan is { Status: OfferStatus.Accepted } ? T["Plan.Unscheduled"].Value
+            : T["Plan.TermRemoved"].Value;
+    }
+
+    private async Task FinishAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await FinishPlanning.ExecuteAsync(Id);
+        busy = false;
+        await ShowAsync(result, "Plan.Scheduled");
+    }
+
+    private async Task ShowAsync(Result result, string successKey)
+    {
+        await LoadAsync();
+        ResetForm();
+        error = result.Error;
+        message = result.Succeeded ? T[successKey].Value : null;
+    }
+
+    private static string? RemoveHint(SlotItem slot) =>
+        slot.IsCancelled ? (slot.HasHistory ? "Plan.KeptForHistory" : null)
+        : slot.ReservedPlaces > 0 ? "Plan.OnlyCancel.Reservations"
+        : slot.HasHistory ? "Plan.OnlyCancel.History"
+        : "Plan.OnlyCancel.Path";
+
+    private string ConflictText(SlotConflictItem conflict) => conflict.Kind == SlotConflictKind.Location
+        ? T["Plan.Conflict.Location", conflict.LocationName, conflict.OfferTitle, DateText.TimeRange(conflict.StartTime, conflict.EndTime)]
+        : T["Plan.Conflict.Leader", conflict.LeaderName ?? "", conflict.OfferTitle, DateText.TimeRange(conflict.StartTime, conflict.EndTime), conflict.LocationName];
+
+    private static string Name(NamedOption? item) => item is null ? "—" : UiLanguage.Pick(item.NamePl, item.NameEn);
+}

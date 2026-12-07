@@ -1,0 +1,249 @@
+﻿@page "/offers/{Id:int}"
+@attribute [Authorize]
+@rendermode RenderModes.Panel
+
+@inject GetMyOffer GetMyOffer
+@inject GetOfferFormOptions GetOfferFormOptions
+@inject CancelOffer CancelOffer
+@inject WithdrawOfferChange WithdrawOfferChange
+@inject CommentMyOffer CommentMyOffer
+@inject TimeProvider Time
+@inject NavigationManager Nav
+
+<CommentsWatch @key="Id" OfferId="Id" OnChange="RefreshCommentsAsync" />
+
+<PageTitle>@(details?.Offer.Content.Title ?? T["Offers.Title"])</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="offers">@T["Offers.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@(details?.Offer.Content.Title ?? "…")</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Details.NotFound"]</h1>
+    <a class="btn btn-primary" href="offers">@T["Details.Back"]</a>
+}
+else if (details is null || options is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    var offer = details.Offer;
+    <div class="card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <span class="kicker">@UiLanguage.Pick(offer.EditionNamePl, offer.EditionNameEn) · @UiLanguage.Pick(offer.MainEventNamePl, offer.MainEventNameEn)</span>
+            <OfferStatusBadge Status="offer.Status" />
+        </div>
+        <h1 class="mb-2">@offer.Content.Title</h1>
+        <p class="text-muted-ubb mb-3">
+            @T[HintKey]
+            @if (details.CanRevise)
+            {
+                <span class="d-block">@T["Details.ChangeHint"]</span>
+            }
+        </p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (details.CanEdit || details.CanRevise)
+            {
+                <a class="btn btn-primary btn-sm" href="offers/@offer.Id/edit">@T["Details.Edit"]</a>
+            }
+            @if (details.CanCancel)
+            {
+                @if (offer.Status == OfferStatus.Draft)
+                {
+                    <ConfirmButton Disabled="@busy" Label="@T["Details.DeleteDraft"]" Question="@T["Details.DeleteDraftQuestion"]"
+                                   ConfirmLabel="@T["Details.DeleteYes"]" OnConfirm="CancelAsync" />
+                }
+                else
+                {
+                    <ConfirmButton Disabled="@busy" Label="@T["Details.Withdraw"]" Question="@T["Details.WithdrawQuestion"]"
+                                   ConfirmLabel="@T["Details.WithdrawYes"]" OnConfirm="CancelAsync" />
+                }
+            }
+            <a class="btn btn-ghost btn-sm" href="offers">@T["Details.Back"]</a>
+        </div>
+    </div>
+
+    <ResultAlert Error="@error" Message="@message" Texts="T" />
+
+    @if (offer.DecisionNote is not null)
+    {
+        <div class="alert @(offer.Status == OfferStatus.Accepted ? "alert-info" : "alert-warning")" role="status">
+            <span class="fw-semibold d-block">@T["Details.DecisionNote"]</span>
+            <span class="offer-note">@offer.DecisionNote</span>
+        </div>
+    }
+
+    @if (offer.PendingChange is { } change)
+    {
+        <section class="card p-4 mb-3" aria-labelledby="d-change">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                <h2 class="h3 mb-0" id="d-change">@T["Change.Title"]</h2>
+                <span class="badge badge-warn">@T["Change.Pending"]</span>
+            </div>
+            <p class="text-muted-ubb">@T["Change.AuthorHint", DateText.Moment(change.RequestedAt, Time)]</p>
+            <OfferChangeCompare Offer="offer" Change="change" Options="options" />
+            @if (details.CanWithdrawChange)
+            {
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <a class="btn btn-outline-primary btn-sm" href="offers/@offer.Id/edit">@T["Change.Edit"]</a>
+                    <ConfirmButton Disabled="@busy" Label="@T["Change.Withdraw"]" Question="@T["Change.WithdrawQuestion"]"
+                                   ConfirmLabel="@T["Change.WithdrawYes"]" OnConfirm="WithdrawChangeAsync" />
+                </div>
+            }
+        </section>
+    }
+    else if (offer.LastChange is { } last && offer.AcceptsChangeRequests)
+    {
+        <div class="alert @(last.Accepted ? "alert-info" : "alert-warning")" role="status">
+            <span class="fw-semibold d-block">@T[last.Accepted ? "Change.LastAccepted" : "Change.LastRejected", DateText.Moment(last.DecidedAt, Time)]</span>
+            @if (last.Note is not null)
+            {
+                <span class="offer-note">@last.Note</span>
+            }
+        </div>
+    }
+    @if (offer.Terms.Count > 0)
+    {
+        <section class="card p-4 mb-3" aria-labelledby="d-terms">
+            <h2 class="h3 mb-2" id="d-terms">@T["Details.Terms"]</h2>
+            <ul class="list-unstyled mb-0">
+                @foreach (var term in offer.Terms)
+                {
+                    <li class="mb-1">
+                        <span class="fw-semibold">@DateText.WeekDay(term.Date), @DateText.TimeRange(term.StartTime, term.EndTime)</span>
+                        <span class="text-muted-ubb"> · @term.Place</span>
+                        @if (term.IsCancelled)
+                        {
+                            <span class="badge badge-err ms-1">@T["Details.TermCancelled"]</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <OfferBody Offer="offer" Options="options" />
+    @if (offer.Status != OfferStatus.Draft)
+    {
+        <div class="mb-3">
+            <OfferComments Items="offer.Comments" CanComment="true" OnAdd="AddCommentAsync" />
+        </div>
+    }
+    <OfferHistory Items="offer.History" />
+}
+
+@code {
+    private MyOffer? details;
+    private OfferFormOptions? options;
+    private bool notFound;
+    private string? error;
+    private string? message;
+    private bool busy;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Sent { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Revised { get; set; }
+
+    private string HintKey => details!.Offer is { Status: OfferStatus.Draft } && !details.CanSubmit
+        ? "StatusHint.DraftClosed"
+        : $"StatusHint.{details.Offer.Status}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        message = Sent && details?.Offer.Status == OfferStatus.Submitted ? T["Details.Sent"].Value
+            : details is not null && Enum.TryParse<OfferRevisionOutcome>(Revised, out var outcome) && Enum.IsDefined(outcome)
+                ? T[$"Details.Revised.{outcome}"].Value
+                : null;
+    }
+
+    private async Task LoadAsync()
+    {
+        details = await GetMyOffer.ExecuteAsync(Id);
+        notFound = details is null;
+        options = details is null ? null : await GetOfferFormOptions.ExecuteAsync(Id);
+    }
+    private async Task<Result> AddCommentAsync(string? content)
+    {
+        var result = await CommentMyOffer.ExecuteAsync(Id, content);
+        if (result.Succeeded)
+        {
+            await RefreshCommentsAsync();
+            StateHasChanged();
+        }
+
+        return result;
+    }
+
+    private async Task RefreshCommentsAsync()
+    {
+        if (details is not null && await GetMyOffer.ExecuteAsync(Id) is { } fresh)
+        {
+            details = details with { Offer = details.Offer with { Comments = fresh.Offer.Comments } };
+        }
+    }
+
+    private async Task WithdrawChangeAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await WithdrawOfferChange.ExecuteAsync(Id);
+            error = result.Error;
+            message = result.Succeeded ? T["Change.Withdrawn"].Value : null;
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task CancelAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var wasDraft = details!.Offer.Status == OfferStatus.Draft;
+            var result = await CancelOffer.ExecuteAsync(Id);
+            error = result.Error;
+            message = null;
+            if (!result.Succeeded)
+            {
+                return;
+            }
+
+            if (wasDraft)
+            {
+                Nav.NavigateTo("offers?done=deleted");
+                return;
+            }
+
+            await LoadAsync();
+            message = T["Details.Cancelled"].Value;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

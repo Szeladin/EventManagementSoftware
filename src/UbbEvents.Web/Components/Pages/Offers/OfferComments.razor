@@ -1,0 +1,87 @@
+﻿@inject TimeProvider Time
+
+<section class="card p-4" aria-labelledby="c-title">
+    <h2 class="h3 mb-1" id="c-title">@T["Comments.Title"]</h2>
+    <p class="text-muted-ubb">@T["Comments.Hint"]</p>
+
+    @if (Items.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Comments.Empty"]</p>
+    }
+    else
+    {
+        <ul class="list-unstyled comment-list mb-3">
+            @foreach (var item in Items)
+            {
+                <li class="comment @(item.ByOfferAuthor ? "comment--author" : null) @(arrived.Contains(item.Id) ? "comment--new" : null)" @key="item.Id">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="fw-semibold">@(item.AuthorName ?? T["Comments.DeletedAccount"])</span>
+                        <span class="badge @(item.ByOfferAuthor ? "badge-mute" : "badge-info")">@T[item.ByOfferAuthor ? "Comments.ByAuthor" : "Comments.ByCoordinator"]</span>
+                        <span class="text-muted-ubb small">@DateText.Moment(item.CreatedAt, Time)</span>
+                    </div>
+                    <p class="comment__text mb-0">@item.Content</p>
+                </li>
+            }
+        </ul>
+    }
+
+    <div class="visually-hidden" role="status" id="c-arrived">@announcement</div>
+
+    @if (CanComment)
+    {
+        <ResultAlert Error="@error" Texts="T" />
+        <form @onsubmit="AddAsync">
+            <label class="form-label" for="c-content">@T["Comments.New"]</label>
+            <textarea id="c-content" class="form-control mb-2" rows="3" maxlength="@OfferComment.ContentMaxLength" @bind="content"></textarea>
+            <button type="submit" class="btn btn-outline-primary" disabled="@busy">@T["Comments.Add"]</button>
+        </form>
+    }
+</section>
+
+@code {
+    private string? content;
+    private string? error;
+    private bool busy;
+    private string? announcement;
+    private HashSet<long>? known;
+    private readonly HashSet<long> arrived = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<OfferCommentItem> Items { get; set; } = [];
+
+    [Parameter]
+    public bool CanComment { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<string?, Task<Result>> OnAdd { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        var added = known is null ? [] : Items.Where(i => !known.Contains(i.Id)).ToList();
+        known = [.. Items.Select(i => i.Id)];
+        if (busy || added.Count == 0)
+        {
+            return;
+        }
+
+        arrived.UnionWith(added.Select(i => i.Id));
+        announcement = T["Comments.Arrived", added[^1].AuthorName ?? T["Comments.DeletedAccount"].Value];
+    }
+
+    private async Task AddAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await OnAdd(content);
+        busy = false;
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            content = null;
+        }
+    }
+}

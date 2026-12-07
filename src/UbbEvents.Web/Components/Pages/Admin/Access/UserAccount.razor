@@ -1,0 +1,181 @@
+﻿@page "/admin/users/{Id}"
+@attribute [Authorize(Policy = Policies.Admin)]
+@rendermode RenderModes.Panel
+
+@inject GetAccount Account
+@inject ListRoles Roles
+@inject SetAccountRoles SetRoles
+@inject SetAccountBlocked SetBlocked
+
+<PageTitle>@(account is null ? T["Accounts.Title"] : $"{account.FirstName} {account.LastName}")</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/users">@T["Accounts.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@(account?.Email ?? "…")</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Account.NotFound"]</h1>
+    <a class="btn btn-primary" href="admin/users">@T["Accounts.Title"]</a>
+}
+else if (account is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="card p-4 mb-3">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <AccountBadges Account="account" />
+        </div>
+        <h1 class="mb-1">@account.FirstName @account.LastName</h1>
+        <p class="text-muted-ubb mb-0">
+            @account.Email
+            @if (IsSelf)
+            {
+                <span> · @T["Account.Self"]</span>
+            }
+        </p>
+    </div>
+
+    <section class="card p-4 mb-3" aria-labelledby="a-roles">
+        <h2 class="h3 mb-1" id="a-roles">@T["Account.Roles"]</h2>
+        <p class="text-muted-ubb">@T["Account.RolesHint"]</p>
+        <ResultAlert Error="@roleError" Message="@roleMessage" />
+        <div class="account-roles mb-3">
+            @foreach (var choice in roleChoices)
+            {
+                var role = choice.Role;
+                var fixedChoice = AccountRules.IsFixedRole(role.Name, IsSelf);
+                <div class="account-roles__row" @key="role.Id">
+                    <div class="form-check mb-0">
+                        <input type="checkbox" id="@($"a-role-{role.Id}")" class="form-check-input" disabled="@fixedChoice" @bind="choice.Selected" />
+                        <label class="form-check-label fw-semibold" for="@($"a-role-{role.Id}")"><RoleName Name="@role.Name" /></label>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @if (role.RequiresTwoFactor)
+                        {
+                            <span class="badge badge-ok">@T["Roles.TwoFactor"]</span>
+                        }
+                        @if (role.IsScoped)
+                        {
+                            <span class="badge badge-warn">@T["Roles.Scoped"]</span>
+                        }
+                    </div>
+                    @if (role.Description is not null)
+                    {
+                        <span class="account-roles__description text-muted-ubb small">@role.Description</span>
+                    }
+                </div>
+            }
+        </div>
+        @if (IsSelf)
+        {
+            <p class="text-muted-ubb small">@T["Account.OwnAdminHint"]</p>
+        }
+        <button type="button" class="btn btn-primary" disabled="@busy" @onclick="SaveRolesAsync">@T["Account.SaveRoles"]</button>
+    </section>
+    <CoordinatorScopes UserId="@Id" Active="@HasScopedRole" />
+
+    <section class="card p-4" aria-labelledby="a-block">
+        <h2 class="h3 mb-1" id="a-block">@T["Account.Block"]</h2>
+        <p class="text-muted-ubb">@T["Account.BlockHint"]</p>
+        <ResultAlert Error="@blockError" Message="@blockMessage" />
+        @if (account.IsBlocked)
+        {
+            <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="() => SetBlockedAsync(false)">@T["Account.Block.Undo"]</button>
+        }
+        else if (IsSelf)
+        {
+            <span class="text-muted-ubb small">@T["Error.CannotBlockSelf"]</span>
+        }
+        else
+        {
+            <ConfirmButton Disabled="@busy" Label="@T["Account.Block.Do"]" Question="@T["Account.Block.Question"]" ConfirmLabel="@T["Account.Block.Yes"]"
+                           OnConfirm="() => SetBlockedAsync(true)" />
+        }
+    </section>
+}
+
+@code {
+    private AccountListItem? account;
+    private List<RoleChoice> roleChoices = [];
+    private string actorId = "";
+    private bool notFound;
+    private bool busy;
+    private string? roleError;
+    private string? roleMessage;
+    private string? blockError;
+    private string? blockMessage;
+
+    [Parameter]
+    public string Id { get; set; } = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private bool IsSelf => actorId == Id;
+
+    private bool HasScopedRole => account is not null && roleChoices.Any(c => c.Role.IsScoped && account.Roles.Contains(c.Role.Name));
+    protected override async Task OnInitializedAsync()
+    {
+        actorId = await AuthState.GetIdAsync();
+        await LoadAsync(recordRead: true);
+    }
+
+    private async Task LoadAsync(bool recordRead = false)
+    {
+        account = await Account.ExecuteAsync(Id, recordRead);
+        notFound = account is null;
+        if (account is null)
+        {
+            return;
+        }
+
+        roleChoices = [.. (await Roles.ExecuteAsync()).Select(role => new RoleChoice(role)
+        {
+            Selected = account.Roles.Contains(role.Name) || BuiltInRoles.Is(role.Name, BuiltInRoles.User),
+        })];
+    }
+
+    private async Task SaveRolesAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var selected = roleChoices.Where(c => c.Selected).Select(c => c.Role.Name).ToList();
+        var result = await SetRoles.ExecuteAsync(new SetAccountRolesInput(Id, selected));
+        busy = false;
+
+        roleError = result.Error;
+        roleMessage = result.Succeeded ? T["Account.RolesSaved"].Value : null;
+        await LoadAsync();
+    }
+
+    private async Task SetBlockedAsync(bool blocked)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SetBlocked.ExecuteAsync(new SetAccountBlockedInput(Id, blocked));
+        busy = false;
+
+        blockError = result.Error;
+        blockMessage = result.Succeeded ? T[blocked ? "Account.Blocked" : "Account.Unblocked"].Value : null;
+        await LoadAsync();
+    }
+
+    private sealed class RoleChoice(RoleItem role)
+    {
+        public RoleItem Role { get; } = role;
+        public bool Selected { get; set; }
+    }
+}

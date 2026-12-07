@@ -1,0 +1,124 @@
+﻿@page "/Account/Manage/Email"
+
+@using System.ComponentModel.DataAnnotations
+
+@inject GetProfile GetProfile
+@inject RequestEmailChange RequestEmailChange
+@inject SendEmailConfirmation SendEmailConfirmation
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["Email.Title"]</PageTitle>
+
+<h3>@A["Email.Title"]</h3>
+
+<StatusMessage Message="@message" />
+<div class="row">
+    <div class="col-xl-6">
+        <form @onsubmit="OnSendEmailVerificationAsync" @formname="send-verification" id="send-verification-form" method="post">
+            <AntiforgeryToken />
+        </form>
+        <EditForm Model="Input" FormName="change-email" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            <div class="form-floating mb-3">
+                <input type="text" value="@email" id="email" class="form-control" placeholder="E-mail" disabled />
+                <label for="email" class="form-label">@VM.Field_Email</label>
+            </div>
+            @if (isEmailConfirmed)
+            {
+                <p class="text-success mb-3">✓ @A["Email.Confirmed"]</p>
+            }
+            else
+            {
+                <p class="mb-3">
+                    <button type="submit" class="btn btn-link p-0" form="send-verification-form">@A["Email.SendVerification"]</button>
+                </p>
+            }
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.NewEmail" id="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="E-mail" />
+                <label for="Input.NewEmail" class="form-label">@VM.Field_NewEmail</label>
+                <ValidationMessage For="() => Input.NewEmail" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                <label for="Input.Password" class="form-label">@VM.Field_Password</label>
+                <ValidationMessage For="() => Input.Password" class="text-danger" />
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@A["Email.Submit"]</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private string? message;
+    private bool accountFound = true;
+    private string? email;
+    private bool isEmailConfirmed;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "change-email")]
+    private InputModel Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        if (await GetProfile.ExecuteAsync() is not { } profile)
+        {
+            accountFound = false;
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        email = profile.Email;
+        isEmailConfirmed = profile.EmailConfirmed;
+        if (Input.NewEmail.Length == 0)
+        {
+            Input.NewEmail = email;
+        }
+    }
+
+    private async Task OnValidSubmitAsync()
+    {
+        if (!accountFound)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        message = await RequestEmailChange.ExecuteAsync(Input.NewEmail, Input.Password) switch
+        {
+            EmailChangeRequest.Unchanged => "Status.EmailUnchanged",
+            EmailChangeRequest.LinkSent => "Status.EmailChangeLinkSent",
+            EmailChangeRequest.IncorrectPassword => "Error.IncorrectPassword",
+            _ => "Error.UserNotFound",
+        };
+    }
+
+    private async Task OnSendEmailVerificationAsync()
+    {
+        if (email is null)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        await SendEmailConfirmation.ExecuteAsync(email);
+        message = "Status.VerificationEmailSent";
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [EmailAddress(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.EmailAddress))]
+        [Display(Name = nameof(VM.Field_NewEmail), ResourceType = typeof(VM))]
+        public string NewEmail { get; set; } = "";
+
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [DataType(DataType.Password)]
+        [Display(Name = nameof(VM.Field_Password), ResourceType = typeof(VM))]
+        public string Password { get; set; } = "";
+    }
+}

@@ -1,0 +1,515 @@
+﻿@page "/offers/new"
+@page "/offers/{Id:int}/edit"
+@attribute [Authorize]
+@rendermode RenderModes.Panel
+
+@inject GetMyOffer GetMyOffer
+@inject GetOfferFormOptions GetOfferFormOptions
+@inject SaveOffer SaveOffer
+@inject SubmitOffer SubmitOffer
+@inject ReviseOffer ReviseOffer
+@inject NavigationManager Nav
+
+<PageTitle>@Heading</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="offers">@T["Offers.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@Heading</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Details.NotFound"]</h1>
+    <a class="btn btn-primary" href="offers">@T["Details.Back"]</a>
+}
+else if (options is null || editContext is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (Id is null && options.Editions.Count == 0)
+{
+    <h1>@Heading</h1>
+    <div class="alert alert-info" role="status">@T["Offers.Closed"]</div>
+    <a class="btn btn-primary" href="offers">@T["Details.Back"]</a>
+}
+else if (details is { CanEdit: false, CanRevise: false })
+{
+    <h1>@Heading</h1>
+    <div class="alert alert-info" role="status">@T["Form.NotEditable"]</div>
+    <a class="btn btn-primary" href="offers/@Id">@T["Details.Back"]</a>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">@Heading</h1>
+            @if (!Approval)
+            {
+                <p class="text-muted-ubb mb-0">@T["Form.Lead"]</p>
+            }
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (details is not null)
+            {
+                <OfferStatusBadge Status="details.Offer.Status" />
+            }
+            @if (DeadlineEdition?.SubmissionClosesOn is DateOnly closesOn && Status == OfferStatus.Draft)
+            {
+                <span class="badge badge-info">@T["Form.OpenUntil", DateText.Day(closesOn)]</span>
+            }
+        </div>
+    </div>
+
+    @if (Approval)
+    {
+        <div class="alert alert-info" role="status">
+            <span class="d-block">@T["Form.ApprovalInfo"]</span>
+            @if (details!.Offer.PendingChange is not null)
+            {
+                <span class="fw-semibold d-block mt-1">@T["Form.EditingProposal"]</span>
+            }
+        </div>
+    }
+
+    <EditForm EditContext="editContext" class="offer-form">
+        <DataAnnotationsValidator />
+
+        <p class="text-muted-ubb"><span class="required-mark" aria-hidden="true">*</span> @T[Status == OfferStatus.Draft ? "Form.RequiredLegendDraft" : "Form.RequiredLegend"]</p>
+
+        <section class="card p-4 mb-3" aria-labelledby="sec-event">
+            <h2 class="h3 mb-3" id="sec-event">@T["Form.Section.Event"]</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="o-main-event">@(options.Editions.Any(e => e.MainEvents.Count > 1) ? VM.Field_MainEvent : T["Form.Edition"]) <RequiredMark /></label>
+                    <InputSelect id="o-main-event" class="form-select" disabled="@Approval" @bind-Value="model.MainEventId" @bind-Value:after="OnMainEventChanged">
+                        <option value="">@T["Form.Choose"]</option>
+                        @foreach (var edition in options.Editions.Where(e => e.MainEvents.Count == 1))
+                        {
+                            <option value="@edition.MainEvents[0].Id">@UiLanguage.Pick(edition.NamePl, edition.NameEn)</option>
+                        }
+                        @foreach (var edition in options.Editions.Where(e => e.MainEvents.Count > 1))
+                        {
+                            <optgroup label="@UiLanguage.Pick(edition.NamePl, edition.NameEn)">
+                                @foreach (var mainEvent in edition.MainEvents)
+                                {
+                                    <option value="@mainEvent.Id">@UiLanguage.Pick(mainEvent.NamePl, mainEvent.NameEn)</option>
+                                }
+                            </optgroup>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => model.MainEventId" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="o-unit">@VM.Field_Unit (@T["Common.Optional"])</label>
+                    <InputSelect id="o-unit" class="form-select" disabled="@Approval" @bind-Value="model.UnitId">
+                        <option value="">@T["Form.NoUnit"]</option>
+                        @foreach (var unit in options.Units)
+                        {
+                            <option value="@unit.Id">@UiLanguage.Pick(unit.NamePl, unit.NameEn)</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="col-12">
+                    <span class="form-label d-block" id="o-type-label">@VM.Field_ActivityType <RequiredMark /></span>
+                    <div class="d-flex flex-wrap gap-2 @(HasErrors(nameof(OfferFormModel.ActivityTypeId)) ? "chips-invalid" : null)" id="o-type" tabindex="-1" role="radiogroup" aria-required="true" aria-labelledby="o-type-label">
+                        @foreach (var type in options.ActivityTypes)
+                        {
+                            <button type="button" role="radio" aria-checked="@(model.ActivityTypeId == type.Id ? "true" : "false")"
+                                    class="chip @(model.ActivityTypeId == type.Id ? "chip-on" : null)" disabled="@Approval" @onclick="() => SelectType(type)">
+                                @UiLanguage.Pick(type.NamePl, type.NameEn)
+                            </button>
+                        }
+                    </div>
+                    <ValidationMessage For="() => model.ActivityTypeId" />
+                    @if (Approval)
+                    {
+                        <span class="form-text d-block">@T["Form.LockedHint"]</span>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-4 mb-3" aria-labelledby="sec-description">
+            <h2 class="h3 mb-3" id="sec-description">@T["Form.Section.Description"]</h2>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="o-title">@VM.Field_Title <RequiredMark /></label>
+                    <InputText id="o-title" class="form-control" maxlength="@Offer.TitleMaxLength" @bind-Value="model.Title" />
+                    <ValidationMessage For="() => model.Title" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="o-description">@VM.Field_OfferDescription <RequiredMark /></label>
+                    <InputTextArea id="o-description" class="form-control" rows="6" maxlength="@Offer.DescriptionMaxLength" @bind-Value="model.Description" />
+                    <ValidationMessage For="() => model.Description" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="o-field">@VM.Field_ScienceField <RequiredMark /></label>
+                    <InputSelect id="o-field" class="form-select" @bind-Value="model.ScienceFieldId">
+                        <option value="">@T["Form.Choose"]</option>
+                        @foreach (var field in options.ScienceFields)
+                        {
+                            <option value="@field.Id">@UiLanguage.Pick(field.NamePl, field.NameEn)</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => model.ScienceFieldId" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="o-group">@VM.Field_TargetGroup <RequiredMark /></label>
+                    <InputSelect id="o-group" class="form-select" @bind-Value="model.TargetGroupId">
+                        <option value="">@T["Form.Choose"]</option>
+                        @foreach (var group in options.TargetGroups)
+                        {
+                            <option value="@group.Id">@UiLanguage.Pick(group.NamePl, group.NameEn)</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => model.TargetGroupId" />
+                </div>
+                <div class="col-12">
+                    <span class="form-label d-block">@T["Form.Photo"] (@T["Common.Optional"])</span>
+                    <div class="image-picker-box">
+                        <ImagePicker Owner="ImageOwner.Offer" @bind-Value="model.ImageId" Alt="@(model.Title ?? T["Form.Photo"].Value)" IdPrefix="o-image" />
+                    </div>
+                    @if (Approval)
+                    {
+                        <p class="form-text mb-0">@T["Form.PhotoApproval"]</p>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-4 mb-3" aria-labelledby="sec-organization">
+            <h2 class="h3 mb-3" id="sec-organization">@T["Form.Section.Organization"]</h2>
+            <div class="row g-3">
+                @if (model.HasSchedule)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <label class="form-label" for="o-duration">@VM.Field_DurationMinutes <RequiredMark /></label>
+                        <WholeNumber id="o-duration" class="form-control" @bind-Value="model.DurationMinutes" />
+                        <ValidationMessage For="() => model.DurationMinutes" />
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <label class="form-label" for="o-repetitions">@VM.Field_Repetitions <RequiredMark /></label>
+                        <WholeNumber id="o-repetitions" class="form-control" min="1" max="@Offer.MaxRepetitions" aria-describedby="o-repetitions-hint" @bind-Value="model.Repetitions" />
+                        <span class="form-text d-block" id="o-repetitions-hint">@T["Form.RepetitionsHint"]</span>
+                        <ValidationMessage For="() => model.Repetitions" />
+                    </div>
+                }
+                @if (model.HasParticipantLimit)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <label class="form-label" for="o-participants">@VM.Field_MaxParticipants <RequiredMark /></label>
+                        <WholeNumber id="o-participants" class="form-control" @bind-Value="model.MaxParticipants" />
+                        <ValidationMessage For="() => model.MaxParticipants" />
+                    </div>
+                }
+                <div class="col-12 col-lg-8">
+                    <label class="form-label" for="o-location">@VM.Field_PreferredLocation (@T["Common.Optional"])</label>
+                    <InputSelect id="o-location" class="form-select" aria-describedby="o-location-info" @bind-Value="model.PreferredLocationId">
+                        <option value="">@T["Form.NoLocation"]</option>
+                        @foreach (var building in options.Locations.Where(l => l.BuildingName is not null).GroupBy(l => l.BuildingName))
+                        {
+                            <optgroup label="@building.Key">
+                                @foreach (var room in building)
+                                {
+                                    <option value="@room.Id">@LocationText(room)</option>
+                                }
+                            </optgroup>
+                        }
+                        @if (TemporaryLocations.Count > 0)
+                        {
+                            <optgroup label="@T["Form.TemporaryLocations"]">
+                                @foreach (var location in TemporaryLocations)
+                                {
+                                    <option value="@location.Id">@LocationText(location)</option>
+                                }
+                            </optgroup>
+                        }
+                    </InputSelect>
+                    <div id="o-location-info" role="status">
+                        @if (SelectedLocation is { } chosen)
+                        {
+                            <p class="text-muted-ubb small mt-1 mb-0">
+                                @(chosen.Capacity is int seats ? T["Form.Location.Capacity", seats] : T["Form.Location.NoCapacity"])
+                            </p>
+                            @if (model.HasParticipantLimit && chosen.IsTooSmallFor(model.MaxParticipants))
+                            {
+                                <div class="alert alert-warning mt-2 mb-0" id="o-location-small">
+                                    @T["Form.Location.TooSmall", model.MaxParticipants!, chosen.Capacity!]
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-4 mb-3" id="o-equipment" tabindex="-1" aria-labelledby="sec-equipment">
+            <h2 class="h3 mb-1" id="sec-equipment">@T["Form.Section.Equipment"]</h2>
+            @if (model.Equipment.Count == 0)
+            {
+                <p class="text-muted-ubb">@T["Form.NoEquipment"]</p>
+            }
+            else
+            {
+                <p class="text-muted-ubb">@T["Form.EquipmentHint"]</p>
+                <div class="offer-equipment mb-3">
+                    @foreach (var item in model.Equipment)
+                    {
+                        <div class="offer-equipment__row" @key="item.Id">
+                            <div class="form-check mb-0">
+                                <InputCheckbox id="@($"o-eq-{item.Id}")" class="form-check-input" @bind-Value="item.Selected" />
+                                <label class="form-check-label" for="@($"o-eq-{item.Id}")">@item.Name</label>
+                            </div>
+                            @if (item.Selected)
+                            {
+                                <WholeNumber class="form-control form-control-sm offer-equipment__qty" min="1" max="@OfferEquipment.MaxQuantity"
+                                             aria-label="@($"{VM.Field_Quantity}: {item.Name}")" @bind-Value="item.Quantity" />
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            <label class="form-label" for="o-materials">@VM.Field_MaterialsNote (@T["Common.Optional"])</label>
+            <InputTextArea id="o-materials" class="form-control" rows="3" maxlength="@Offer.MaterialsNoteMaxLength" @bind-Value="model.MaterialsNote" />
+            <ValidationMessage For="() => model.MaterialsNote" />
+        </section>
+
+        <OfferLeadersEditor @ref="leadersEditor" Model="model" Self="options.Self" OnChanged="NotifyLeadersChanged" OnCancelled="() => formError = null" />
+
+        <ResultAlert Error="@error" Message="@message" Texts="T" />
+        @if (formError is not null)
+        {
+            <div class="alert alert-danger" role="alert" id="offer-errors">
+                <span class="d-block">@formError</span>
+                @if (fieldErrors.Count > 0)
+                {
+                    <ul class="mb-0 mt-2">
+                        @foreach (var item in fieldErrors)
+                        {
+                            <li><button type="button" class="btn-link-inline" data-focus="@item.ElementId">@item.Message</button></li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+            <a class="btn btn-ghost" href="@(Id is null ? "offers" : $"offers/{Id}")">@T["Form.Cancel"]</a>
+            @if (Approval)
+            {
+                <button type="button" class="btn btn-primary" disabled="@busy" @onclick="ReviseAsync">@T["Form.Save"]</button>
+            }
+            else if (Status == OfferStatus.Draft)
+            {
+                <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="() => SaveAsync(false)">@T["Form.SaveDraft"]</button>
+                <button type="button" class="btn btn-primary" disabled="@busy" @onclick="() => SaveAsync(true)">@T["Form.Submit"]</button>
+            }
+            else if (Status == OfferStatus.ReturnedForCorrection)
+            {
+                <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="() => SaveAsync(false)">@T["Form.Save"]</button>
+                <button type="button" class="btn btn-primary" disabled="@busy" @onclick="() => SaveAsync(true)">@T["Form.Resubmit"]</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primary" disabled="@busy" @onclick="() => SaveAsync(false)">@T["Form.Save"]</button>
+            }
+        </div>
+    </EditForm>
+}
+
+@code {
+    private OfferFormOptions? options;
+    private MyOffer? details;
+    private OfferFormModel model = new();
+    private OfferLeadersEditor? leadersEditor;
+    private EditContext? editContext;
+    private int? loadedId;
+    private bool loaded;
+    private bool notFound;
+    private bool busy;
+    private string? error;
+    private string? message;
+    private string? formError;
+    private IReadOnlyList<OfferFieldError> fieldErrors = [];
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Saved { get; set; }
+
+    private string Heading => T[Id is null ? "Form.NewTitle" : "Form.EditTitle"];
+
+    private OfferStatus Status => details?.Offer.Status ?? OfferStatus.Draft;
+
+    private bool Approval => details is { CanRevise: true };
+
+    private OfferEditionOption? SelectedEdition =>
+        options?.Editions.FirstOrDefault(e => e.MainEvents.Any(m => m.Id == model.MainEventId));
+
+    private OfferEditionOption? DeadlineEdition =>
+        SelectedEdition ?? (options is { Editions.Count: 1 } ? options.Editions[0] : null);
+
+    private LocationOption? SelectedLocation => options?.Locations.FirstOrDefault(l => l.Id == model.PreferredLocationId);
+
+    private List<LocationOption> TemporaryLocations =>
+        [.. options!.Locations.Where(l => l.EditionId is not null && l.EditionId == SelectedEdition?.Id)];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loaded && loadedId == Id)
+        {
+            return;
+        }
+
+        await LoadAsync();
+        message = Saved ? T["Form.DraftSaved"].Value : null;
+    }
+
+    private async Task LoadAsync()
+    {
+        loaded = true;
+        loadedId = Id;
+        error = formError = null;
+        fieldErrors = [];
+        leadersEditor?.Reset();
+
+        details = Id is int id ? await GetMyOffer.ExecuteAsync(id) : null;
+        notFound = Id is not null && details is null;
+        options = await GetOfferFormOptions.ExecuteAsync(Id);
+
+        model = new OfferFormModel();
+        foreach (var type in options.EquipmentTypes)
+        {
+            model.Equipment.Add(new OfferEquipmentModel(type.Id, UiLanguage.Pick(type.NamePl, type.NameEn)));
+        }
+
+        if (details is not null)
+        {
+            model.Fill(details.Offer, options.ActivityTypes.FirstOrDefault(t => t.Id == details.Offer.Content.ActivityTypeId));
+        }
+        else if (options.Editions.Count == 1 && options.Editions[0].MainEvents.Count == 1)
+        {
+            model.MainEventId = options.Editions[0].MainEvents[0].Id;
+        }
+
+        editContext = new EditContext(model);
+    }
+
+    private void SelectType(ActivityTypeOption type)
+    {
+        model.ActivityTypeId = type.Id;
+        if ((model.HasSchedule, model.HasParticipantLimit) != (type.HasSchedule, type.HasParticipantLimit))
+        {
+            model.HasSchedule = type.HasSchedule;
+            model.HasParticipantLimit = type.HasParticipantLimit;
+            formError = null;
+            fieldErrors = [];
+        }
+
+        editContext!.NotifyFieldChanged(editContext.Field(nameof(OfferFormModel.ActivityTypeId)));
+    }
+
+    private string LocationText(LocationOption location) =>
+        location.Capacity is int seats ? T["Form.Location.Option", location.Name, seats] : location.Name;
+
+    private void OnMainEventChanged()
+    {
+        if (SelectedLocation?.EditionId is int editionId && editionId != SelectedEdition?.Id)
+        {
+            model.PreferredLocationId = null;
+        }
+    }
+
+    private void NotifyLeadersChanged()
+    {
+        formError = null;
+        editContext!.NotifyFieldChanged(editContext.Field(nameof(OfferFormModel.Leaders)));
+    }
+
+    private bool HasErrors(string field) => editContext!.GetValidationMessages(editContext.Field(field)).Any();
+
+    private bool Validate(bool complete)
+    {
+        error = message = formError = null;
+        fieldErrors = [];
+        if (leadersEditor?.Editing == true)
+        {
+            formError = T["Leaders.Unfinished"];
+            return false;
+        }
+
+        model.RequireComplete = complete;
+        if (!editContext!.Validate())
+        {
+            formError = T["Form.FixErrors"];
+            fieldErrors = OfferFieldErrors.Of(editContext);
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task ReviseAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        if (!Validate(complete: true))
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await ReviseOffer.ExecuteAsync(model.ToInput(Id, details!.Offer.RowVersion));
+        busy = false;
+        if (result.Succeeded)
+        {
+            Nav.NavigateTo($"offers/{Id}?revised={result.Value}");
+            return;
+        }
+
+        error = result.Error;
+    }
+
+    private async Task SaveAsync(bool submit)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        if (!Validate(complete: submit || Status == OfferStatus.Submitted))
+        {
+            return;
+        }
+
+        busy = true;
+        var input = model.ToInput(Id, details?.Offer.RowVersion);
+        var result = submit ? await SubmitOffer.ExecuteAsync(input) : await SaveOffer.ExecuteAsync(input);
+        busy = false;
+
+        if (!result.Succeeded)
+        {
+            error = result.Error;
+            return;
+        }
+
+        if (submit)
+        {
+            Nav.NavigateTo($"offers/{result.Value}?sent=true");
+        }
+        else if (Id is null)
+        {
+            Nav.NavigateTo($"offers/{result.Value}/edit?saved=true", replace: true);
+        }
+        else
+        {
+            await LoadAsync();
+            message = T[Status == OfferStatus.Draft ? "Form.DraftSaved" : "Form.Saved"];
+        }
+    }
+}

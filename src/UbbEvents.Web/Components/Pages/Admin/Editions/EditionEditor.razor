@@ -1,0 +1,470 @@
+﻿@using VM = UbbEvents.Web.Resources.ValidationMessages
+@inject GetEdition GetEdition
+@inject SaveEdition SaveEdition
+@inject SaveMainEvent SaveMainEvent
+@inject DeleteMainEvent DeleteMainEvent
+@inject SetEditionPublished SetEditionPublished
+@inject DeleteEdition DeleteEdition
+@inject GetEditionContents GetEditionContents
+@inject NavigationManager Nav
+@inject TimeProvider Time
+
+<PageTitle>@Heading</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/editions">@T["Editions.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@Heading</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Edition.NotFound"]</h1>
+    <a class="btn btn-primary" href="admin/editions">@T["Editions.Title"]</a>
+}
+else if (edition is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h1 class="mb-1">@Heading</h1>
+            <p class="text-muted-ubb mb-0">@DateText.Day(edition.StartDate) – @DateText.Day(edition.EndDate)</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge @EditionTabs.StatusBadge(edition.Status)">@T[$"Editions.Status.{edition.Status}"]</span>
+            @if (edition.AnonymizedAt is { } anonymizedAt)
+            {
+                <span class="badge badge-mute" id="edition-anonymized">@T["Edition.Anonymized", DateText.Moment(anonymizedAt, Time)]</span>
+            }
+            @if (edition.Status == EditionStatus.Draft)
+            {
+                <button type="button" class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => SetPublishedAsync(true)">@T["Edition.Publish"]</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" id="edition-delete" disabled="@busy" @onclick="OpenDeleteAsync">@T["Edition.Delete"]</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="() => SetPublishedAsync(false)">@T["Edition.Unpublish"]</button>
+            }
+        </div>
+    </div>
+
+    @if (edition.Status == EditionStatus.Draft)
+    {
+        <p class="text-muted-ubb small">@T[edition.MainEvents.Count == 0 ? "Edition.PublishHintNoEvents" : "Edition.PublishHint"]</p>
+    }
+
+    @if (contents is not null && edition.Status == EditionStatus.Draft)
+    {
+        <FormCard Title="@T["Edition.Delete"]" TitleId="edition-delete-title" Error="@deleteError">
+            @if (contents.ActiveOffers > 0)
+            {
+                <p>@T["Edition.Delete.Active", contents.ActiveOffers]</p>
+            }
+            @if (contents.Reservations > 0)
+            {
+                <p>@T["Edition.Delete.Reservations", contents.Reservations]</p>
+            }
+            @if (contents is { ActiveOffers: 0, Reservations: 0 })
+            {
+                <form @onsubmit="DeleteAsync">
+                    @if (contents.HasOffers)
+                    {
+                        <div class="alert alert-warning" role="alert">@T["Edition.Delete.Effect", contents.Drafts, contents.ClosedOffers]</div>
+                        <label class="form-label" for="edition-delete-name">@T["Edition.Delete.Name", edition.NamePl]</label>
+                        <input id="edition-delete-name" class="form-control mb-3" autocomplete="off" maxlength="@Edition.NameMaxLength" @bind="deleteName" />
+                    }
+                    else
+                    {
+                        <p>@T["Edition.DeleteQuestion"]</p>
+                    }
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-outline-danger" disabled="@busy">@T["Edition.Delete.Yes"]</button>
+                        <button type="button" class="btn btn-ghost" @onclick="CloseDelete">@T["Common.Cancel"]</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <button type="button" class="btn btn-ghost" @onclick="CloseDelete">@T["Common.Cancel"]</button>
+            }
+        </FormCard>
+    }
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="@T["Edition.Tabs"]">
+        @foreach (var item in EditionTabs.Tabs)
+        {
+            <a href="@EditionTabs.Href(Id, item)" class="chip @(item == tab ? "chip-on" : null)" aria-current="@(item == tab ? "page" : null)">
+                @T[$"Edition.Tab.{item}"]
+            </a>
+        }
+    </nav>
+
+    <ResultAlert Error="@(eventInput is null ? error : null)" Message="@message" />
+
+    @if (tab == EditionTab.Details && detailsInput is not null)
+    {
+        <div class="card p-4">
+            <EditForm Model="detailsInput" OnValidSubmit="SaveDetailsAsync">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="d-name-pl">@VM.Field_NamePl</label>
+                        <InputText id="d-name-pl" class="form-control" maxlength="@Edition.NameMaxLength" @bind-Value="detailsInput.NamePl" />
+                        <ValidationMessage For="() => detailsInput.NamePl" class="text-danger" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="d-name-en">@VM.Field_NameEn <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                        <InputText id="d-name-en" class="form-control" maxlength="@Edition.NameMaxLength" @bind-Value="detailsInput.NameEn" />
+                        <ValidationMessage For="() => detailsInput.NameEn" class="text-danger" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="d-desc-pl">@VM.Field_DescriptionPl <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                        <InputTextArea id="d-desc-pl" class="form-control" rows="5" maxlength="@Edition.DescriptionMaxLength" @bind-Value="detailsInput.DescriptionPl" />
+                        <ValidationMessage For="() => detailsInput.DescriptionPl" class="text-danger" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="d-desc-en">@VM.Field_DescriptionEn <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                        <InputTextArea id="d-desc-en" class="form-control" rows="5" maxlength="@Edition.DescriptionMaxLength" @bind-Value="detailsInput.DescriptionEn" />
+                        <ValidationMessage For="() => detailsInput.DescriptionEn" class="text-danger" />
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label" for="d-start">@VM.Field_StartDate</label>
+                        <InputDate id="d-start" class="form-control" aria-describedby="d-dates-hint" @bind-Value="detailsInput.StartDate" />
+                        <ValidationMessage For="() => detailsInput.StartDate" class="text-danger" />
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label" for="d-end">@VM.Field_EndDate</label>
+                        <InputDate id="d-end" class="form-control" aria-describedby="d-dates-hint" @bind-Value="detailsInput.EndDate" />
+                        <ValidationMessage For="() => detailsInput.EndDate" class="text-danger" />
+                    </div>
+                    <div class="col-12">
+                        <span class="text-muted-ubb small" id="d-dates-hint">@T["Edition.DatesHint"]</span>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+    else if (tab == EditionTab.Events)
+    {
+        @if (eventInput is null)
+        {
+            <div class="d-flex justify-content-end mb-3">
+                <button type="button" class="btn btn-primary" @onclick="AddEvent">@T["Events.Add"]</button>
+            </div>
+        }
+        else
+        {
+            <FormCard @key="editingEventId ?? 0" Title="@T[editingEventId is null ? "Events.Add" : "Events.Edit"]" TitleId="m-form" Error="@error">
+                <EditForm Model="eventInput" OnValidSubmit="SaveEventAsync">
+                    <DataAnnotationsValidator />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="m-name-pl">@VM.Field_NamePl</label>
+                            <InputText id="m-name-pl" class="form-control" maxlength="@Edition.NameMaxLength" @bind-Value="eventInput.NamePl" />
+                            <ValidationMessage For="() => eventInput.NamePl" class="text-danger" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="m-name-en">@VM.Field_NameEn <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                            <InputText id="m-name-en" class="form-control" maxlength="@Edition.NameMaxLength" @bind-Value="eventInput.NameEn" />
+                            <ValidationMessage For="() => eventInput.NameEn" class="text-danger" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="m-desc-pl">@VM.Field_DescriptionPl <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                            <InputTextArea id="m-desc-pl" class="form-control" rows="3" maxlength="@Edition.DescriptionMaxLength" @bind-Value="eventInput.DescriptionPl" />
+                            <ValidationMessage For="() => eventInput.DescriptionPl" class="text-danger" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="m-desc-en">@VM.Field_DescriptionEn <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                            <InputTextArea id="m-desc-en" class="form-control" rows="3" maxlength="@Edition.DescriptionMaxLength" @bind-Value="eventInput.DescriptionEn" />
+                            <ValidationMessage For="() => eventInput.DescriptionEn" class="text-danger" />
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label" for="m-start">@VM.Field_StartDate</label>
+                            <InputDate id="m-start" class="form-control" @bind-Value="eventInput.StartDate" />
+                            <ValidationMessage For="() => eventInput.StartDate" class="text-danger" />
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label" for="m-end">@VM.Field_EndDate</label>
+                            <InputDate id="m-end" class="form-control" @bind-Value="eventInput.EndDate" />
+                            <ValidationMessage For="() => eventInput.EndDate" class="text-danger" />
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+                        <button type="button" class="btn btn-ghost" @onclick="CloseEventForm">@T["Common.Cancel"]</button>
+                    </div>
+                </EditForm>
+            </FormCard>
+        }
+
+        @if (edition.MainEvents.Count == 0)
+        {
+            <div class="alert alert-info" role="status">@T["Events.NoneHint"]</div>
+        }
+        else
+        {
+            <div class="card p-0 table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["Editions.Name"]</th>
+                            <th scope="col">@T["Editions.Dates"]</th>
+                            <th scope="col"><span class="visually-hidden">@T["Common.Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in edition.MainEvents)
+                        {
+                            <tr @key="item.Id">
+                                <td class="fw-semibold cell-name">@UiLanguage.Pick(item.NamePl, item.NameEn)</td>
+                                <td class="text-nowrap">@DateText.Day(item.StartDate) – @DateText.Day(item.EndDate)</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditEvent(item)">@T["Common.Edit"]</button>
+                                        <ConfirmButton Disabled="@busy" Label="@T["Common.Delete"]" OnConfirm="() => DeleteEventAsync(item)" />
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+    else if (tab == EditionTab.Images)
+    {
+        <ImagesTab Edition="edition" OnChanged="ChangedAsync" />
+    }
+    else if (tab == EditionTab.Windows)
+    {
+        <WindowsTab Edition="edition" OnChanged="ChangedAsync" />
+    }
+    else if (tab == EditionTab.Places)
+    {
+        <PlacesTab EditionId="Id" />
+    }
+    else if (tab == EditionTab.Reservations)
+    {
+        <ReservationTab Details="edition" OnChanged="ChangedAsync" />
+    }
+}
+
+@code {
+    private EditionDetails? edition;
+    private EditionTab tab;
+    private bool notFound;
+    private EditionFormModel? detailsInput;
+    private MainEventFormModel? eventInput;
+    private int? editingEventId;
+    private string? error;
+    private string? message;
+    private bool busy;
+    private EditionContents? contents;
+    private string? deleteName;
+    private string? deleteError;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public string? Tab { get; set; }
+
+    [Parameter]
+    public string? Done { get; set; }
+
+    private string Heading =>
+        notFound ? T["Edition.NotFound"] : edition is null ? T["Editions.Title"] : UiLanguage.Pick(edition.NamePl, edition.NameEn);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        tab = EditionTabs.Find(Tab);
+        CloseEventForm();
+        await LoadAsync(keepDetails: edition?.Id == Id);
+        notFound = edition is null;
+        message = Done == "created" ? T["Editions.Created"].Value : null;
+    }
+
+    private async Task LoadAsync(bool keepDetails = false)
+    {
+        var previous = edition;
+        edition = await GetEdition.ExecuteAsync(Id);
+        if (edition is null)
+        {
+            detailsInput = null;
+            return;
+        }
+
+        if (keepDetails && detailsInput is not null && previous is not null && SameDetails(previous, edition))
+        {
+            detailsInput.RowVersion = edition.RowVersion;
+            return;
+        }
+
+        detailsInput = EditionFormModel.From(edition);
+    }
+
+    private static bool SameDetails(EditionDetails a, EditionDetails b) =>
+        (a.NamePl, a.NameEn, a.DescriptionPl, a.DescriptionEn, a.StartDate, a.EndDate)
+        == (b.NamePl, b.NameEn, b.DescriptionPl, b.DescriptionEn, b.StartDate, b.EndDate);
+
+    private async Task SaveDetailsAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SaveEdition.ExecuteAsync(detailsInput!.ToInput(Id));
+        busy = false;
+        error = result.Error;
+        message = null;
+        if (result.Succeeded)
+        {
+            await LoadAsync();
+            message = T["Edition.Saved"];
+        }
+    }
+
+    private void AddEvent()
+    {
+        eventInput = MainEventFormModel.New(edition!);
+        editingEventId = null;
+        error = message = null;
+    }
+
+    private void EditEvent(MainEventItem item)
+    {
+        eventInput = MainEventFormModel.From(item);
+        editingEventId = item.Id;
+        error = message = null;
+    }
+
+    private void CloseEventForm()
+    {
+        eventInput = null;
+        editingEventId = null;
+        error = null;
+    }
+
+    private async Task SaveEventAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SaveMainEvent.ExecuteAsync(eventInput!.ToInput(Id, editingEventId));
+        busy = false;
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            CloseEventForm();
+            await LoadAsync(keepDetails: true);
+            message = T["Events.Saved"];
+        }
+    }
+
+    private async Task DeleteEventAsync(MainEventItem item)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await DeleteMainEvent.ExecuteAsync(Id, item.Id);
+        busy = false;
+        CloseEventForm();
+        error = result.Error == AppErrors.InUse ? "MainEventInUse" : result.Error;
+        message = null;
+        if (result.Succeeded)
+        {
+            await LoadAsync(keepDetails: true);
+            message = T["Events.Deleted"];
+        }
+    }
+
+    private async Task ChangedAsync(string text)
+    {
+        await LoadAsync(keepDetails: true);
+        error = null;
+        message = text;
+    }
+
+    private async Task SetPublishedAsync(bool published)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SetEditionPublished.ExecuteAsync(Id, published);
+        busy = false;
+        CloseEventForm();
+        error = result.Error;
+        message = null;
+        if (result.Succeeded)
+        {
+            await LoadAsync(keepDetails: true);
+            message = T[published ? "Edition.Published" : "Edition.Unpublished"];
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await DeleteEdition.ExecuteAsync(Id, deleteName);
+        busy = false;
+        CloseEventForm();
+        message = null;
+        if (result.Succeeded)
+        {
+            Nav.NavigateTo("admin/editions?done=deleted");
+            return;
+        }
+
+        deleteError = result.Error;
+        if (result.Error is AppErrors.EditionHasActiveOffers or AppErrors.EditionHadReservations)
+        {
+            contents = await GetEditionContents.ExecuteAsync(Id);
+        }
+        else if (result.Error != AppErrors.EditionNameMismatch)
+        {
+            CloseDelete();
+            error = result.Error;
+        }
+    }
+
+    private async Task OpenDeleteAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        error = message = deleteError = deleteName = null;
+        contents = await GetEditionContents.ExecuteAsync(Id);
+        busy = false;
+    }
+
+    private void CloseDelete()
+    {
+        contents = null;
+        deleteName = deleteError = null;
+    }
+}

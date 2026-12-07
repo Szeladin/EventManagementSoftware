@@ -1,0 +1,228 @@
+﻿@page "/admin/roles/new"
+@page "/admin/roles/{Id}"
+@attribute [Authorize(Policy = Policies.Admin)]
+@rendermode RenderModes.Panel
+
+@using VM = UbbEvents.Web.Resources.ValidationMessages
+@inject GetRole Role
+@inject SaveRole Save
+@inject DeleteRole Delete
+@inject NavigationManager Nav
+
+<PageTitle>@Heading</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/roles">@T["Roles.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@Heading</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Role.NotFound"]</h1>
+    <a class="btn btn-primary" href="admin/roles">@T["Roles.Title"]</a>
+}
+else if (!loaded)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <h1 class="mb-0">@Heading</h1>
+        @if (role is { IsBuiltIn: true })
+        {
+            <span class="badge badge-mute">@T["Roles.BuiltIn"]</span>
+        }
+    </div>
+
+    @if (Locked)
+    {
+        <div class="alert alert-info" role="status">@T[$"Role.Locked.{role!.Name}"]</div>
+    }
+
+    <EditForm Model="input" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+
+        <section class="card p-4 mb-3">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label" for="r-name">@VM.Field_RoleName</label>
+                    @if (role is { IsBuiltIn: true })
+                    {
+                        <input id="r-name" class="form-control" value="@Heading" disabled aria-describedby="r-name-hint" />
+                        <span class="text-muted-ubb small" id="r-name-hint">@T["Role.NameFixed"]</span>
+                    }
+                    else
+                    {
+                        <InputText id="r-name" class="form-control" maxlength="@RoleRules.NameMaxLength" @bind-Value="input.Name" />
+                        <ValidationMessage For="() => input.Name" />
+                    }
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label" for="r-description">@VM.Field_Description (@T["Common.Optional"])</label>
+                    <InputText id="r-description" class="form-control" maxlength="@RoleRules.DescriptionMaxLength" disabled="@Locked" @bind-Value="input.Description" />
+                    <ValidationMessage For="() => input.Description" />
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <InputCheckbox id="r-2fa" class="form-check-input" disabled="@(Locked || TwoFactorFixed)" aria-describedby="r-2fa-hint" @bind-Value="input.RequiresTwoFactor" />
+                        <label class="form-check-label fw-semibold" for="r-2fa">@T["Role.RequiresTwoFactor"]</label>
+                    </div>
+                    <span class="text-muted-ubb small" id="r-2fa-hint">@T[TwoFactorFixed ? "Role.RequiresTwoFactor.Fixed" : "Role.RequiresTwoFactor.Hint"]</span>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <InputCheckbox id="r-scoped" class="form-check-input" disabled="@(Locked || ScopeFixed)" aria-describedby="r-scoped-hint" @bind-Value="input.IsScoped" />
+                        <label class="form-check-label fw-semibold" for="r-scoped">@T["Role.IsScoped"]</label>
+                    </div>
+                    <span class="text-muted-ubb small" id="r-scoped-hint">@T[ScopeFixed ? "Role.IsScoped.Fixed" : "Role.IsScoped.Hint"]</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-4 mb-3" aria-labelledby="r-permissions">
+            <h2 class="h3 mb-3" id="r-permissions">@T["Role.Permissions"]</h2>
+            <div class="row g-4">
+                @foreach (var group in input.Permissions.GroupBy(p => p.Group))
+                {
+                    <fieldset class="col-md-6">
+                        <legend class="form-label">@T[$"PermissionGroup.{group.Key}"]</legend>
+                        @foreach (var permission in group)
+                        {
+                            <div class="form-check">
+                                <InputCheckbox id="@($"r-perm-{permission.Key}")" class="form-check-input" disabled="@Locked" @bind-Value="permission.Granted" />
+                                <label class="form-check-label" for="@($"r-perm-{permission.Key}")">@T[$"Permission.{permission.Key}"]</label>
+                            </div>
+                        }
+                    </fieldset>
+                }
+            </div>
+            @if (!Locked && !input.Permissions.Any(p => p.Granted))
+            {
+                <p class="text-muted-ubb small mt-3 mb-0">@T["Role.Permissions.None"]</p>
+            }
+        </section>
+
+        <ResultAlert Error="@error" Message="@message" />
+
+        @if (!Locked)
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    @if (role is { IsBuiltIn: false, UserCount: 0 })
+                    {
+                        <ConfirmButton Disabled="@busy" Label="@T["Role.Delete"]" Question="@T["Role.DeleteQuestion"]" OnConfirm="DeleteAsync" />
+                    }
+                    else if (role is { IsBuiltIn: false })
+                    {
+                        <span class="text-muted-ubb small">@T["Role.InUseHint", role.UserCount]</span>
+                    }
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-ghost" href="admin/roles">@T["Common.Cancel"]</a>
+                    <button type="submit" class="btn btn-primary" disabled="@busy">@T["Role.Save"]</button>
+                </div>
+            </div>
+        }
+    </EditForm>
+}
+
+@code {
+    private RoleItem? role;
+    private RoleFormModel input = new();
+    private string? loadedId;
+    private bool loaded;
+    private bool notFound;
+    private bool busy;
+    private string? error;
+    private string? message;
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Saved { get; set; }
+
+    private bool Locked => role is { IsLocked: true };
+
+    private bool TwoFactorFixed => role is not null && RoleRules.AlwaysRequiresTwoFactor(role.Name);
+
+    private bool ScopeFixed => role is not null && RoleRules.AlwaysScoped(role.Name);
+
+    private string Heading
+    {
+        get
+        {
+            var builtIn = role is null ? null : BuiltInRoles.All.FirstOrDefault(name => BuiltInRoles.Is(name, role.Name));
+            return builtIn is not null ? T[$"Role.{builtIn}"] : role?.Name ?? T["Roles.New"];
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loaded && loadedId == Id)
+        {
+            return;
+        }
+
+        await LoadAsync();
+        message = Saved ? T["Role.Saved"].Value : null;
+    }
+
+    private async Task LoadAsync()
+    {
+        loadedId = Id;
+        error = null;
+        role = Id is null ? null : await Role.ExecuteAsync(Id);
+        notFound = Id is not null && role is null;
+        input = RoleFormModel.From(role);
+        loaded = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        message = null;
+        var result = await Save.ExecuteAsync(new SaveRoleInput(Id, input.ToDefinition(role), role?.Version));
+        busy = false;
+
+        error = result.Error;
+        if (!result.Succeeded)
+        {
+            return;
+        }
+
+        if (Id is null)
+        {
+            Nav.NavigateTo($"admin/roles/{result.Value}?saved=true", replace: true);
+            return;
+        }
+
+        await LoadAsync();
+        message = T["Role.Saved"];
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await Delete.ExecuteAsync(Id!);
+        busy = false;
+
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            Nav.NavigateTo("admin/roles");
+        }
+    }
+}

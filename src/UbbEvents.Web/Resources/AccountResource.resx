@@ -1,0 +1,584 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+  <data name="Login.Title" xml:space="preserve">
+    <value>Logowanie</value>
+  </data>
+  <data name="Login.Subtitle" xml:space="preserve">
+    <value>Zaloguj się na swoje konto.</value>
+  </data>
+  <data name="Login.RememberMe" xml:space="preserve">
+    <value>Zapamiętaj mnie przez 30 dni</value>
+  </data>
+  <data name="Login.Submit" xml:space="preserve">
+    <value>Zaloguj się</value>
+  </data>
+  <data name="Login.ForgotPassword" xml:space="preserve">
+    <value>Nie pamiętasz hasła?</value>
+  </data>
+  <data name="Login.Register" xml:space="preserve">
+    <value>Nie masz konta? Zarejestruj się</value>
+  </data>
+  <data name="Login.ResendConfirmation" xml:space="preserve">
+    <value>Wyślij ponownie e-mail potwierdzający</value>
+  </data>
+  <data name="Error.InvalidLogin" xml:space="preserve">
+    <value>Nieprawidłowy e-mail lub hasło.</value>
+  </data>
+  <data name="Register.Title" xml:space="preserve">
+    <value>Rejestracja</value>
+  </data>
+  <data name="Register.Subtitle" xml:space="preserve">
+    <value>Załóż nowe konto.</value>
+  </data>
+  <data name="Register.Submit" xml:space="preserve">
+    <value>Załóż konto</value>
+  </data>
+  <data name="Register.Clause" xml:space="preserve">
+    <value>Zapoznałem(-am) się z</value>
+  </data>
+  <data name="Register.ClauseLink" xml:space="preserve">
+    <value>klauzulą informacyjną</value>
+  </data>
+  <data name="RegisterConfirmation.Title" xml:space="preserve">
+    <value>Potwierdzenie rejestracji</value>
+  </data>
+  <data name="ConfirmEmail.Title" xml:space="preserve">
+    <value>Potwierdzenie adresu e-mail</value>
+  </data>
+  <data name="Status.EmailConfirmed" xml:space="preserve">
+    <value>Dziękujemy, adres e-mail został potwierdzony. Możesz się zalogować.</value>
+  </data>
+  <data name="Error.EmailConfirmFailed" xml:space="preserve">
+    <value>Nie udało się potwierdzić adresu e-mail. Link mógł wygasnąć.</value>
+  </data>
+  <data name="ResendConfirmation.Title" xml:space="preserve">
+    <value>Ponowne wysłanie potwierdzenia</value>
+  </data>
+  <data name="ResendConfirmation.Submit" xml:space="preserve">
+    <value>Wyślij ponownie</value>
+  </data>
+  <data name="Status.VerificationEmailSent" xml:space="preserve">
+    <value>Jeśli konto istnieje, wysłaliśmy e-mail z linkiem potwierdzającym.</value>
+  </data>
+  <data name="ForgotPassword.Title" xml:space="preserve">
+    <value>Nie pamiętasz hasła?</value>
+  </data>
+  <data name="ForgotPassword.Subtitle" xml:space="preserve">
+    <value>Podaj adres e-mail konta.</value>
+  </data>
+  <data name="ForgotPassword.Submit" xml:space="preserve">
+    <value>Wyślij link do zmiany hasła</value>
+  </data>
+  <data name="ForgotPasswordConfirmation.Title" xml:space="preserve">
+    <value>Sprawdź skrzynkę e-mail</value>
+  </data>
+  <data name="ForgotPasswordConfirmation.Text" xml:space="preserve">
+    <value>Jeśli konto istnieje, wysłaliśmy link do ustawienia nowego hasła.</value>
+  </data>
+  <data name="ResetPassword.Title" xml:space="preserve">
+    <value>Ustaw nowe hasło</value>
+  </data>
+  <data name="ResetPassword.Subtitle" xml:space="preserve">
+    <value>Podaj nowe hasło.</value>
+  </data>
+  <data name="ResetPassword.Submit" xml:space="preserve">
+    <value>Zmień hasło</value>
+  </data>
+  <data name="ResetPasswordConfirmation.Title" xml:space="preserve">
+    <value>Hasło zostało zmienione</value>
+  </data>
+  <data name="ResetPasswordConfirmation.Text" xml:space="preserve">
+    <value>Twoje hasło zostało zmienione.</value>
+  </data>
+  <data name="ResetPasswordConfirmation.LoginLink" xml:space="preserve">
+    <value>Przejdź do logowania</value>
+  </data>
+  <data name="InvalidPasswordReset.Title" xml:space="preserve">
+    <value>Nieprawidłowy link</value>
+  </data>
+  <data name="InvalidPasswordReset.Text" xml:space="preserve">
+    <value>Link do zmiany hasła jest nieprawidłowy lub wygasł.</value>
+  </data>
+  <data name="Lockout.Title" xml:space="preserve">
+    <value>Logowanie wstrzymane</value>
+  </data>
+  <data name="Lockout.Text" xml:space="preserve">
+    <value>Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za {0} min.</value>
+  </data>
+  <data name="InvalidUser.Title" xml:space="preserve">
+    <value>Nie znaleziono użytkownika</value>
+  </data>
+  <data name="AccessDenied.Title" xml:space="preserve">
+    <value>Brak dostępu</value>
+  </data>
+  <data name="AccessDenied.Text" xml:space="preserve">
+    <value>Nie masz uprawnień do tej części systemu.</value>
+  </data>
+  <data name="Error.UserNotFound" xml:space="preserve">
+    <value>Nie znaleziono użytkownika.</value>
+  </data>
+  <data name="Error.CaptchaFailed" xml:space="preserve">
+    <value>Potwierdź, że nie jesteś robotem (zaznacz pole reCAPTCHA).</value>
+  </data>
+  <data name="Captcha.NoScript" xml:space="preserve">
+    <value>Aby wysłać formularz, włącz JavaScript (wymaga go reCAPTCHA).</value>
+  </data>
+  <data name="IdentityError.DefaultError" xml:space="preserve">
+    <value>Wystąpił nieznany błąd.</value>
+  </data>
+  <data name="IdentityError.ConcurrencyFailure" xml:space="preserve">
+    <value>Dane zostały zmienione przez kogoś innego. Odśwież stronę.</value>
+  </data>
+  <data name="IdentityError.PasswordMismatch" xml:space="preserve">
+    <value>Nieprawidłowe hasło.</value>
+  </data>
+  <data name="IdentityError.InvalidToken" xml:space="preserve">
+    <value>Link lub kod jest nieprawidłowy albo wygasł.</value>
+  </data>
+  <data name="IdentityError.RecoveryCodeRedemptionFailed" xml:space="preserve">
+    <value>Nieprawidłowy kod odzyskiwania.</value>
+  </data>
+  <data name="IdentityError.InvalidEmail" xml:space="preserve">
+    <value>Adres „{0}” jest nieprawidłowy.</value>
+  </data>
+  <data name="IdentityError.DuplicateEmail" xml:space="preserve">
+    <value>Konto z adresem „{0}” już istnieje.</value>
+  </data>
+  <data name="IdentityError.UserAlreadyHasPassword" xml:space="preserve">
+    <value>Konto ma już ustawione hasło.</value>
+  </data>
+  <data name="IdentityError.PasswordTooShort" xml:space="preserve">
+    <value>Hasło musi mieć co najmniej {0} znaków.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>Hasło musi zawierać co najmniej {0} różnych znaków.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>Hasło musi zawierać znak specjalny.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresDigit" xml:space="preserve">
+    <value>Hasło musi zawierać cyfrę.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresLower" xml:space="preserve">
+    <value>Hasło musi zawierać małą literę.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresUpper" xml:space="preserve">
+    <value>Hasło musi zawierać wielką literę.</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Zapisz</value>
+  </data>
+  <data name="Manage.Title" xml:space="preserve">
+    <value>Moje konto</value>
+  </data>
+  <data name="Manage.Subtitle" xml:space="preserve">
+    <value>Ustawienia konta</value>
+  </data>
+  <data name="Nav.Profile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="Nav.Email" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="Nav.Password" xml:space="preserve">
+    <value>Hasło</value>
+  </data>
+  <data name="Nav.TwoFactor" xml:space="preserve">
+    <value>Weryfikacja dwuskładnikowa</value>
+  </data>
+  <data name="Nav.PersonalData" xml:space="preserve">
+    <value>Dane osobowe</value>
+  </data>
+  <data name="Profile.Title" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="Status.ProfileUpdated" xml:space="preserve">
+    <value>Profil został zaktualizowany.</value>
+  </data>
+  <data name="Error.ProfileUpdateFailed" xml:space="preserve">
+    <value>Nie udało się zapisać profilu.</value>
+  </data>
+  <data name="Email.Title" xml:space="preserve">
+    <value>Adres e-mail</value>
+  </data>
+  <data name="Email.Confirmed" xml:space="preserve">
+    <value>Potwierdzony</value>
+  </data>
+  <data name="Email.SendVerification" xml:space="preserve">
+    <value>Wyślij e-mail potwierdzający</value>
+  </data>
+  <data name="Email.Submit" xml:space="preserve">
+    <value>Zmień e-mail</value>
+  </data>
+  <data name="Status.EmailUnchanged" xml:space="preserve">
+    <value>Adres e-mail nie został zmieniony.</value>
+  </data>
+  <data name="ConfirmEmailChange.Title" xml:space="preserve">
+    <value>Potwierdzenie zmiany e-maila</value>
+  </data>
+  <data name="Status.EmailChangeConfirmed" xml:space="preserve">
+    <value>Adres e-mail został zmieniony.</value>
+  </data>
+  <data name="Error.EmailChangeFailed" xml:space="preserve">
+    <value>Nie udało się zmienić adresu e-mail.</value>
+  </data>
+  <data name="Error.InvalidEmailChangeLink" xml:space="preserve">
+    <value>Link do zmiany adresu e-mail jest nieprawidłowy.</value>
+  </data>
+  <data name="ChangePassword.Title" xml:space="preserve">
+    <value>Zmiana hasła</value>
+  </data>
+  <data name="ChangePassword.Submit" xml:space="preserve">
+    <value>Zmień hasło</value>
+  </data>
+  <data name="Status.PasswordChanged" xml:space="preserve">
+    <value>Hasło zostało zmienione.</value>
+  </data>
+  <data name="Error.IncorrectPassword" xml:space="preserve">
+    <value>Nieprawidłowe hasło.</value>
+  </data>
+  <data name="PersonalData.Title" xml:space="preserve">
+    <value>Dane osobowe</value>
+  </data>
+  <data name="PersonalData.DeleteWarning" xml:space="preserve">
+    <value>Usunięcie danych trwale usuwa konto. Tej operacji nie można cofnąć.</value>
+  </data>
+  <data name="PersonalData.Download" xml:space="preserve">
+    <value>Pobierz dane</value>
+  </data>
+  <data name="PersonalData.Delete" xml:space="preserve">
+    <value>Usuń konto</value>
+  </data>
+  <data name="DeletePersonalData.Title" xml:space="preserve">
+    <value>Usunięcie konta</value>
+  </data>
+  <data name="DeletePersonalData.Submit" xml:space="preserve">
+    <value>Usuń dane i zamknij konto</value>
+  </data>
+  <data name="DeletePersonalData.LastAdministrator" xml:space="preserve">
+    <value>Jesteś jedynym aktywnym administratorem. Zanim usuniesz konto, nadaj rolę Administratora innemu kontu.</value>
+  </data>
+  <data name="Common.Continue" xml:space="preserve">
+    <value>Dalej</value>
+  </data>
+  <data name="LoginWith2fa.Title" xml:space="preserve">
+    <value>Weryfikacja dwuskładnikowa</value>
+  </data>
+  <data name="LoginWith2fa.Text" xml:space="preserve">
+    <value>Twoje konto jest chronione aplikacją uwierzytelniającą. Wpisz kod z aplikacji.</value>
+  </data>
+  <data name="LoginWith2fa.NoDevice" xml:space="preserve">
+    <value>Nie masz dostępu do aplikacji?</value>
+  </data>
+  <data name="LoginWith2fa.UseRecoveryCode" xml:space="preserve">
+    <value>Zaloguj się kodem odzyskiwania</value>
+  </data>
+  <data name="Error.InvalidAuthenticatorCode" xml:space="preserve">
+    <value>Nieprawidłowy kod z aplikacji.</value>
+  </data>
+  <data name="LoginWithRecoveryCode.Title" xml:space="preserve">
+    <value>Logowanie kodem odzyskiwania</value>
+  </data>
+  <data name="LoginWithRecoveryCode.Text" xml:space="preserve">
+    <value>Każdy kod odzyskiwania działa tylko raz. Przy następnym logowaniu użyj już kodu z aplikacji.</value>
+  </data>
+  <data name="Error.InvalidRecoveryCode" xml:space="preserve">
+    <value>Nieprawidłowy kod odzyskiwania.</value>
+  </data>
+  <data name="TwoFactor.Title" xml:space="preserve">
+    <value>Weryfikacja dwuskładnikowa (2FA)</value>
+  </data>
+  <data name="TwoFactor.NoCodesLeft" xml:space="preserve">
+    <value>Nie masz już kodów odzyskiwania.</value>
+  </data>
+  <data name="TwoFactor.MustGenerate" xml:space="preserve">
+    <value>Zanim będziesz mógł zalogować się kodem odzyskiwania, musisz:</value>
+  </data>
+  <data name="TwoFactor.OneCodeLeft" xml:space="preserve">
+    <value>Został Ci 1 kod odzyskiwania.</value>
+  </data>
+  <data name="TwoFactor.CanGenerate" xml:space="preserve">
+    <value>Możesz:</value>
+  </data>
+  <data name="TwoFactor.CodesLeft" xml:space="preserve">
+    <value>Zostało Ci {0} kodów odzyskiwania.</value>
+  </data>
+  <data name="TwoFactor.ShouldGenerate" xml:space="preserve">
+    <value>Zalecamy:</value>
+  </data>
+  <data name="TwoFactor.GenerateLink" xml:space="preserve">
+    <value>wygenerować nowe kody odzyskiwania</value>
+  </data>
+  <data name="TwoFactor.Disable" xml:space="preserve">
+    <value>Wyłącz 2FA</value>
+  </data>
+  <data name="TwoFactor.ResetCodes" xml:space="preserve">
+    <value>Nowe kody odzyskiwania</value>
+  </data>
+  <data name="TwoFactor.AuthenticatorApp" xml:space="preserve">
+    <value>Aplikacja uwierzytelniająca</value>
+  </data>
+  <data name="TwoFactor.AddApp" xml:space="preserve">
+    <value>Dodaj aplikację uwierzytelniającą</value>
+  </data>
+  <data name="TwoFactor.SetupApp" xml:space="preserve">
+    <value>Skonfiguruj aplikację</value>
+  </data>
+  <data name="TwoFactor.ResetApp" xml:space="preserve">
+    <value>Zresetuj aplikację</value>
+  </data>
+  <data name="Disable2fa.Title" xml:space="preserve">
+    <value>Wyłączenie weryfikacji dwuskładnikowej</value>
+  </data>
+  <data name="Disable2fa.Warning" xml:space="preserve">
+    <value>Ta operacja tylko wyłącza 2FA.</value>
+  </data>
+  <data name="Disable2fa.Text" xml:space="preserve">
+    <value>Klucz w aplikacji uwierzytelniającej pozostanie bez zmian. Jeśli chcesz go zmienić:</value>
+  </data>
+  <data name="Disable2fa.ResetKeyLink" xml:space="preserve">
+    <value>zresetuj klucz aplikacji</value>
+  </data>
+  <data name="Disable2fa.NotAllowed" xml:space="preserve">
+    <value>Konta z dostępem do panelu administracyjnego nie mogą wyłączyć weryfikacji dwuskładnikowej.</value>
+  </data>
+  <data name="Status.TwoFactorDisabled" xml:space="preserve">
+    <value>Weryfikacja dwuskładnikowa została wyłączona. Możesz ją włączyć ponownie, konfigurując aplikację.</value>
+  </data>
+  <data name="ResetAuthenticator.Title" xml:space="preserve">
+    <value>Reset klucza aplikacji uwierzytelniającej</value>
+  </data>
+  <data name="ResetAuthenticator.Warning" xml:space="preserve">
+    <value>Po zresetowaniu klucza aplikacja przestanie działać, dopóki jej nie skonfigurujesz ponownie.</value>
+  </data>
+  <data name="ResetAuthenticator.Text" xml:space="preserve">
+    <value>Weryfikacja dwuskładnikowa zostanie wyłączona do czasu ponownej konfiguracji aplikacji.</value>
+  </data>
+  <data name="Status.AuthenticatorReset" xml:space="preserve">
+    <value>Klucz został zresetowany. Skonfiguruj aplikację uwierzytelniającą z nowym kluczem.</value>
+  </data>
+  <data name="EnableAuthenticator.Title" xml:space="preserve">
+    <value>Konfiguracja aplikacji uwierzytelniającej</value>
+  </data>
+  <data name="EnableAuthenticator.Intro" xml:space="preserve">
+    <value>Aby korzystać z aplikacji uwierzytelniającej:</value>
+  </data>
+  <data name="EnableAuthenticator.Step1" xml:space="preserve">
+    <value>Zainstaluj na telefonie aplikację uwierzytelniającą, np. Microsoft Authenticator lub Google Authenticator.</value>
+  </data>
+  <data name="EnableAuthenticator.Step2" xml:space="preserve">
+    <value>Zeskanuj kod QR w aplikacji albo wpisz ten klucz ręcznie:</value>
+  </data>
+  <data name="EnableAuthenticator.Step2Hint" xml:space="preserve">
+    <value>Spacje i wielkość liter nie mają znaczenia.</value>
+  </data>
+  <data name="EnableAuthenticator.Step3" xml:space="preserve">
+    <value>Aplikacja pokaże 6-cyfrowy kod. Wpisz go poniżej.</value>
+  </data>
+  <data name="EnableAuthenticator.Submit" xml:space="preserve">
+    <value>Potwierdź</value>
+  </data>
+  <data name="EnableAuthenticator.RequiredNotice" xml:space="preserve">
+    <value>Twoje konto ma uprawnienia do panelu. Aby z nich korzystać, skonfiguruj weryfikację dwuskładnikową.</value>
+  </data>
+  <data name="EnableAuthenticator.QrLabel" xml:space="preserve">
+    <value>Kod QR do zeskanowania w aplikacji uwierzytelniającej</value>
+  </data>
+  <data name="Error.InvalidVerificationCode" xml:space="preserve">
+    <value>Nieprawidłowy kod weryfikacyjny.</value>
+  </data>
+  <data name="Status.AuthenticatorVerified" xml:space="preserve">
+    <value>Aplikacja uwierzytelniająca została skonfigurowana.</value>
+  </data>
+  <data name="RecoveryCodes.Title" xml:space="preserve">
+    <value>Kody odzyskiwania</value>
+  </data>
+  <data name="RecoveryCodes.KeepSafe" xml:space="preserve">
+    <value>Zapisz te kody w bezpiecznym miejscu.</value>
+  </data>
+  <data name="RecoveryCodes.LoseWarning" xml:space="preserve">
+    <value>Jeśli stracisz telefon i nie będziesz mieć kodów odzyskiwania, stracisz dostęp do konta.</value>
+  </data>
+  <data name="GenerateRecoveryCodes.Title" xml:space="preserve">
+    <value>Nowe kody odzyskiwania</value>
+  </data>
+  <data name="GenerateRecoveryCodes.Text" xml:space="preserve">
+    <value>Nowe kody nie zmieniają klucza w aplikacji uwierzytelniającej. Jeśli chcesz go zmienić:</value>
+  </data>
+  <data name="GenerateRecoveryCodes.Submit" xml:space="preserve">
+    <value>Wygeneruj nowe kody</value>
+  </data>
+  <data name="Status.RecoveryCodesGenerated" xml:space="preserve">
+    <value>Wygenerowano nowe kody odzyskiwania.</value>
+  </data>
+  <data name="AccessDenied.ReLogin" xml:space="preserve">
+    <value>Twoje konto wymaga weryfikacji dwuskładnikowej, a ta sesja została rozpoczęta bez kodu z aplikacji. Wyloguj się i zaloguj ponownie, podając kod.</value>
+  </data>
+  <data name="AccessDenied.Logout" xml:space="preserve">
+    <value>Wyloguj się</value>
+  </data>
+  <data name="Error.AccountBlocked" xml:space="preserve">
+    <value>To konto zostało zablokowane przez administratora.</value>
+  </data>
+  <data name="Error.TooManyRequests" xml:space="preserve">
+    <value>Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.</value>
+  </data>
+  <data name="RegisterConfirmation.CheckEmail" xml:space="preserve">
+    <value>Jeśli ten adres nie był wcześniej zarejestrowany, wysłaliśmy na niego link potwierdzający — kliknij go, aby aktywować konto. Jeśli masz już konto, zaloguj się albo skorzystaj z opcji „Nie pamiętasz hasła?”.</value>
+  </data>
+  <data name="Error.EmailNotConfirmed" xml:space="preserve">
+    <value>Adres e-mail tego konta nie został jeszcze potwierdzony. Kliknij link z wiadomości albo wyślij go ponownie.</value>
+  </data>
+  <data name="Status.EmailChangeLinkSent" xml:space="preserve">
+    <value>Jeśli ten adres nie należy do innego konta, wysłaliśmy na niego link potwierdzający.</value>
+  </data>
+  <data name="PersonalData.Text" xml:space="preserve">
+    <value>Na tej stronie możesz pobrać plik z danymi swojego konta albo usunąć konto.</value>
+  </data>
+  <data name="Language.Pl" xml:space="preserve">
+    <value>polski</value>
+  </data>
+  <data name="Language.En" xml:space="preserve">
+    <value>angielski</value>
+  </data>
+  <data name="Error.RegistrationFailed" xml:space="preserve">
+    <value>Nie udało się utworzyć konta. Spróbuj ponownie za chwilę.</value>
+  </data>
+  <data name="Manage.ConfirmWithPassword" xml:space="preserve">
+    <value>Dla bezpieczeństwa podaj swoje obecne hasło.</value>
+  </data>
+  <data name="TooManyRequests.Title" xml:space="preserve">
+    <value>Zbyt wiele prób</value>
+  </data>
+  <data name="TooManyRequests.Back" xml:space="preserve">
+    <value>Wróć do formularza</value>
+  </data>
+  <data name="InvalidPasswordReset.Again" xml:space="preserve">
+    <value>Wyślij nowy link</value>
+  </data>
+  <data name="ChangePassword.OtherSessions" xml:space="preserve">
+    <value>Po zmianie hasła wylogujemy Cię na innych urządzeniach.</value>
+  </data>
+  <data name="OtherSessions.Title" xml:space="preserve">
+    <value>Inne urządzenia</value>
+  </data>
+  <data name="OtherSessions.Text" xml:space="preserve">
+    <value>Wyloguj konto od razu wszędzie poza tą przeglądarką.</value>
+  </data>
+  <data name="OtherSessions.Submit" xml:space="preserve">
+    <value>Wyloguj inne urządzenia</value>
+  </data>
+  <data name="Status.OtherSessionsEnded" xml:space="preserve">
+    <value>Wylogowaliśmy Cię na innych urządzeniach.</value>
+  </data>
+  <data name="EnableAuthenticator.Skip" xml:space="preserve">
+    <value>Kontynuuj bez konfiguracji</value>
+  </data>
+  <data name="EnableAuthenticator.SkipHint" xml:space="preserve">
+    <value>Możesz pominąć ten krok, ale do czasu konfiguracji panel będzie niedostępny.</value>
+  </data>
+  <data name="Profile.LanguageHint" xml:space="preserve">
+    <value>Język strony zmienisz przełącznikiem PL/EN.</value>
+  </data>
+  <data name="BotProtection.Honeypot" xml:space="preserve">
+    <value>Nie wypełniaj tego pola</value>
+  </data>
+</root>

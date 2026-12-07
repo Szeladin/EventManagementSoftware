@@ -1,0 +1,572 @@
+﻿@page "/admin/offers/{Id:int}"
+@attribute [Authorize(Policy = Policies.ReviewOffers)]
+@rendermode RenderModes.Panel
+
+@inject GetOfferForReview GetOfferForReview
+@inject RecommendOffer RecommendOffer
+@inject DecideOffer DecideOffer
+@inject DecideOfferChange DecideOfferChange
+@inject RemoveOfferImage RemoveOfferImage
+@inject GetOfferCancelPreview GetOfferCancelPreview
+@inject CancelAcceptedOffer CancelAcceptedOffer
+@inject CommentOfferForReview CommentOfferForReview
+@inject TimeProvider Time
+
+<CommentsWatch @key="Id" OfferId="Id" OnChange="RefreshCommentsAsync" />
+
+<PageTitle>@(found?.Review.Offer.Content.Title ?? T["Review.Title"])</PageTitle>
+
+<nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]">
+    <a href="admin/offers">@T["Review.Title"]</a>
+    <span aria-hidden="true"> / </span>
+    <span class="text-muted-ubb">@(found?.Review.Offer.Content.Title ?? "…")</span>
+</nav>
+
+@if (notFound)
+{
+    <h1>@T["Review.NotFound"]</h1>
+    <p class="text-muted-ubb">@T["Review.NotFoundHint"]</p>
+    <a class="btn btn-primary" href="admin/offers">@T["Review.Back"]</a>
+}
+else if (found is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    var review = found.Review;
+    var offer = review.Offer;
+    var unitName = OfferNames.Of(review.Options.Units, offer.Content.UnitId, "");
+
+    <div class="card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <span class="kicker">@UiLanguage.Pick(offer.EditionNamePl, offer.EditionNameEn) · @UiLanguage.Pick(offer.MainEventNamePl, offer.MainEventNameEn)</span>
+            <div class="d-flex flex-wrap gap-1">
+                <OfferStatusBadge Status="offer.Status" />
+                <RecommendationBadge Recommendation="review.Recommendation"
+                                     Changed="review.ChangedAfterRecommendation && offer.Status == OfferStatus.Submitted"
+                                     Pending="offer.Content.UnitId is not null && offer.Status == OfferStatus.Submitted" />
+            </div>
+        </div>
+        <h1 class="mb-2">@offer.Content.Title</h1>
+        <p class="text-muted-ubb mb-0">
+            @T["Review.Author"]:
+            @if (review.AuthorName is null)
+            {
+                <span>@T["Review.NoAuthor"]</span>
+            }
+            else
+            {
+                <span class="fw-semibold">@review.AuthorName</span>
+                <span> (@review.AuthorEmail)</span>
+            }
+            @if (offer.SubmittedAt is DateTimeOffset sent)
+            {
+                <span> · @T["Offers.SubmittedOn", DateText.Moment(sent, Time)]</span>
+            }
+        </p>
+    </div>
+
+    @if (conflict)
+    {
+        <div class="alert alert-warning" role="alert">@T["Review.Concurrency"]</div>
+    }
+    else
+    {
+        <ResultAlert Error="@error" Message="@message" Texts="T" />
+    }
+
+    @if (found.IsOwn)
+    {
+        <div class="alert alert-info" role="status">@T[found.ReviewsOwn ? "Review.OwnOfferAdmin" : "Review.OwnOffer"]</div>
+    }
+
+    @if (offer.PendingChange is { } change)
+    {
+        <section class="card p-4 mb-3" aria-labelledby="r-change">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                <h2 class="h3 mb-0" id="r-change">@T["Change.Title"]</h2>
+                <span class="badge badge-warn">@T["Change.Pending"]</span>
+            </div>
+            <p class="text-muted-ubb">@T["Change.ReviewHint", DateText.Moment(change.RequestedAt, Time)]</p>
+            <OfferChangeCompare Offer="offer" Change="change" Options="review.Options" />
+
+            @if (ImpactNotes(change, review.ChangeImpact!) is { Count: > 0 } notes)
+            {
+                <ul class="list-unstyled change-impact mt-3 mb-0">
+                    @foreach (var note in notes)
+                    {
+                        <li>@note</li>
+                    }
+                </ul>
+            }
+
+            @if (blocks.Count > 0)
+            {
+                <div class="alert alert-danger mt-3 mb-0" role="alert">
+                    <span class="fw-semibold d-block mb-1">@T["Change.Blocked"]</span>
+                    <ul class="mb-2">
+                        @foreach (var block in blocks)
+                        {
+                            <li>@BlockText(block)</li>
+                        }
+                    </ul>
+                    <span>@T["Change.BlockedHint"]</span>
+                </div>
+            }
+            @if (found.CanDecideChange)
+            {
+                <label class="form-label mt-3" for="r-change-note">@T["Review.Note"] <span class="text-muted-ubb fw-normal">@T["Common.Optional"]</span></label>
+                <textarea id="r-change-note" class="form-control mb-1" rows="2" maxlength="@Offer.NoteMaxLength" @bind="changeNote"></textarea>
+                <p class="text-muted-ubb small">@T[NotifiesAuthor ? "Review.NoteHint" : "Review.NoteHintPage"]</p>
+                @if (pendingChange is bool approve)
+                {
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="small fw-semibold">@T[approve ? "Change.Confirm.Accept" : "Change.Confirm.Reject"]</span>
+                        <button type="button" class="btn btn-sm @(approve ? "btn-primary" : "btn-outline-danger")" disabled="@busy" @onclick="DecideChangeAsync">@T[approve ? "Change.Yes.Accept" : "Change.Yes.Reject"]</button>
+                        <button type="button" class="btn btn-ghost btn-sm" @onclick="() => pendingChange = null">@T["Review.No"]</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary" @onclick="() => pendingChange = true">@T["Change.Accept"]</button>
+                        <button type="button" class="btn btn-outline-danger" @onclick="() => pendingChange = false">@T["Change.Reject"]</button>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted-ubb mt-3 mb-0">@T[found is { IsOwn: true, ReviewsOwn: false } ? "Change.Own" : "Change.Waiting"]</p>
+            }
+        </section>
+    }
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <section class="card p-4 h-100" aria-labelledby="r-recommendation">
+                <h2 class="h3 mb-1" id="r-recommendation">@T["Review.RecommendationTitle"]</h2>
+                @if (offer.Content.UnitId is null)
+                {
+                    <p class="text-muted-ubb mb-0">@T["Review.NoUnitHint"]</p>
+                }
+                else
+                {
+                    <p class="text-muted-ubb">@T["Review.RecommendationHint", unitName]</p>
+                    @if (review.Recommendation == OfferRecommendation.None)
+                    {
+                        <p class="mb-3">@T["Review.RecommendationMissing"]</p>
+                    }
+                    else
+                    {
+                        <div class="review-verdict mb-3">
+                            <span class="fw-semibold d-block">@T[$"Recommendation.{review.Recommendation}"]</span>
+                            <span class="text-muted-ubb small d-block">@Signed(review.RecommendedById, review.RecommendedAt)</span>
+                            @if (review.RecommendationNote is not null)
+                            {
+                                <span class="review-note d-block mt-2">@review.RecommendationNote</span>
+                            }
+                        </div>
+                        @if (review.ChangedAfterRecommendation && offer.Status == OfferStatus.Submitted)
+                        {
+                            <div class="alert alert-warning" role="status">@T["Review.ChangedHint"]</div>
+                        }
+                    }
+                    @if (found.CanRecommend)
+                    {
+                        <label class="form-label" for="r-recommendation-note">@T["Review.Note"] <span class="text-muted-ubb fw-normal">@T["Common.Optional"]</span></label>
+                        <textarea id="r-recommendation-note" class="form-control mb-3" rows="2" maxlength="@Offer.NoteMaxLength" @bind="recommendationNote"></textarea>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-primary" disabled="@busy" @onclick="() => RecommendAsync(true)">@T["Review.Recommend"]</button>
+                            <button type="button" class="btn btn-outline-danger" disabled="@busy" @onclick="() => RecommendAsync(false)">@T["Review.DoNotRecommend"]</button>
+                        </div>
+                    }
+                }
+            </section>
+        </div>
+        <div class="col-lg-6">
+            <section class="card p-4 h-100" aria-labelledby="r-decision">
+                <h2 class="h3 mb-1" id="r-decision">@T["Review.DecisionTitle"]</h2>
+                @if (review.DecidedAt is not null && offer.Status is OfferStatus.Accepted or OfferStatus.Rejected or OfferStatus.ReturnedForCorrection)
+                {
+                    <div class="review-verdict">
+                        <span class="fw-semibold d-block">@T[$"Status.{offer.Status}"]</span>
+                        <span class="text-muted-ubb small d-block">@Signed(review.DecidedById, review.DecidedAt)</span>
+                        @if (offer.DecisionNote is not null)
+                        {
+                            <span class="review-note d-block mt-2">@offer.DecisionNote</span>
+                        }
+                    </div>
+                }
+                else if (offer.Status != OfferStatus.Submitted)
+                {
+                    <p class="text-muted-ubb mb-0">@T[$"Review.Closed.{offer.Status}"]</p>
+                }
+                else if (!found.CanDecide)
+                {
+                    <p class="text-muted-ubb mb-0">@T["Review.DecisionWaiting"]</p>
+                }
+                else
+                {
+                    <p class="text-muted-ubb">@T["Review.DecisionHint"]</p>
+                    @if (!WindowOpen)
+                    {
+                        <div class="alert alert-warning" role="status">@WindowText</div>
+                    }
+                    else if (offer.Content.UnitId is not null && review.Recommendation == OfferRecommendation.None)
+                    {
+                        <div class="alert alert-warning" role="status">@T["Review.NoRecommendationWarning"]</div>
+                    }
+
+                    <label class="form-label" for="r-decision-note">@T["Review.Note"] <span class="text-muted-ubb fw-normal">@T["Review.NoteRequired"]</span></label>
+                    <textarea id="r-decision-note" class="form-control mb-1" rows="2" maxlength="@Offer.NoteMaxLength" disabled="@(!WindowOpen)" @bind="decisionNote"></textarea>
+                    <p class="text-muted-ubb small">@T[NotifiesAuthor ? "Review.NoteHint" : "Review.NoteHintPage"]</p>
+                    @if (pending is OfferDecision chosen)
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="small fw-semibold">@T[$"Review.Confirm.{chosen}"]</span>
+                            <button type="button" class="btn btn-sm @(chosen == OfferDecision.Reject ? "btn-outline-danger" : "btn-primary")" disabled="@busy" @onclick="DecideAsync">@T[$"Review.Yes.{chosen}"]</button>
+                            <button type="button" class="btn btn-ghost btn-sm" @onclick="() => pending = null">@T["Review.No"]</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-primary" disabled="@(!WindowOpen)" @onclick="() => pending = OfferDecision.Accept">@T["Review.Accept"]</button>
+                            <button type="button" class="btn btn-outline-primary" disabled="@(!WindowOpen)" @onclick="() => pending = OfferDecision.Return">@T["Review.Return"]</button>
+                            <button type="button" class="btn btn-outline-danger" disabled="@(!WindowOpen)" @onclick="() => pending = OfferDecision.Reject">@T["Review.Reject"]</button>
+                        </div>
+                    }
+                }
+            </section>
+        </div>
+    </div>
+
+    <OfferBody Offer="offer" Options="review.Options">
+        <ImageActions>
+            @if (found.CanRemoveImage)
+            {
+                if (removingImage)
+                {
+                    <form class="mb-3" id="r-image-remove" @onsubmit="RemoveImageAsync">
+                        <label class="form-label" for="r-image-reason">@T["Image.RemoveReason"]</label>
+                        <textarea id="r-image-reason" class="form-control" rows="2" maxlength="@StoredImageReasonMax" @bind="imageReason"></textarea>
+                        <p class="text-muted-ubb small mb-2">@T["Image.RemoveHint"]</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-outline-danger btn-sm" disabled="@busy">@T["Image.RemoveConfirm"]</button>
+                            <button type="button" class="btn btn-ghost btn-sm" @onclick="() => removingImage = false">@T["Review.No"]</button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-danger btn-sm mb-3" id="r-image-remove-open" @onclick="() => removingImage = true">@T["Image.RemoveInappropriate"]</button>
+                }
+            }
+        </ImageActions>
+    </OfferBody>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <OfferComments Items="offer.Comments" CanComment="offer.Status != OfferStatus.Draft" OnAdd="AddCommentAsync" />
+        </div>
+        <div class="col-lg-5">
+            <OfferHistory Items="offer.History" Names="review.Names" />
+        </div>
+    </div>
+
+    @if (found.CanCancel)
+    {
+        <section class="card p-4 mt-3" aria-labelledby="r-cancel-title" id="r-cancel">
+            <h2 class="h3 mb-1" id="r-cancel-title">@T["CancelOffer.Title"]</h2>
+            <p class="text-muted-ubb">@T["CancelOffer.Hint"]</p>
+            @if (cancelPreview is not { } preview)
+            {
+                <div>
+                    <button type="button" class="btn btn-outline-danger" id="r-cancel-open" disabled="@busy" @onclick="OpenCancelAsync">@T["CancelOffer.Open"]</button>
+                </div>
+            }
+            else if (preview.Paths.Count > 0)
+            {
+                <div class="alert alert-warning mb-0" role="alert">@T["CancelOffer.InPath", string.Join(", ", preview.Paths)]</div>
+            }
+            else
+            {
+                <form @onsubmit="CancelOfferAsync">
+                    <div class="alert alert-warning" role="alert">@CancelEffect(preview)</div>
+                    <label class="form-label" for="r-cancel-reason">@T["CancelOffer.Reason"] <RequiredMark /></label>
+                    <textarea id="r-cancel-reason" class="form-control mb-3" rows="2" maxlength="@Offer.NoteMaxLength" required @bind="cancelReason"></textarea>
+                    @if (preview.Reservations > 0)
+                    {
+                        <label class="form-label" for="r-cancel-message">@T["CancelOffer.Message"] <span class="text-muted-ubb fw-normal">(@T["Common.Optional"])</span></label>
+                        <textarea id="r-cancel-message" class="form-control mb-3" rows="2" maxlength="@CancellationMessageMax" @bind="cancelMessage"></textarea>
+                    }
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-outline-danger" disabled="@busy">@T["CancelOffer.Yes"]</button>
+                        <button type="button" class="btn btn-ghost" @onclick="() => cancelPreview = null">@T["Review.No"]</button>
+                    </div>
+                </form>
+            }
+        </section>
+    }
+}
+
+@code {
+    private const int CancellationMessageMax = Domain.Schedule.Slot.CancellationMessageMaxLength;
+    private const int StoredImageReasonMax = Domain.Images.StoredImage.ReasonMaxLength;
+
+    private OfferForReview? found;
+    private bool notFound;
+    private bool busy;
+    private bool conflict;
+    private string? error;
+    private string? message;
+    private string? recommendationNote;
+    private string? decisionNote;
+    private OfferDecision? pending;
+    private string? changeNote;
+    private bool? pendingChange;
+    private IReadOnlyList<ChangeBlock> blocks = [];
+    private bool removingImage;
+    private string? imageReason;
+    private OfferCancelPreview? cancelPreview;
+    private string? cancelReason;
+    private string? cancelMessage;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private bool WindowOpen => found!.Review.ApprovalWindow == TimeWindowState.Open;
+
+    private string WindowText => found!.Review.ApprovalWindow switch
+    {
+        TimeWindowState.Scheduled => T["Review.Window.Scheduled", DateText.Day(found.Review.ApprovalOpensOn!.Value)],
+        TimeWindowState.Closed => T["Review.Window.Closed", DateText.Day(found.Review.ApprovalClosesOn!.Value)],
+        _ => T["Review.Window.NotSet"],
+    };
+
+    protected override async Task OnInitializedAsync() => await LoadAsync(recordRead: true);
+
+    private async Task LoadAsync(bool recordRead = false)
+    {
+        found = await GetOfferForReview.ExecuteAsync(Id, recordRead);
+        notFound = found is null;
+        pending = null;
+        pendingChange = null;
+        cancelPreview = null;
+    }
+
+    private async Task OpenCancelAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        error = message = null;
+        cancelPreview = await GetOfferCancelPreview.ExecuteAsync(Id);
+        busy = false;
+    }
+
+    private async Task CancelOfferAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await CancelAcceptedOffer.ExecuteAsync(
+            new OfferCancelInput(Id, found!.Review.Offer.RowVersion, cancelReason, cancelMessage));
+        busy = false;
+        await ShowAsync(result, "CancelOffer.Done");
+        if (result.Succeeded)
+        {
+            cancelReason = cancelMessage = null;
+        }
+    }
+
+    private string Signed(string? userId, DateTimeOffset? at)
+    {
+        var name = userId is not null && found!.Review.Names.TryGetValue(userId, out var known) ? known : T["Comments.DeletedAccount"].Value;
+        return at is DateTimeOffset moment ? $"{name} · {DateText.Moment(moment, Time)}" : name;
+    }
+
+    private async Task RecommendAsync(bool positive)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await RecommendOffer.ExecuteAsync(
+            new RecommendationInput(Id, found!.Review.Offer.RowVersion, positive, recommendationNote));
+        busy = false;
+        await ShowAsync(result, "Review.RecommendationSaved");
+        if (result.Succeeded)
+        {
+            recommendationNote = null;
+        }
+    }
+
+    private async Task DecideAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var notifies = NotifiesAuthor;
+        var decision = pending!.Value;
+        var result = await DecideOffer.ExecuteAsync(new DecisionInput(Id, found!.Review.Offer.RowVersion, decision, decisionNote));
+        busy = false;
+        await ShowAsync(result, $"Review.Decided.{decision}", notifies);
+        if (result.Succeeded)
+        {
+            decisionNote = null;
+        }
+    }
+
+    private async Task DecideChangeAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var notifies = NotifiesAuthor;
+        var accept = pendingChange!.Value;
+        var result = await DecideOfferChange.ExecuteAsync(new ChangeDecisionInput(Id, found!.Review.Offer.RowVersion, accept, changeNote));
+        busy = false;
+        blocks = result.Blocks;
+        await ShowAsync(
+            result.Succeeded ? Result.Success : Result.Fail(result.Error!), accept ? "Change.Accepted" : "Change.Rejected", notifies);
+        if (result.Succeeded)
+        {
+            changeNote = null;
+        }
+        else if (blocks.Count > 0)
+        {
+            error = null;
+        }
+    }
+
+    private List<string> ImpactNotes(OfferChangeView change, OfferChangeImpact impact)
+    {
+        var notes = new List<string>();
+        if (impact.TermsToMove > 0)
+        {
+            notes.Add(T["Change.Impact.Terms", impact.TermsToMove, impact.ReservationsToNotify]);
+        }
+
+        if (change.Fields.Contains(OfferFields.Leaders) && impact.Terms > 0)
+        {
+            notes.Add(T["Change.Impact.Leaders"]);
+        }
+
+        if (change.Fields.Contains(OfferFields.MaxParticipants) && impact.Terms > 0)
+        {
+            notes.Add(T["Change.Impact.Limit", impact.Terms]);
+        }
+
+        if (change.Fields.Contains(OfferFields.PreferredLocationId) && impact.Terms > 0)
+        {
+            notes.Add(T["Change.Impact.Location"]);
+        }
+
+        if (impact.TermsOverNewLimit > 0)
+        {
+            notes.Add(T["Change.Impact.OverLimit", impact.TermsOverNewLimit]);
+        }
+
+        if (change.Fields.Contains(OfferFields.Repetitions) && change.Proposed.Repetitions < impact.Terms)
+        {
+            notes.Add(T["Change.Impact.Repetitions", impact.Terms, change.Proposed.Repetitions!]);
+        }
+
+        return notes;
+    }
+
+    private string BlockText(ChangeBlock block)
+    {
+        var when = $"{DateText.Day(block.Date)}, {DateText.TimeRange(block.StartTime, block.EndTime)}";
+        var other = block.OtherStartTime is TimeOnly from && block.OtherEndTime is TimeOnly to ? DateText.TimeRange(from, to) : "";
+        return block.Kind switch
+        {
+            ChangeBlockKind.Location => T["Change.Block.Location", when, block.LocationName ?? "", block.OtherTitle ?? "", other],
+            ChangeBlockKind.Leader => T["Change.Block.Leader", when, block.LeaderName ?? "", block.OtherTitle ?? "", other, block.LocationName ?? ""],
+            ChangeBlockKind.Path => T["Change.Block.Path", when, block.OtherTitle ?? ""],
+            _ => T["Change.Block.TimeRange", when],
+        };
+    }
+
+    private async Task RemoveImageAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var notifies = NotifiesAuthor;
+        var result = await RemoveOfferImage.ExecuteAsync(new ImageRemovalInput(Id, imageReason));
+        busy = false;
+        await ShowAsync(result, "Image.Removed", notifies);
+        if (result.Succeeded)
+        {
+            removingImage = false;
+            imageReason = null;
+        }
+    }
+
+    private async Task<Result> AddCommentAsync(string? content)
+    {
+        var result = await CommentOfferForReview.ExecuteAsync(Id, content);
+        if (result.Succeeded)
+        {
+            await RefreshCommentsAsync();
+            StateHasChanged();
+        }
+
+        return result;
+    }
+
+    private async Task RefreshCommentsAsync()
+    {
+        if (found is not null && await GetOfferForReview.ExecuteAsync(Id, recordRead: false) is { } fresh)
+        {
+            var review = found.Review;
+            found = found with { Review = review with { Offer = review.Offer with { Comments = fresh.Review.Offer.Comments } } };
+        }
+    }
+
+    private bool NotifiesAuthor => found is { IsOwn: false, Review.AuthorId: not null };
+
+    private string CancelEffect(OfferCancelPreview preview)
+    {
+        var parts = new List<string> { T["CancelOffer.Effect", preview.Terms, preview.Reservations] };
+        if (preview.Reservations > 0)
+        {
+            parts.Add(T["CancelOffer.Participants"]);
+        }
+
+        if (NotifiesAuthor)
+        {
+            parts.Add(T["Review.AuthorNotified"]);
+        }
+
+        return string.Join(" ", parts);
+    }
+
+    private async Task ShowAsync(Result result, string successKey, bool notifies = false)
+    {
+        conflict = result.Error == AppErrors.Concurrency;
+        error = result.Error;
+        message = result.Succeeded ? notifies ? $"{T[successKey]} {T["Review.AuthorNotified"]}" : T[successKey].Value : null;
+        await LoadAsync();
+    }
+}

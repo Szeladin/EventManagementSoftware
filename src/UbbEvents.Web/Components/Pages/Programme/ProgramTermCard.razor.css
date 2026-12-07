@@ -1,0 +1,26 @@
+﻿.program-term {
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.program-term__media {
+    position: relative;
+}
+
+    .program-term__media ::deep .program-term__image {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+    }
+
+.program-term__type {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+}
+
+.program-term__when {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+}

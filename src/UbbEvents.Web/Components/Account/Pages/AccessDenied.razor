@@ -1,0 +1,49 @@
+﻿@page "/Account/AccessDenied"
+@attribute [AllowAnonymous]
+
+@inject GetTwoFactorStatus GetTwoFactorStatus
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["AccessDenied.Title"]</PageTitle>
+
+<h1 class="text-danger">@A["AccessDenied.Title"]</h1>
+@if (needsReLogin)
+{
+    <p>@A["AccessDenied.ReLogin"]</p>
+    <form action="Account/Logout" method="post">
+        <AntiforgeryToken />
+        <input type="hidden" name="ReturnUrl" value="Account/Login" />
+        <button type="submit" class="btn btn-primary">@A["AccessDenied.Logout"]</button>
+    </form>
+}
+else
+{
+    <p>@A["AccessDenied.Text"]</p>
+}
+
+@code {
+    private bool needsReLogin;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (HttpContext.User.UserId() is null
+            || await GetTwoFactorStatus.ExecuteAsync() is not { RequiredForRole: true } status)
+        {
+            return;
+        }
+
+        if (!status.Enabled)
+        {
+            RedirectManager.RedirectTo("Account/Manage/EnableAuthenticator", new() { ["returnUrl"] = ReturnUrl });
+            return;
+        }
+
+        needsReLogin = !HttpContext.User.HasClaim("amr", "mfa");
+    }
+}

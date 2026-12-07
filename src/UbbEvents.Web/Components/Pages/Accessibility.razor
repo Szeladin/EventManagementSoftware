@@ -1,0 +1,53 @@
+﻿@page "/dostepnosc"
+@attribute [AllowAnonymous]
+
+@inject NavigationManager Nav
+
+<PageTitle>@L["Footer.Accessibility"]</PageTitle>
+
+<article class="site-container" id="a11y-deklaracja">
+    <h1>@L["Footer.Accessibility"]</h1>
+    <p class="alert alert-warning" role="note" id="statement-draft">@L["Accessibility.Draft"]</p>
+
+    <p id="a11y-wstep">@L["Accessibility.Intro"] <a id="a11y-url" href="">@Nav.BaseUri</a></p>
+    <ul>
+        <li id="a11y-data-publikacja">@L["Accessibility.Published"]</li>
+        <li id="a11y-data-aktualizacja">@L["Accessibility.Updated"]</li>
+    </ul>
+
+    <h2 class="h3 mt-4">@L["Accessibility.Status.Title"]</h2>
+    <p id="a11y-status">@L["Accessibility.Status"]</p>
+    <ul>
+        <li>@L["Accessibility.Status.Audit"]</li>
+        <li>@L["Accessibility.Status.Photos"]</li>
+        <li>@L["Accessibility.Status.Files"]</li>
+    </ul>
+
+    <h2 class="h3 mt-4">@L["Accessibility.Features.Title"]</h2>
+    <ul>
+        <li>@L["Accessibility.Features.Skip"]</li>
+        <li>@L["Accessibility.Features.Languages"]</li>
+        <li>@L["Accessibility.Features.Programme"]</li>
+    </ul>
+
+    <h2 class="h3 mt-4">@L["Accessibility.Prepared.Title"]</h2>
+    <ul>
+        <li id="a11y-data-sporzadzenie">@L["Accessibility.Prepared.Date"]</li>
+        <li id="a11y-data-przeglad">@L["Accessibility.Prepared.Review"]</li>
+        <li id="a11y-ocena">@L["Accessibility.Prepared.Method"]</li>
+    </ul>
+
+    <h2 class="h3 mt-4" id="a11y-kontakt">@L["Accessibility.Contact.Title"]</h2>
+    <p>@L["Accessibility.Contact"]</p>
+    <ul>
+        <li id="a11y-osoba">@L["Accessibility.Contact.Person"]</li>
+        <li id="a11y-email">@L["Accessibility.Contact.Email"]</li>
+        <li id="a11y-telefon">@L["Accessibility.Contact.Phone"]</li>
+    </ul>
+
+    <h2 class="h3 mt-4" id="a11y-procedura">@L["Accessibility.Procedure.Title"]</h2>
+    <p>@L["Accessibility.Procedure"]</p>
+
+    <h2 class="h3 mt-4" id="a11y-architektura">@L["Accessibility.Buildings.Title"]</h2>
+    <p>@L["Accessibility.Buildings"]</p>
+</article>

@@ -1,0 +1,49 @@
+﻿<div>
+    <span class="fw-semibold d-block">
+        @DateText.WeekDay(Slot.Date), @DateText.TimeRange(Slot.StartTime, Slot.EndTime)
+        @if (Slot.IsCancelled)
+        {
+            <span class="badge badge-err ms-1">@T["Plan.Cancelled"]</span>
+        }
+    </span>
+    <span class="text-muted-ubb">
+        @PlaceText.Of(Slot.LocationName, Slot.BuildingName)
+        @if (Slot.Capacity is int limit)
+        {
+            <span> · @T["Plan.Limit", limit]</span>
+        }
+    </span>
+    @if (Slot.Capacity > Slot.RoomCapacity)
+    {
+        <span class="badge badge-warn ms-1">@T["Plan.OverCapacity", Slot.RoomCapacity!]</span>
+    }
+    @if (Slot.IsCancelled)
+    {
+        @if (Slot.CancellationMessage is not null)
+        {
+            <span class="small d-block">@Slot.CancellationMessage</span>
+        }
+    }
+    else
+    {
+        <span class="text-muted-ubb small d-block">@RegistrationText()</span>
+    }
+    @if (Slot.Paths.Count > 0)
+    {
+        <span class="text-muted-ubb small d-block">@T["Plan.InPaths", string.Join(", ", Slot.Paths)]</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public SlotItem Slot { get; set; } = default!;
+
+    private string RegistrationText() => Slot switch
+    {
+        { Capacity: int limit, AllowedKinds: ReservationKinds.None, Paths.Count: > 0 } =>
+            T["Plan.Registration.PathOnly", Slot.ReservedPlaces, limit],
+        { Capacity: int limit } when Slot.AllowedKinds != ReservationKinds.None =>
+            T[$"Plan.Registration.{Slot.AllowedKinds}", Slot.ReservedPlaces, limit],
+        _ => T["Plan.OpenAccess"],
+    };
+}

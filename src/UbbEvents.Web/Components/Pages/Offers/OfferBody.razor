@@ -1,0 +1,107 @@
+﻿@{
+    var content = Offer.Content;
+    var type = Options.ActivityTypes.FirstOrDefault(t => t.Id == content.ActivityTypeId);
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-7">
+        <section class="card p-4 h-100" aria-labelledby="d-description">
+            @if (content.ImageId is not null)
+            {
+                <ImageView Id="content.ImageId" Alt="@content.Title" Class="mb-3" />
+            }
+            @ImageActions
+            <h2 class="h3 mb-3" id="d-description">@VM.Field_OfferDescription</h2>
+            <p class="offer-text mb-4">@(content.Description ?? T["Details.None"])</p>
+            <dl class="offer-facts mb-0">
+                <dt>@VM.Field_ActivityType</dt>
+                <dd>@(type is null ? T["Details.None"] : UiLanguage.Pick(type.NamePl, type.NameEn))</dd>
+                <dt>@VM.Field_ScienceField</dt>
+                <dd>@OfferNames.Of(Options.ScienceFields, content.ScienceFieldId, T["Details.None"])</dd>
+                <dt>@VM.Field_TargetGroup</dt>
+                <dd>@OfferNames.Of(Options.TargetGroups, content.TargetGroupId, T["Details.None"])</dd>
+                <dt>@VM.Field_Unit</dt>
+                <dd>@OfferNames.Of(Options.Units, content.UnitId, T["Details.None"])</dd>
+            </dl>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card p-4 h-100" aria-labelledby="d-organization">
+            <h2 class="h3 mb-3" id="d-organization">@T["Details.Organization"]</h2>
+            <dl class="offer-facts mb-0">
+                @if (type?.HasSchedule ?? true)
+                {
+                    <dt>@VM.Field_DurationMinutes</dt>
+                    <dd>@(content.DurationMinutes?.ToString() ?? T["Details.None"])</dd>
+                    <dt>@VM.Field_Repetitions</dt>
+                    <dd>@(content.Repetitions?.ToString() ?? T["Details.None"])</dd>
+                }
+                @if (type?.HasParticipantLimit ?? true)
+                {
+                    <dt>@VM.Field_MaxParticipants</dt>
+                    <dd>@(content.MaxParticipants?.ToString() ?? T["Details.None"])</dd>
+                }
+                <dt>@VM.Field_PreferredLocation</dt>
+                <dd>@(OfferNames.Location(Options, content.PreferredLocationId) ?? T["Details.None"])</dd>
+            </dl>
+        </section>
+    </div>
+    <div class="col-lg-7">
+        <section class="card p-4 h-100" aria-labelledby="d-leaders">
+            <h2 class="h3 mb-3" id="d-leaders">@VM.Field_Leaders</h2>
+            @if (Offer.Leaders.Count == 0)
+            {
+                <p class="text-muted-ubb mb-0">@T["Leaders.Empty"]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                    @foreach (var leader in Offer.Leaders)
+                    {
+                        <li>
+                            <span class="fw-semibold d-block">@leader.FirstName @leader.LastName</span>
+                            @if (LeaderText.Email(leader.Email) is { } leaderEmail)
+                            {
+                                <span class="text-muted-ubb small">@leaderEmail</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card p-4 h-100" aria-labelledby="d-equipment">
+            <h2 class="h3 mb-3" id="d-equipment">@T["Details.Equipment"]</h2>
+            @if (Offer.Equipment.Count == 0)
+            {
+                <p class="text-muted-ubb">@T["Details.None"]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled d-flex flex-wrap gap-2">
+                    @foreach (var item in Offer.Equipment)
+                    {
+                        <li class="badge badge-info">@OfferNames.Of(Options.EquipmentTypes, item.EquipmentTypeId, "?") × @item.Quantity</li>
+                    }
+                </ul>
+            }
+            @if (content.MaterialsNote is not null)
+            {
+                <h3 class="h6 mt-3">@VM.Field_MaterialsNote</h3>
+                <p class="offer-text mb-0">@content.MaterialsNote</p>
+            }
+        </section>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public OfferDetails Offer { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public OfferFormOptions Options { get; set; } = default!;
+
+    [Parameter]
+    public RenderFragment? ImageActions { get; set; }
+}

@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["UbbEvents.Web.styles.css"]" />
+    <ImportMap nonce="@SecurityHeaders.Nonce(HttpContext)" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet @rendermode="HeadRenderMode" />
+</head>
+
+<body>
+    <Routes />
+    <ReconnectModal />
+    <div class="char-count" id="char-count" aria-hidden="true" hidden></div>
+    <div class="visually-hidden" id="char-count-status" role="status" data-text="@L["CharCount.Left"]"></div>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["js/site.js"]"></script>
+    <script src="@Assets["js/recaptcha.js"]"></script>
+    <script src="@Assets["js/qr.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private IComponentRenderMode? HeadRenderMode => HttpContext.GetEndpoint()?.Metadata.GetMetadata<RenderModeAttribute>()?.Mode;
+}

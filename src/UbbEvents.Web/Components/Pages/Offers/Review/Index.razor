@@ -1,0 +1,396 @@
+﻿@page "/admin/offers"
+@attribute [Authorize(Policy = Policies.ReviewOffers)]
+@rendermode RenderModes.Panel
+
+@inject ListOffersForReview ListOffersForReview
+@inject GetOfferReviewOptions GetOfferReviewOptions
+@inject AcceptOffers AcceptOffers
+@inject TimeProvider Time
+
+@using UbbEvents.Web.Exports
+
+<PageTitle>@T["Review.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Review.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Review.Lead"]</p>
+</div>
+
+@if (options is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="@T["Review.Queue"]">
+        @foreach (var item in Queues)
+        {
+            <button type="button" class="btn btn-sm @(queue == item ? "btn-primary" : "btn-outline-primary")"
+                    aria-pressed="@(queue == item ? "true" : "false")" @onclick="() => SetQueueAsync(item)">
+                @T[$"Review.Queue.{item}"]
+            </button>
+        }
+    </div>
+
+    <form class="card p-3 mb-3" @onsubmit="SearchAsync">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-search">@T["Review.Search"]</label>
+                <input id="f-search" type="search" class="form-control" maxlength="100" @bind="search" />
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-edition">@T["Review.Edition"]</label>
+                <select id="f-edition" class="form-select" @bind="editionId" @bind:after="EditionChanged">
+                    <option value="">@T["Review.CurrentEditions"]</option>
+                    @foreach (var item in options.Editions)
+                    {
+                        <option value="@item.Id">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-event">@VM.Field_MainEvent <span class="text-muted-ubb fw-normal">@(ChosenEdition is { } editionName ? $" · {editionName}" : null)</span></label>
+                <select id="f-event" class="form-select" @bind="mainEventId">
+                    <option value="">@T["Review.All"]</option>
+                    @foreach (var item in options.Editions.Where(e => editionId is null || e.Id == editionId))
+                    {
+                        <optgroup label="@UiLanguage.Pick(item.NamePl, item.NameEn)" @key="item.Id">
+                            @foreach (var mainEvent in options.MainEvents.Where(m => m.EditionId == item.Id))
+                            {
+                                <option value="@mainEvent.Id">@UiLanguage.Pick(mainEvent.NamePl, mainEvent.NameEn)</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-status">@T["Review.Status"]</label>
+                <select id="f-status" class="form-select" @bind="status">
+                    <option value="">@T["Review.All"]</option>
+                    @foreach (var item in Statuses)
+                    {
+                        <option value="@item">@T[$"Status.{item}"]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-unit">@VM.Field_Unit</label>
+                <select id="f-unit" class="form-select" @bind="unitId">
+                    <option value="">@T["Review.All"]</option>
+                    @foreach (var item in options.Units)
+                    {
+                        <option value="@item.Id">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-type">@VM.Field_ActivityType</label>
+                <select id="f-type" class="form-select" @bind="activityTypeId">
+                    <option value="">@T["Review.All"]</option>
+                    @foreach (var item in options.ActivityTypes)
+                    {
+                        <option value="@item.Id">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-recommendation">@T["Review.Recommendation"]</label>
+                <select id="f-recommendation" class="form-select" @bind="recommendation">
+                    <option value="">@T["Review.All"]</option>
+                    @foreach (var item in Enum.GetValues<OfferRecommendation>())
+                    {
+                        <option value="@item">@T[$"Recommendation.{item}"]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="f-sort">@T["Review.Sort"]</label>
+                <select id="f-sort" class="form-select" @bind="sort">
+                    @foreach (var item in Enum.GetValues<OfferSort>())
+                    {
+                        <option value="@item">@T[$"Review.Sort.{item}"]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="form-check mb-0">
+                    <input id="f-all-editions" type="checkbox" class="form-check-input" @bind="allEditions" />
+                    <label class="form-check-label" for="f-all-editions">@T["Review.AllEditions"]</label>
+                </div>
+                <button type="submit" class="btn btn-primary">@T["Review.Filter"]</button>
+            </div>
+        </div>
+    </form>
+
+    @if (bulk is not null)
+    {
+        <div class="alert @(bulk.Skipped.Count == 0 ? "alert-success" : "alert-warning")" role="status" id="bulk-result">
+            <span class="fw-semibold d-block">@T["Bulk.Done", bulk.Accepted]</span>
+            @if (bulk.Skipped.Count > 0)
+            {
+                <span class="d-block mt-1">@T["Bulk.Skipped", bulk.Skipped.Count]</span>
+                <ul class="mb-0">
+                    @foreach (var skip in bulk.Skipped)
+                    {
+                        <li>@(bulkTitles.GetValueOrDefault(skip.Id) ?? $"#{skip.Id}") — @T[$"Error.{skip.Reason}"]</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+    <ResultAlert Error="@error" Texts="T" />
+
+    @if (items is null)
+    {
+        <p class="text-muted-ubb">@T["Common.Loading"]</p>
+    }
+    else if (items.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Review.Empty"]</p>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap justify-content-end gap-2 mb-2">
+            <a class="btn btn-outline-primary btn-sm" href="@ExportEndpoints.OffersHref(applied)" download id="offers-export">@T["Export.Download"]</a>
+            <a class="btn btn-outline-primary btn-sm" href="@ExportEndpoints.EquipmentHref(applied)" download id="equipment-export">@T["Export.EquipmentDownload"]</a>
+        </div>
+        @if (selected.Count > 0)
+        {
+            <div class="card p-3 mb-3 d-flex flex-row flex-wrap align-items-center gap-3" id="bulk-bar">
+                <span class="fw-semibold">@T["Bulk.Selected", selected.Count]</span>
+                @if (confirmingBulk)
+                {
+                    <span class="small fw-semibold">@T["Bulk.Confirm", SelectedToAccept.Count, SelectedWithoutRecommendation]</span>
+                    <button type="button" class="btn btn-primary btn-sm" disabled="@busy" @onclick="AcceptSelectedAsync">@T["Review.Yes.Accept"]</button>
+                    <button type="button" class="btn btn-ghost btn-sm" @onclick="() => confirmingBulk = false">@T["Review.No"]</button>
+                }
+                else
+                {
+                    <a class="btn btn-outline-primary btn-sm" href="@ExportEndpoints.OffersHref(applied with { Ids = [.. selected] })" download id="offers-export-selected">@T["Export.Selected"]</a>
+                    @if (options.CanDecide && SelectedToAccept.Count > 0)
+                    {
+                        <button type="button" class="btn btn-primary btn-sm" @onclick="() => confirmingBulk = true">@T["Bulk.Accept", SelectedToAccept.Count]</button>
+                    }
+                    <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearSelection">@T["Bulk.Clear"]</button>
+                }
+            </div>
+        }
+
+        <div class="card p-0 table-responsive mb-3">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="review-select">
+                            <input type="checkbox" class="form-check-input" id="sel-all" aria-label="@T["Bulk.SelectAll"]"
+                                   checked="@AllSelected" @onchange="e => SelectAll((bool)e.Value!)" />
+                        </th>
+                        <th scope="col">@VM.Field_Title</th>
+                        <th scope="col">@VM.Field_Unit</th>
+                        <th scope="col">@T["Review.Col.Author"]</th>
+                        <th scope="col">@T["Review.Col.Submitted"]</th>
+                        <th scope="col">@T["Review.Status"]</th>
+                        <th scope="col"><span class="visually-hidden">@T["Review.Col.Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        <tr @key="item.Id">
+                            <td class="review-select">
+                                <input type="checkbox" class="form-check-input" id="sel-@item.Id" aria-label="@T["Bulk.Select", item.Title]"
+                                       checked="@selected.Contains(item.Id)" @onchange="e => Select(item.Id, (bool)e.Value!)" />
+                            </td>
+                            <td class="cell-name">
+                                <a class="fw-semibold" href="admin/offers/@item.Id">@item.Title</a>
+                                <span class="d-block text-muted-ubb small">
+                                    @UiLanguage.Pick(item.EditionNamePl, item.EditionNameEn) · @UiLanguage.Pick(item.MainEventNamePl, item.MainEventNameEn)
+                                    @if (item.ActivityTypeNamePl is not null)
+                                    {
+                                        <span> · @UiLanguage.Pick(item.ActivityTypeNamePl, item.ActivityTypeNameEn)</span>
+                                    }
+                                </span>
+                            </td>
+                            <td class="cell-name">@(item.UnitNamePl is null ? T["Review.NoUnit"] : UiLanguage.Pick(item.UnitNamePl, item.UnitNameEn))</td>
+                            <td class="cell-name">@(item.AuthorName ?? T["Review.NoAuthor"])</td>
+                            <td class="text-nowrap">@(item.SubmittedAt is DateTimeOffset sent ? DateText.Moment(sent, Time) : "—")</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <OfferStatusBadge Status="item.Status" />
+                                    <RecommendationBadge Recommendation="item.Recommendation"
+                                                         Changed="item.ChangedAfterRecommendation && item.Status == OfferStatus.Submitted"
+                                                         Pending="item.HasUnit && item.Status == OfferStatus.Submitted" />
+                                    @if (item.AwaitingReply)
+                                    {
+                                        <span class="badge badge-warn">@T["Review.AwaitingReply"]</span>
+                                    }
+                                    @if (item.HasPendingChange)
+                                    {
+                                        <span class="badge badge-warn">@T["Change.Badge"]</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm" href="admin/offers/@item.Id">@T["Offers.Open"]</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <span class="text-muted-ubb small">@T["Review.Shown", items.Count, total]</span>
+            @if (items.Count < total)
+            {
+                <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="LoadMoreAsync">@T["Review.More"]</button>
+            }
+        </div>
+    }
+}
+
+@code {
+    private const int PageSize = 25;
+
+    private static readonly OfferStatus[] Statuses = [.. Enum.GetValues<OfferStatus>().Where(s => s != OfferStatus.Draft)];
+
+    private OfferReviewOptions? options;
+    private List<OfferReviewListItem>? items;
+    private int total;
+    private bool busy;
+    private string? search;
+    private int? editionId;
+    private int? mainEventId;
+    private bool allEditions;
+    private int? unitId;
+    private int? activityTypeId;
+    private OfferStatus? status;
+    private OfferRecommendation? recommendation;
+    private OfferWorklist queue;
+    private OfferSort sort;
+    private OfferReviewFilter applied = new();
+    private readonly HashSet<int> selected = [];
+    private bool confirmingBulk;
+    private BulkAcceptResult? bulk;
+    private Dictionary<int, string> bulkTitles = [];
+    private string? error;
+
+    private IEnumerable<OfferWorklist> Queues => Enum.GetValues<OfferWorklist>().Where(q => q switch
+    {
+        OfferWorklist.ToRecommend => options!.CanRecommend,
+        OfferWorklist.ToDecide or OfferWorklist.ChangeRequests => options!.CanDecide,
+        _ => true,
+    });
+
+    private OfferReviewFilter Filter => new(search, editionId, unitId, activityTypeId, status, recommendation, queue, sort, allEditions, MainEventId: mainEventId);
+
+    private bool AllSelected => SelectableIds.Any() && SelectableIds.All(selected.Contains);
+
+    private IEnumerable<int> SelectableIds => items!.Select(i => i.Id);
+
+    private List<OfferReviewListItem> SelectedToAccept =>
+        [.. items!.Where(i => selected.Contains(i.Id) && i.Status == OfferStatus.Submitted).Take(AcceptOffers.MaxItems)];
+
+    private int SelectedWithoutRecommendation =>
+        SelectedToAccept.Count(i => i.HasUnit && i.Recommendation == OfferRecommendation.None);
+
+    protected override async Task OnInitializedAsync()
+    {
+        options = await GetOfferReviewOptions.ExecuteAsync();
+        await SearchAsync();
+    }
+
+    private string? ChosenEdition =>
+        options!.MainEvents.FirstOrDefault(m => m.Id == mainEventId) is { } mainEvent
+            && options.Editions.FirstOrDefault(e => e.Id == mainEvent.EditionId) is { } edition
+            ? UiLanguage.Pick(edition.NamePl, edition.NameEn)
+            : null;
+
+    private void EditionChanged()
+    {
+        if (editionId is not null && options!.MainEvents.FirstOrDefault(m => m.Id == mainEventId)?.EditionId != editionId)
+        {
+            mainEventId = null;
+        }
+    }
+
+    private Task SetQueueAsync(OfferWorklist value)
+    {
+        queue = value;
+        return SearchAsync();
+    }
+
+    private Task SearchAsync()
+    {
+        bulk = null;
+        error = null;
+        return ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        ClearSelection();
+        applied = Filter;
+        var page = await ListOffersForReview.ExecuteAsync(applied, 0, PageSize);
+        items = [.. page.Items];
+        total = page.Total;
+    }
+
+    private void Select(int id, bool on)
+    {
+        confirmingBulk = false;
+        if (on)
+        {
+            selected.Add(id);
+        }
+        else
+        {
+            selected.Remove(id);
+        }
+    }
+
+    private void SelectAll(bool on)
+    {
+        ClearSelection();
+        if (on)
+        {
+            selected.UnionWith(SelectableIds);
+        }
+    }
+
+    private void ClearSelection()
+    {
+        selected.Clear();
+        confirmingBulk = false;
+    }
+
+    private async Task AcceptSelectedAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var chosen = SelectedToAccept;
+        bulkTitles = chosen.ToDictionary(i => i.Id, i => i.Title);
+        var result = await AcceptOffers.ExecuteAsync([.. chosen.Select(i => new BulkAcceptItem(i.Id, i.UpdatedAt))]);
+        busy = false;
+        error = result.Error;
+        bulk = result.Succeeded ? result.Value : null;
+        await ReloadAsync();
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var page = await ListOffersForReview.ExecuteAsync(applied, items!.Count, PageSize);
+        items.AddRange([.. page.Items.Where(item => !items.Exists(shown => shown.Id == item.Id))]);
+        total = page.Total;
+        busy = false;
+    }
+}

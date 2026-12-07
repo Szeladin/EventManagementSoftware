@@ -1,0 +1,16 @@
+﻿@page "/admin/editions/{Id:int}"
+@page "/admin/editions/{Id:int}/{Tab}"
+@attribute [Authorize(Policy = Permissions.ManageEditions)]
+
+<EditionEditor @key="Id" @rendermode="RenderModes.Panel" Id="Id" Tab="@Tab" Done="@Done" />
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public string? Tab { get; set; }
+
+    [SupplyParameterFromQuery(Name = "done")]
+    public string? Done { get; set; }
+}

@@ -1,0 +1,417 @@
+﻿@page "/reservations"
+@attribute [Authorize]
+@rendermode RenderModes.Panel
+
+@inject ListMyReservations ListMine
+@inject ChangeReservation Change
+@inject CancelReservation Cancel
+@inject ChangePathReservation ChangePath
+@inject CancelPathReservation CancelPath
+@inject ListMyWaitlist ListWaitlist
+@inject LeaveWaitlist Leave
+@inject ReservationAttempts Attempts
+@inject TimeProvider Time
+
+<AccessGuard />
+<PlacesWatch OnChange="RefreshAsync" />
+
+<PageTitle>@T["Mine.Title"]</PageTitle>
+
+<div class="site-container">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+        <div>
+            <h1 class="mb-1">@T["Mine.Title"]</h1>
+            <p class="text-muted-ubb mb-0">@T["Mine.Lead"]</p>
+        </div>
+        @if (mine?.Any(r => r.InCalendar(Today)) == true)
+        {
+            <a class="btn btn-outline-primary btn-sm" href="@CalendarEndpoints.AllPath" download id="m-calendar-all">@T["Mine.CalendarAll"]</a>
+        }
+    </div>
+
+    @if (message is not null)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+
+    @if (mine is null || waiting is null)
+    {
+        <p class="text-muted-ubb">@T["Common.Loading"]</p>
+    }
+    else if (mine.Count == 0 && waiting.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Mine.Empty"]</p>
+        <a class="btn btn-primary" href="">@T["Mine.Browse"]</a>
+    }
+    else
+    {
+        @foreach (var (heading, items) in Groups)
+        {
+            <section class="mb-4" aria-labelledby="@($"m-{heading}")">
+                <h2 class="h3 mb-3" id="@($"m-{heading}")">@T[$"Mine.{heading}"]</h2>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var item in items)
+                    {
+                        var row = item.Row;
+                        <article class="card p-3" @key="row.Id" aria-labelledby="@($"m-title-{row.Id}")">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                                <h3 class="h4 mb-0" id="@($"m-title-{row.Id}")">
+                                    @if (row.IsPath)
+                                    {
+                                        <span class="badge badge-info me-1 align-middle">@T["Program.Path"]</span>
+                                    }
+                                    <a href="@LinkTo(row)">@UiLanguage.Pick(row.Title, row.TitleEn)</a>
+                                </h3>
+                                <span class="badge @StatusStyle(row)">@StatusText(row)</span>
+                            </div>
+                            <p class="mb-1 fw-semibold">@DateText.WeekDay(row.Date), @DateText.TimeRange(row.StartTime, row.EndTime)</p>
+                            @if (row.IsPath && row.Place.Length > 0)
+                            {
+                                <p class="text-muted-ubb small mb-2">@T["Program.Path.Meeting", row.Place]</p>
+                            }
+                            else if (!row.IsPath)
+                            {
+                                <p class="text-muted-ubb small mb-2">@row.Place</p>
+                            }
+                            @if (row.Plan is { Count: > 0 } plan)
+                            {
+                                <details class="mb-2">
+                                    <summary class="small">@T["Mine.Path.Plan", plan.Count]</summary>
+                                    <ol class="list-unstyled small mt-2 mb-0">
+                                        @foreach (var step in plan)
+                                        {
+                                            <li>
+                                                <span class="fw-semibold">@DateText.TimeRange(step.StartTime, step.EndTime)</span>
+                                                <a href="program/zajecia/@step.OfferId">@step.Title</a>
+                                                @if (step.IsCancelled)
+                                                {
+                                                    <span class="badge badge-err ms-1">@T["Program.Cancelled"]</span>
+                                                }
+                                            </li>
+                                        }
+                                    </ol>
+                                </details>
+                            }
+                            <p class="mb-2">
+                                @if (row.Kind == ReservationKind.Group)
+                                {
+                                    @T["Mine.Group", row.InstitutionName!, row.Participants, row.Guardians]
+                                    @if (row.NeedsBusParking)
+                                    {
+                                        <span>, @T["Mine.BusParking"]</span>
+                                    }
+                                }
+                                else
+                                {
+                                    @T["Mine.Private", row.Participants]
+                                }
+                            </p>
+                            @if (row.Status == ReservationStatus.CancelledByOrganizer && !string.IsNullOrWhiteSpace(row.CancellationNote))
+                            {
+                                <p class="small mb-2"><span class="fw-semibold">@T["Mine.OrganizerNote"]</span> @row.CancellationNote</p>
+                            }
+
+                            @if (editing?.Id == row.Id)
+                            {
+                                <EditForm Model="editing.Input" OnValidSubmit="SaveAsync" FormName="@($"change-{row.Id}")" class="mt-2">
+                                    <DataAnnotationsValidator />
+                                    <div class="row g-3">
+                                        @if (editing.Input.IsGroup)
+                                        {
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="m-institution">@VM.Field_InstitutionName</label>
+                                                <InputText id="m-institution" class="form-control" maxlength="@Reservation.InstitutionNameMaxLength" @bind-Value="editing.Input.InstitutionName" />
+                                                <ValidationMessage For="() => editing.Input.InstitutionName" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="m-address">@VM.Field_InstitutionAddress (@T["Reserve.Optional"])</label>
+                                                <InputText id="m-address" class="form-control" maxlength="@Reservation.InstitutionAddressMaxLength" @bind-Value="editing.Input.InstitutionAddress" />
+                                                <ValidationMessage For="() => editing.Input.InstitutionAddress" />
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="m-description">@VM.Field_GroupDescription (@T["Reserve.Optional"])</label>
+                                                <InputText id="m-description" class="form-control" maxlength="@Reservation.GroupDescriptionMaxLength" placeholder="@T["Reserve.GroupDescription.Placeholder"]" @bind-Value="editing.Input.GroupDescription" />
+                                                <ValidationMessage For="() => editing.Input.GroupDescription" />
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label class="form-label" for="m-participants">@VM.Field_Participants</label>
+                                                <WholeNumber id="m-participants" class="form-control" min="1" @bind-Value="editing.Input.Participants" />
+                                                <ValidationMessage For="() => editing.Input.Participants" />
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label class="form-label" for="m-guardians">@VM.Field_Guardians</label>
+                                                <WholeNumber id="m-guardians" class="form-control" min="0" @bind-Value="editing.Input.Guardians" />
+                                                <ValidationMessage For="() => editing.Input.Guardians" />
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="form-check">
+                                                    <InputCheckbox id="m-bus" class="form-check-input" @bind-Value="editing.Input.NeedsBusParking" />
+                                                    <label class="form-check-label" for="m-bus">@T["Reserve.BusParking"]</label>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-sm-6">
+                                                <label class="form-label" for="m-participants">@VM.Field_Participants</label>
+                                                <WholeNumber id="m-participants" class="form-control" min="1" max="@Reservation.MaxPrivateParticipants" @bind-Value="editing.Input.Participants" />
+                                                <ValidationMessage For="() => editing.Input.Participants" />
+                                            </div>
+                                        }
+                                    </div>
+                                    @if (error is not null)
+                                    {
+                                        <div class="alert alert-danger mt-3 mb-0" role="alert">@ErrorText</div>
+                                    }
+                                    <div class="d-flex flex-wrap gap-2 mt-3">
+                                        <button type="submit" class="btn btn-primary btn-sm" disabled="@busy">@T["Mine.Save"]</button>
+                                        <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="StopEditingAsync">@T["Mine.KeepAsIs"]</button>
+                                    </div>
+                                </EditForm>
+                            }
+                            else if (item.CanChange)
+                            {
+                                <p class="small text-muted-ubb mb-2">@T["Mine.ChangeUntil", DateText.Day(item.LastChangeDay)]</p>
+                                @if (error is not null && actedOn == row.Id)
+                                {
+                                    <div class="alert alert-danger" role="alert">@ErrorText</div>
+                                }
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="() => StartEditing(row)">@T["Mine.Change"]</button>
+                                    <ConfirmButton Disabled="@busy" Label="@T["Mine.Cancel"]" Question="@T["Mine.CancelQuestion"]" ConfirmLabel="@T["Mine.CancelConfirm"]"
+                                                   OnConfirm="() => CancelAsync(row)" />
+                                </div>
+                            }
+                            else if (row.Status == ReservationStatus.Confirmed && !row.SlotCancelled && item.IsUpcoming(Today))
+                            {
+                                <p class="small text-muted-ubb mb-0">@T["Mine.DeadlinePassed"]</p>
+                            }
+                            @if (item.InCalendar(Today) && editing?.Id != row.Id)
+                            {
+                                <a class="small d-inline-block mt-2" href="@CalendarEndpoints.OnePath(row.Id)" download>@T["Mine.Calendar"]</a>
+                            }
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (waiting.Count > 0)
+        {
+            <section class="mb-4" aria-labelledby="m-waitlist">
+                <h2 class="h3 mb-1" id="m-waitlist">@T["Mine.Waitlist"]</h2>
+                <p class="text-muted-ubb small mb-3">@T["Mine.Waitlist.Lead"]</p>
+                @if (waitlistError is not null)
+                {
+                    <div class="alert alert-danger" role="alert">@T[$"Reserve.Error.{waitlistError}"]</div>
+                }
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var entry in waiting)
+                    {
+                        <article class="card p-3" @key="entry.Id" aria-labelledby="@($"w-title-{entry.Id}")">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                                <h3 class="h4 mb-0" id="@($"w-title-{entry.Id}")"><a href="program/zajecia/@entry.OfferId">@entry.Title</a></h3>
+                                <span class="badge badge-info">@T["Mine.Waitlist.Position", entry.Position]</span>
+                            </div>
+                            <p class="mb-1 fw-semibold">@DateText.WeekDay(entry.Date), @DateText.TimeRange(entry.StartTime, entry.EndTime)</p>
+                            <p class="text-muted-ubb small mb-2">@entry.Place</p>
+                            <p class="mb-2">@T["Mine.Waitlist.Places", entry.Places]</p>
+                            <ConfirmButton Disabled="@busy" Label="@T["Mine.Waitlist.Leave"]" Question="@T["Mine.Waitlist.LeaveQuestion"]" ConfirmLabel="@T["Mine.Waitlist.LeaveConfirm"]"
+                                           OnConfirm="() => LeaveAsync(entry.Id)" />
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private sealed record Editing(int Id, bool IsPath, ReservationFormModel Input);
+
+    private IReadOnlyList<MyReservation>? mine;
+    private IReadOnlyList<MyWaitlistRow>? waiting;
+    private string? waitlistError;
+    private Editing? editing;
+    private int? actedOn;
+    private bool busy;
+    private bool outdated;
+    private string? error;
+    private string? message;
+
+    [CascadingParameter]
+    private Task<AuthenticationState> Authentication { get; set; } = default!;
+
+    private DateOnly Today => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    private string ErrorText => error switch
+    {
+        AppErrors.NoPlaces => T[editing?.IsPath == true ? "Mine.Path.NoPlaces" : "Mine.NoPlaces"],
+        DomainErrors.RegistrationUnavailable => T["Mine.RegistrationClosed"],
+        _ => T[$"Reserve.Error.{error}"],
+    };
+
+    private IEnumerable<(string Heading, IReadOnlyList<MyReservation> Items)> Groups
+    {
+        get
+        {
+            var upcoming = mine!.Where(r => r.IsUpcoming(Today)).ToList();
+            var past = mine!.Where(r => !r.IsUpcoming(Today)).ToList();
+            if (upcoming.Count > 0)
+            {
+                yield return ("Upcoming", upcoming);
+            }
+
+            if (past.Count > 0)
+            {
+                yield return ("Past", past);
+            }
+        }
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        mine = await ListMine.ExecuteAsync();
+        waiting = await ListWaitlist.ExecuteAsync();
+        outdated = false;
+    }
+
+    private async Task RefreshAsync()
+    {
+        outdated = true;
+        if (!busy && editing is null)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private static string LinkTo(MyReservationRow row) => row.IsPath ? $"program/sciezka/{row.PathId}" : $"program/zajecia/{row.OfferId}";
+
+    private string StatusText(MyReservationRow row) =>
+        row.SlotCancelled && row.Status != ReservationStatus.CancelledByUser
+            ? T[row.IsPath ? "Mine.Status.PathCancelled" : "Mine.Status.SlotCancelled"]
+            : T[$"Mine.Status.{row.Status}"];
+
+    private static string StatusStyle(MyReservationRow row) =>
+        row.Status == ReservationStatus.Confirmed && !row.SlotCancelled ? "badge-ok" : "badge-mute";
+
+    private void StartEditing(MyReservationRow row)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        editing = new Editing(row.Id, row.IsPath, ReservationFormModel.From(row));
+        error = null;
+        message = null;
+    }
+
+    private async Task StopEditingAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        editing = null;
+        error = null;
+        if (outdated)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy || editing is null)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            if (!await TryAttemptAsync())
+            {
+                return;
+            }
+
+            var result = editing.IsPath
+                ? await ChangePath.ExecuteAsync(new ChangePathReservationInput(editing.Id, editing.Input.ToDetails()))
+                : await Change.ExecuteAsync(new ChangeReservationInput(editing.Id, editing.Input.ToDetails()));
+            if (result.Succeeded)
+            {
+                editing = null;
+                error = null;
+                message = T["Mine.Saved"].Value;
+                await LoadAsync();
+                return;
+            }
+
+            error = result.Error;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task CancelAsync(MyReservationRow row)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            actedOn = row.Id;
+            editing = null;
+            var result = row.IsPath ? await CancelPath.ExecuteAsync(row.Id) : await Cancel.ExecuteAsync(row.Id);
+            error = result.Succeeded ? null : result.Error;
+            message = result.Succeeded ? T["Mine.Cancelled"].Value : null;
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task LeaveAsync(int entryId)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Leave.ExecuteAsync(entryId);
+            waitlistError = result.Succeeded ? null : result.Error;
+            message = result.Succeeded ? T["Mine.Waitlist.Left"].Value : null;
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task<bool> TryAttemptAsync()
+    {
+        var user = (await Authentication).User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
+        if (Attempts.TryAttempt(user))
+        {
+            return true;
+        }
+
+        error = ReservationAttempts.TooManyAttempts;
+        return false;
+    }
+}

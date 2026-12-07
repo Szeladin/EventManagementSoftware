@@ -1,0 +1,15 @@
+﻿@Text
+
+@code {
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    private string Text
+    {
+        get
+        {
+            var builtIn = BuiltInRoles.All.FirstOrDefault(role => BuiltInRoles.Is(role, Name));
+            return builtIn is null ? Name : T[$"Role.{builtIn}"];
+        }
+    }
+}

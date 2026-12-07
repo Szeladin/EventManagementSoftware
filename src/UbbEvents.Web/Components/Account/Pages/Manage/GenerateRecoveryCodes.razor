@@ -1,0 +1,81 @@
+﻿@page "/Account/Manage/GenerateRecoveryCodes"
+
+@inject GetTwoFactorStatus GetTwoFactorStatus
+@inject CreateRecoveryCodes CreateRecoveryCodes
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["GenerateRecoveryCodes.Title"]</PageTitle>
+
+@if (recoveryCodes is not null)
+{
+    <ShowRecoveryCodes RecoveryCodes="recoveryCodes.ToArray()" StatusMessage="@message" />
+}
+else
+{
+    <h3>@A["GenerateRecoveryCodes.Title"]</h3>
+    <div class="alert alert-warning" role="alert">
+        <p>
+            <strong>@A["RecoveryCodes.KeepSafe"]</strong>
+        </p>
+        <p>
+            @A["RecoveryCodes.LoseWarning"]
+        </p>
+        <p>
+            @A["GenerateRecoveryCodes.Text"]
+            <a href="Account/Manage/ResetAuthenticator">@A["Disable2fa.ResetKeyLink"]</a>
+        </p>
+    </div>
+    <StatusMessage Message="@message" />
+    <EditForm Model="Input" FormName="generate-recovery-codes" OnValidSubmit="OnSubmitAsync" method="post">
+        <DataAnnotationsValidator />
+        <PasswordField Input="Input" />
+        <button class="btn btn-danger" type="submit">@A["GenerateRecoveryCodes.Submit"]</button>
+    </EditForm>
+}
+
+@code {
+    private string? message;
+    private bool accountFound = true;
+    private IEnumerable<string>? recoveryCodes;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private PasswordInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        if (await GetTwoFactorStatus.ExecuteAsync() is not { } status)
+        {
+            accountFound = false;
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        if (!status.Enabled)
+        {
+            RedirectManager.RedirectTo("Account/Manage/TwoFactorAuthentication");
+        }
+    }
+
+    private async Task OnSubmitAsync()
+    {
+        if (!accountFound)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        var result = await CreateRecoveryCodes.ExecuteAsync(Input.Password);
+        if (!result.Succeeded)
+        {
+            message = $"Error.{result.Error}";
+            return;
+        }
+
+        recoveryCodes = result.Value;
+        message = "Status.RecoveryCodesGenerated";
+    }
+}

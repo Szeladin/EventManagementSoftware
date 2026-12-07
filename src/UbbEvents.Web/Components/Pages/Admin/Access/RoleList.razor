@@ -1,0 +1,62 @@
+﻿@page "/admin/roles"
+@attribute [Authorize(Policy = Policies.Admin)]
+@rendermode RenderModes.Panel
+
+@inject ListRoles Roles
+
+<PageTitle>@T["Roles.Title"]</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">@T["Roles.Title"]</h1>
+        <p class="text-muted-ubb mb-0">@T["Roles.Lead"]</p>
+    </div>
+    <a class="btn btn-primary" href="admin/roles/new">@T["Roles.New"]</a>
+</div>
+
+@if (items is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var item in items)
+        {
+            <div class="card p-3 d-flex flex-row flex-wrap align-items-center gap-3" @key="item.Id">
+                <div class="flex-grow-1">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        @if (item.IsBuiltIn)
+                        {
+                            <span class="badge badge-mute">@T["Roles.BuiltIn"]</span>
+                        }
+                        @if (item.RequiresTwoFactor)
+                        {
+                            <span class="badge badge-ok">@T["Roles.TwoFactor"]</span>
+                        }
+                        @if (item.IsScoped)
+                        {
+                            <span class="badge badge-warn">@T["Roles.Scoped"]</span>
+                        }
+                    </div>
+                    <h2 class="h3 mb-1"><RoleName Name="@item.Name" /></h2>
+                    @if (item.Description is not null)
+                    {
+                        <p class="mb-1">@item.Description</p>
+                    }
+                    <span class="text-muted-ubb">
+                        @(BuiltInRoles.Is(item.Name, BuiltInRoles.Admin) ? T["Roles.AllPermissions"] : T["Roles.PermissionCount", item.Permissions.Count])
+                        · @T["Roles.UserCount", item.UserCount]
+                    </span>
+                </div>
+                <a class="btn btn-outline-primary" href="admin/roles/@item.Id">@T["Roles.Open"]</a>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<RoleItem>? items;
+
+    protected override async Task OnInitializedAsync() => items = await Roles.ExecuteAsync();
+}

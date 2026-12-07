@@ -1,0 +1,22 @@
+﻿@page "/Account/Manage/PersonalData"
+
+<PageTitle>@A["PersonalData.Title"]</PageTitle>
+
+<StatusMessage />
+<h3>@A["PersonalData.Title"]</h3>
+
+<div class="row">
+    <div class="col-md-8">
+        <p>@A["PersonalData.Text"]</p>
+        <p>
+            <strong>@A["PersonalData.DeleteWarning"]</strong>
+        </p>
+        <form action="Account/Manage/DownloadPersonalData" method="post" class="mb-3">
+            <AntiforgeryToken />
+            <button class="btn btn-primary" type="submit">@A["PersonalData.Download"]</button>
+        </form>
+        <p>
+            <a href="Account/Manage/DeletePersonalData" class="btn btn-danger">@A["PersonalData.Delete"]</a>
+        </p>
+    </div>
+</div>

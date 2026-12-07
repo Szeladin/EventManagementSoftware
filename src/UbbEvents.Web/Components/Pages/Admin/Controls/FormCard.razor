@@ -1,0 +1,39 @@
+﻿<section class="card p-4 mb-4" aria-labelledby="@TitleId">
+    @if (Level == 3)
+    {
+        <h3 class="h4 mb-3 form-card__title" id="@TitleId" tabindex="-1" @ref="heading">@Title</h3>
+    }
+    else
+    {
+        <h2 class="h4 mb-3 form-card__title" id="@TitleId" tabindex="-1" @ref="heading">@Title</h2>
+    }
+    <ResultAlert Error="@Error" />
+    @ChildContent
+</section>
+
+@code {
+    private ElementReference heading;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string TitleId { get; set; } = "";
+
+    [Parameter]
+    public int Level { get; set; } = 2;
+
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await heading.FocusAsync();
+        }
+    }
+}

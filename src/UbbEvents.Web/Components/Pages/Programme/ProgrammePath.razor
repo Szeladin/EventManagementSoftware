@@ -1,0 +1,131 @@
+﻿@page "/program/sciezka/{PathId:int}"
+@attribute [AllowAnonymous]
+
+@inject GetProgramPath GetPath
+
+@if (view is not null)
+{
+    <PageTitle>@Name(view.Path.NamePl, view.Path.NameEn)</PageTitle>
+}
+
+<div class="site-container">
+    @if (view is not null)
+    {
+        var path = view.Path;
+        var name = Name(path.NamePl, path.NameEn);
+        var description = Name(path.DescriptionPl ?? "", path.DescriptionEn);
+        <nav class="small mb-3" aria-label="@T["Common.Breadcrumb"]" id="path-breadcrumb">
+            <a href="wydarzenie/@view.Edition.Id">@Name(view.Edition.NamePl, view.Edition.NameEn)</a>
+            @if (!view.OneEvent)
+            {
+                <span aria-hidden="true"> / </span>
+                <a href="wydarzenie/@view.Edition.Id?event=@view.MainEvent.Id">@Name(view.MainEvent.NamePl, view.MainEvent.NameEn)</a>
+            }
+            <span aria-hidden="true"> / </span>
+            <span class="text-muted-ubb">@name</span>
+        </nav>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <span class="badge badge-info mb-2">@T["Program.Path"]</span>
+                <h1 class="mb-3 activity-title">@name</h1>
+                @if (path.ImageId is not null)
+                {
+                    <ImageView Id="path.ImageId" Alt="@name" Class="activity-image mb-3" Eager="true" Sizes="(min-width: 992px) 58vw, 100vw" />
+                }
+                @if (description.Length > 0)
+                {
+                    <p class="activity-text">@description</p>
+                }
+
+                <dl class="activity-facts mb-0">
+                    <dt>@T["Program.Path.Day"]</dt>
+                    <dd>@DateText.WeekDay(path.Date)</dd>
+                    @if (path.StartTime is TimeOnly start && path.EndTime is TimeOnly end)
+                    {
+                        <dt>@T["Program.Path.Hours"]</dt>
+                        <dd>@DateText.TimeRange(start, end)</dd>
+                    }
+                    @if (path.MeetingPoint is not null || path.MeetingTime is not null)
+                    {
+                        <dt>@T["Program.Path.MeetingLabel"]</dt>
+                        <dd>@MeetingText(path)</dd>
+                    }
+                    <dt>@T["Program.Path.Who"]</dt>
+                    <dd>@WhoText(path)</dd>
+                </dl>
+            </div>
+            <div class="col-lg-5">
+                <section class="card p-4 mb-3" aria-labelledby="path-places">
+                    <h2 class="h3 mb-3" id="path-places">@T["Program.Path.Booking"]</h2>
+                    <div data-live-page="program/sciezka/@PathId/miejsca"><PathBooking View="view" /></div>
+                </section>
+
+                <section class="card p-4" aria-labelledby="path-plan">
+                    <h2 class="h3 mb-3" id="path-plan">@T["Program.Path.Plan"]</h2>
+                    <ol class="list-unstyled activity-terms mb-0" id="path-plan-items">
+                        @foreach (var item in view.Plan)
+                        {
+                            <li class="activity-terms__row">
+                                <span class="fw-semibold d-block">@DateText.TimeRange(item.StartTime, item.EndTime)</span>
+                                @if (item.OfferId is int offerId)
+                                {
+                                    <a class="d-block" href="program/zajecia/@offerId">@item.NamePl</a>
+                                }
+                                else
+                                {
+                                    <span class="d-block fst-italic">@Name(item.NamePl, item.NameEn)</span>
+                                }
+                                @if (item.Place is not null)
+                                {
+                                    <span class="text-muted-ubb small d-block">@item.Place</span>
+                                }
+                                @if (item.IsCancelled)
+                                {
+                                    <span class="badge badge-err mt-1">@T["Program.Cancelled"]</span>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </section>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private ProgramPathPage? view;
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [Parameter]
+    public int PathId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        view = await GetPath.ExecuteAsync(PathId);
+        if (view is null && HttpContext is not null)
+        {
+            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+    }
+
+    private static string Name(string pl, string? en) => UiLanguage.Pick(pl, en);
+
+    private string MeetingText(ProgramPath path) => (path.MeetingPoint, path.MeetingTime) switch
+    {
+        ({ } point, TimeOnly time) => T["Program.Path.MeetingAt", point, time.ToString("HH:mm", CultureInfo.InvariantCulture)],
+        ({ } point, null) => point,
+        (null, TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture),
+        _ => "",
+    };
+
+    private string WhoText(ProgramPath path) => path.AllowedKinds switch
+    {
+        ReservationKinds.All => T["Program.Path.Who.All"],
+        ReservationKinds.Group => T["Program.Path.Who.Group"],
+        ReservationKinds.Private => T["Program.Path.Who.Private"],
+        _ => T["Program.Path.Who.None"],
+    };
+}

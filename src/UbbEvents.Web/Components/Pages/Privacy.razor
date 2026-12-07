@@ -1,0 +1,74 @@
+﻿@page "/privacy"
+@attribute [AllowAnonymous]
+
+@using UbbEvents.Application.Privacy
+@using UbbEvents.Web.Formatting
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
+@inject GetCurrentClause CurrentClause
+@inject IOptionsMonitor<CookieAuthenticationOptions> CookieOptions
+
+<PageTitle>@L["Privacy.Title"]</PageTitle>
+
+<div class="site-container">
+    <h1>@L["Privacy.Title"]</h1>
+
+    @if (clause is null)
+    {
+        <p class="text-secondary">@L["Privacy.Pending"]</p>
+    }
+    else
+    {
+        <ClauseText Content="@UiLanguage.Pick(clause.ContentPl, clause.ContentEn)" />
+        <p class="text-secondary small mt-4">@L["Privacy.Version", clause.VersionNo, DateText.Day(clause.ValidFrom)]</p>
+    }
+
+    <section class="mt-5" aria-labelledby="cookies-title" id="cookies">
+        <h2 id="cookies-title">@L["Cookies.Title"]</h2>
+        <p>@L["Cookies.Lead"]</p>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Cookies.Name"]</th>
+                        <th scope="col">@L["Cookies.Purpose"]</th>
+                        <th scope="col">@L["Cookies.Duration"]</th>
+                        <th scope="col">@L["Cookies.Source"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var (name, key, own) in Cookies)
+                    {
+                        <tr>
+                            <td><code>@name</code></td>
+                            <td>@L[$"Cookies.{key}.Purpose"]</td>
+                            <td>@L[$"Cookies.{key}.Duration"]</td>
+                            <td>@L[own ? "Cookies.Own" : "Cookies.Google"]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@code {
+    private (string Name, string Key, bool Own)[] Cookies =>
+    [
+        (NameOf(IdentityConstants.ApplicationScheme), "Login", true),
+        (NameOf(IdentityConstants.TwoFactorUserIdScheme), "TwoFactor", true),
+        (".AspNetCore.Antiforgery.*", "Antiforgery", true),
+        ("Identity.StatusMessage", "Status", true),
+        (".AspNetCore.Culture", "Culture", true),
+        (CookieNotice.CookieName, "Notice", true),
+        ("ubb-panel-menu", "PanelMenu", true),
+        ("_GRECAPTCHA", "Recaptcha", false),
+    ];
+
+    private ClauseView? clause;
+
+    private string NameOf(string scheme) => CookieOptions.Get(scheme).Cookie.Name!;
+
+    protected override async Task OnInitializedAsync() => clause = await CurrentClause.ExecuteAsync();
+}

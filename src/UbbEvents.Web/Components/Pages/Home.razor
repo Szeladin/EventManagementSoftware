@@ -1,0 +1,117 @@
+﻿@page "/"
+@attribute [AllowAnonymous]
+
+@using UbbEvents.Application.Programme
+@using UbbEvents.Domain.Editions
+@using UbbEvents.Domain.Images
+@using UbbEvents.Web.Formatting
+@inject ListPublicEditions ListPublicEditions
+
+<PageTitle>@L["Home.PageTitle"]</PageTitle>
+
+<div class="site-container">
+    @if (editions.Count == 0)
+    {
+        <section class="row g-4 align-items-center">
+            <div class="col-lg-5 d-flex flex-column align-items-start gap-3">
+                <span class="badge badge-info badge-dot">@L["Home.Badge"]</span>
+                <h1 class="hero-title mb-0">@L["Home.EmptyTitle"]</h1>
+                <p class="lead mb-0">@L["Home.EmptyLead"]</p>
+                <AuthorizeView>
+                    <NotAuthorized>
+                        <a class="btn btn-primary" href="Account/Register">@L["Auth.Register"]</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+            <div class="col-lg-7">
+                <ImageView Id="null" Alt="" Class="hero-photo" Placeholder="@L["Home.PhotoPlaceholder"]" />
+            </div>
+        </section>
+    }
+    else
+    {
+        var nearest = editions[0];
+        var nearestName = UiLanguage.Pick(nearest.NamePl, nearest.NameEn);
+        var description = UiLanguage.Pick(nearest.DescriptionPl ?? "", nearest.DescriptionEn);
+        <section class="row g-4 align-items-center mb-5">
+            <div class="col-lg-5 d-flex flex-column align-items-start gap-3">
+                <span class="badge @BadgeClass(nearest.Registration) badge-dot">@RegistrationText(nearest)</span>
+                <h1 class="hero-title mb-0">@nearestName</h1>
+                <p class="lead mb-0">@(description.Length > 0 ? description : L["Home.Lead"])</p>
+                <div class="d-flex flex-wrap gap-2 hero-actions">
+                    <a class="btn btn-primary" href="wydarzenie/@nearest.Id">@L["Home.BrowseProgram"]</a>
+                    @if (nearest.OffersOpenUntil is not null)
+                    {
+                        <a class="btn btn-outline-primary" href="offers/new">@L["Home.SubmitOffer"]</a>
+                    }
+                </div>
+                <span class="text-muted-ubb small">
+                    @DateText.Range(nearest.StartDate, nearest.EndDate) · @L["Home.Place"]
+                    @if (nearest.OffersOpenUntil is DateOnly offersUntil)
+                    {
+                        <br />
+                        @L["Home.OffersUntil", DateText.Day(offersUntil)]
+                    }
+                </span>
+            </div>
+            <div class="col-lg-7">
+                <ImageView Id="nearest.ImageId" Alt="@nearestName" Large="true" Class="hero-photo" Eager="true"
+                           Sizes="(min-width: 992px) 58vw, 100vw" Placeholder="@L["Home.PhotoPlaceholder"]" />
+            </div>
+        </section>
+
+        @if (editions.Count > 1 || nearest.MainEvents.Count > 1)
+        {
+            <section aria-labelledby="editions-title" class="mb-4">
+                <h2 class="mb-3" id="editions-title">@L["Home.Editions"]</h2>
+                <ul class="list-unstyled row g-3 mb-0">
+                    @foreach (var edition in editions)
+                    {
+                        var name = UiLanguage.Pick(edition.NamePl, edition.NameEn);
+                        <li class="col-sm-6 col-lg-4 col-xl-3">
+                            <article class="card h-100 edition-tile">
+                                <ImageView Id="edition.ImageId" Alt="" Size="ImageSizes.Small" Class="edition-tile__photo"
+                                           Sizes="(min-width: 1200px) 22vw, (min-width: 576px) 45vw, 100vw" />
+                                <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+                                    <span class="badge @BadgeClass(edition.Registration) badge-dot align-self-start text-wrap text-start">@RegistrationText(edition)</span>
+                                    <h3 class="h5 mb-0"><a class="edition-tile__link" href="wydarzenie/@edition.Id">@name</a></h3>
+                                    <span class="text-muted-ubb small">@DateText.Range(edition.StartDate, edition.EndDate)</span>
+                                    @if (edition.MainEvents.Count > 1)
+                                    {
+                                        <ul class="list-unstyled small mb-0 edition-tile__events">
+                                            @foreach (var mainEvent in edition.MainEvents)
+                                            {
+                                                <li><a href="wydarzenie/@edition.Id?event=@mainEvent.Id">@UiLanguage.Pick(mainEvent.NamePl, mainEvent.NameEn)</a></li>
+                                            }
+                                        </ul>
+                                    }
+                                </div>
+                            </article>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private IReadOnlyList<PublicEdition> editions = [];
+
+    protected override async Task OnInitializedAsync() => editions = await ListPublicEditions.ExecuteAsync();
+
+    private string RegistrationText(PublicEdition edition) => edition.Registration switch
+    {
+        TimeWindowState.Open => L["Home.Registration.Open", DateText.Day(edition.RegistrationClosesOn!.Value)],
+        TimeWindowState.Scheduled => L["Home.Registration.Scheduled", DateText.Day(edition.RegistrationOpensOn!.Value)],
+        TimeWindowState.Closed => L["Home.Registration.Closed"],
+        _ => L["Home.Badge"],
+    };
+
+    private static string BadgeClass(TimeWindowState state) => state switch
+    {
+        TimeWindowState.Open => "badge-ok",
+        TimeWindowState.Closed => "badge-mute",
+        _ => "badge-info",
+    };
+}

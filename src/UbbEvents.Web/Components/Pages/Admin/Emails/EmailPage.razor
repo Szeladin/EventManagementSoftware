@@ -1,0 +1,247 @@
+﻿@page "/admin/emails/{Code}"
+@attribute [Authorize(Policy = Permissions.ManageEmails)]
+@rendermode RenderModes.Panel
+
+@inject GetEmailTemplate GetTemplate
+@inject SaveEmailTemplate SaveTemplate
+@inject ResetEmailTemplate ResetTemplate
+@inject IStringLocalizer<EmailResource> Texts
+
+<PageTitle>@(kind is null ? T["Emails.Title"] : T[$"Emails.Kind.{kind.Code}"])</PageTitle>
+
+<a class="d-inline-block mb-3" href="admin/emails">@T["Emails.Back"]</a>
+
+@if (kind is null)
+{
+    <h1>@T["Emails.NotFound"]</h1>
+}
+else if (form is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    var english = language == Language.En;
+    var unknown = form.UnknownFields(kind);
+    <div class="mb-3">
+        <h1 class="mb-1">@T[$"Emails.Kind.{kind.Code}"]</h1>
+        <p class="text-muted-ubb mb-0">@T[$"Emails.Group.{kind.Group}"]</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3" role="group" aria-label="@T["Emails.Language"]">
+        @foreach (var item in Languages)
+        {
+            <button type="button" class="btn btn-sm @(item == language ? "btn-primary" : "btn-outline-primary")" aria-pressed="@(item == language)"
+                    disabled="@busy" @onclick="() => ChooseAsync(item)">@T[$"Emails.Language.{item}"]</button>
+        }
+        <span class="badge @(custom ? "badge-info" : "badge-mute")" id="e-state">@T[custom ? "Emails.State.Custom" : "Emails.State.Default"]</span>
+    </div>
+
+    @if (message is not null)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    @if (error is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorText</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form class="card p-4" @onsubmit="SaveAsync">
+                <div class="mb-3">
+                    <label class="form-label" for="e-subject">@T["Emails.Field.Subject"]</label>
+                    <input id="e-subject" class="form-control" maxlength="@EmailTemplate.SubjectMaxLength" @bind="form.Subject" @bind:event="oninput" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="e-title">@T["Emails.Field.Title"]</label>
+                    <input id="e-title" class="form-control" maxlength="@EmailTemplate.TitleMaxLength" @bind="form.Title" @bind:event="oninput" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="e-intro">@T["Emails.Field.Intro"]</label>
+                    <textarea id="e-intro" class="form-control" rows="5" maxlength="@EmailTemplate.IntroMaxLength" @bind="form.Intro" @bind:event="oninput"></textarea>
+                </div>
+                @if (kind.HasButton)
+                {
+                    <div class="mb-3">
+                        <label class="form-label" for="e-button">@T["Emails.Field.Button"]</label>
+                        <input id="e-button" class="form-control" maxlength="@EmailTemplate.ButtonMaxLength" aria-describedby="e-button-hint" @bind="form.Button" @bind:event="oninput" />
+                        <span class="text-muted-ubb small" id="e-button-hint">@T["Emails.ButtonHint"]</span>
+                    </div>
+                }
+                <div class="mb-3">
+                    <label class="form-label" for="e-note">@T["Emails.Field.Note"] (@T["Common.Optional"])</label>
+                    <textarea id="e-note" class="form-control" rows="2" maxlength="@EmailTemplate.NoteMaxLength" @bind="form.Note" @bind:event="oninput"></textarea>
+                </div>
+
+                <p class="small mb-1">@T["Emails.Fields"]</p>
+                @if (kind.Fields.Count == 0)
+                {
+                    <p class="small text-muted-ubb mb-3">@T["Emails.NoFields"]</p>
+                }
+                else
+                {
+                    <p class="small mb-3" id="e-fields">
+                        @foreach (var field in kind.Fields)
+                        {
+                            <code class="me-2">@field.Token(english)</code>
+                        }
+                    </p>
+                }
+                @if (unknown.Count > 0)
+                {
+                    <div class="alert alert-warning small" role="status" id="e-unknown">@T["Emails.Unknown", string.Join(", ", unknown)]</div>
+                }
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+                    @if (custom)
+                    {
+                        <ConfirmButton Disabled="@busy" Label="@T["Emails.Restore"]" Question="@T["Emails.RestoreQuestion"]" ConfirmLabel="@T["Emails.Restore"]" OnConfirm="RestoreAsync" />
+                    }
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <section class="card p-4" aria-labelledby="e-preview">
+                <h2 class="h5 mb-3" id="e-preview">@T["Emails.Preview"]</h2>
+                <dl class="mb-0 small" id="e-preview-body">
+                    <dt>@T["Emails.Field.Subject"]</dt>
+                    <dd>@Preview(form.Subject)</dd>
+                    <dt>@T["Emails.Field.Title"]</dt>
+                    <dd class="fw-semibold">@Preview(form.Title)</dd>
+                    <dt>@T["Emails.Field.Intro"]</dt>
+                    <dd class="email-text">@Preview(form.Intro)</dd>
+                    @if (kind.HasButton)
+                    {
+                        <dt>@T["Emails.Field.Button"]</dt>
+                        <dd><span class="btn btn-primary btn-sm disabled" aria-hidden="true">@form.Button</span></dd>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(form.Note))
+                    {
+                        <dt>@T["Emails.Field.Note"]</dt>
+                        <dd class="email-text">@Preview(form.Note)</dd>
+                    }
+                </dl>
+            </section>
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly Language[] Languages = [Language.Pl, Language.En];
+
+    private readonly Dictionary<Language, EmailDraft> drafts = [];
+    private EmailKind? kind;
+    private Language language = Language.Pl;
+    private EmailTemplateForm? form;
+    private bool custom;
+    private bool busy;
+    private string? error;
+    private string? message;
+
+    [Parameter]
+    public string Code { get; set; } = string.Empty;
+
+    private string ErrorText => error switch
+    {
+        DomainErrors.NameRequired => T["Emails.Required"],
+        _ => T[$"Error.{error}"],
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        kind = EmailKinds.Editable.FirstOrDefault(k => k.Code == Code);
+        drafts.Clear();
+        if (kind is not null)
+        {
+            await ShowAsync(language, reload: true);
+        }
+    }
+
+    private async Task ShowAsync(Language chosen, bool reload)
+    {
+        if (reload || !drafts.ContainsKey(chosen))
+        {
+            var stored = await GetTemplate.ExecuteAsync(kind!.Code, chosen);
+            drafts[chosen] = new EmailDraft(
+                stored is null ? EmailTemplateForm.Default(kind, chosen, Texts) : EmailTemplateForm.From(stored.Content), stored?.RowVersion);
+        }
+
+        language = chosen;
+        (form, custom) = (drafts[chosen].Form, drafts[chosen].RowVersion is not null);
+    }
+
+    private string Preview(string? text) =>
+        text is null ? string.Empty : EmailTemplateText.Render(text, kind!, EmailTemplateForm.SampleValues(kind!, language));
+
+    private async Task ChooseAsync(Language chosen)
+    {
+        if (busy || chosen == language)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            error = null;
+            message = null;
+            await ShowAsync(chosen, reload: false);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy || form is null)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await SaveTemplate.ExecuteAsync(new EmailTemplateInput(kind!.Code, language, form.ToContent(kind), drafts[language].RowVersion));
+            error = result.Error;
+            message = result.Succeeded ? T["Emails.Saved"].Value : null;
+            if (result.Succeeded)
+            {
+                await ShowAsync(language, reload: true);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await ResetTemplate.ExecuteAsync(kind!.Code, language, drafts[language].RowVersion);
+            error = result.Error;
+            message = result.Succeeded ? T["Emails.Restored"].Value : null;
+            if (result.Succeeded)
+            {
+                await ShowAsync(language, reload: true);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private sealed record EmailDraft(EmailTemplateForm Form, string? RowVersion);
+}

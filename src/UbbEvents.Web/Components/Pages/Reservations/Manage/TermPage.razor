@@ -1,0 +1,343 @@
+﻿@page "/admin/reservations/{SlotId:int}"
+@page "/admin/reservations/sciezka/{PathId:int}"
+@attribute [Authorize(Policy = Permissions.ManageReservations)]
+@rendermode RenderModes.Panel
+
+@inject GetReservationTerm GetTerm
+@inject GetReservationPath GetPath
+@inject ChangeReservationCounts ChangeCounts
+@inject CancelReservationByOrganizer CancelByOrganizer
+@inject TimeProvider Time
+
+@using UbbEvents.Web.Exports
+
+<PlacesWatch OnChange="RefreshAsync" />
+
+<PageTitle>@(Title ?? T["Desk.Title"])</PageTitle>
+
+@if (!loaded)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (term is null && path is null)
+{
+    <h1>@T[Text("Desk.NotFound")]</h1>
+    <p class="text-muted-ubb">@T[Text("Desk.NotFoundHint")]</p>
+    <a class="btn btn-outline-primary" href="admin/reservations">@T["Desk.Back"]</a>
+}
+else
+{
+    <a class="d-inline-block mb-3" href="admin/reservations?event=@(term?.MainEventId ?? path!.MainEventId)">@T["Desk.Back"]</a>
+
+    @if (path is not null)
+    {
+        var info = path.Path;
+        <div class="mb-4">
+            <span class="badge badge-info mb-2">@T["Program.Path"]</span>
+            <h1 class="mb-1">@Title</h1>
+            <p class="mb-1 fw-semibold">@DateText.WeekDay(info.Date)@PanelText.Hours(info, ", ")</p>
+            @if (path.MeetingPoint is not null)
+            {
+                <p class="text-muted-ubb mb-2">@T["Program.Path.Meeting", path.MeetingPoint]</p>
+            }
+            <p class="mb-0">
+                @T["Desk.Col.Places"]: @PanelText.Places(T, info)
+                @if (info.IsCancelled)
+                {
+                    <span class="badge badge-mute ms-2">@T["Mine.Status.PathCancelled"]</span>
+                }
+            </p>
+        </div>
+
+        @if (path.Plan.Count > 0)
+        {
+            <section class="card p-3 mb-4" aria-labelledby="d-plan">
+                <h2 class="h5 mb-2" id="d-plan">@T["Program.Path.Plan"]</h2>
+                <ol class="list-unstyled small mb-0">
+                    @foreach (var step in path.Plan)
+                    {
+                        <li>
+                            <span class="fw-semibold">@DateText.TimeRange(step.StartTime, step.EndTime)</span>
+                            <a href="program/zajecia/@step.OfferId">@step.Title</a>
+                            @if (step.IsCancelled)
+                            {
+                                <span class="badge badge-err ms-1">@T["Program.Cancelled"]</span>
+                            }
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+    }
+    else
+    {
+        var slot = term!.Term;
+        <div class="mb-4">
+            <h1 class="mb-1">@slot.Title</h1>
+            <p class="mb-1 fw-semibold">@DateText.WeekDay(slot.Date), @DateText.TimeRange(slot.StartTime, slot.EndTime)</p>
+            <p class="text-muted-ubb mb-2">@slot.Place</p>
+            <p class="mb-0">
+                @T["Desk.Col.Places"]: @PanelText.Places(T, slot)
+                @if (slot.IsCancelled)
+                {
+                    <span class="badge badge-mute ms-2">@T["Mine.Status.SlotCancelled"]</span>
+                }
+            </p>
+        </div>
+
+        @if (term.Paths.Count > 0)
+        {
+            <section class="card p-3 mb-4" aria-labelledby="d-paths">
+                <h2 class="h5 mb-1" id="d-paths">@T["Desk.TermPaths"]</h2>
+                <p class="small text-muted-ubb mb-2">@T["Desk.TermPaths.Hint"]</p>
+                <ul class="list-unstyled mb-0" id="d-path-list">
+                    @foreach (var share in term.Paths)
+                    {
+                        <li>
+                            <a href="admin/reservations/sciezka/@share.PathId">@UiLanguage.Pick(share.NamePl, share.NameEn)</a>
+                            <span class="text-muted-ubb small">· @T["Desk.TermPaths.Places", share.ReservedPlaces]</span>
+                            @if (share.IsCancelled)
+                            {
+                                <span class="badge badge-mute ms-1">@T["Mine.Status.PathCancelled"]</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+
+    <div class="d-flex justify-content-end mb-2">
+        <a class="btn btn-outline-primary btn-sm" href="@ExportHref" download id="reservations-export">@T["Export.Reservations"]</a>
+    </div>
+
+    @if (message is not null)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+
+    @if (Reservations.Count == 0)
+    {
+        <p class="text-muted-ubb">@T[Text("Desk.NoReservations")]</p>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var row in Reservations)
+            {
+                <article class="card p-3" @key="row.Id" aria-labelledby="@($"d-person-{row.Id}")">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                        <h2 class="h4 mb-0" id="@($"d-person-{row.Id}")">@(row.PersonName ?? T["Desk.NoPerson"])</h2>
+                        <span class="badge @(row.IsActive ? "badge-ok" : "badge-mute")">@T[$"Mine.Status.{row.Status}"]</span>
+                    </div>
+                    @if (row.Email is not null)
+                    {
+                        <p class="small mb-2"><a href="mailto:@row.Email">@row.Email</a></p>
+                    }
+                    <p class="mb-1">
+                        @if (row.Kind == ReservationKind.Group)
+                        {
+                            @T["Mine.Group", row.InstitutionName!, row.Participants, row.Guardians]
+                            @if (row.NeedsBusParking)
+                            {
+                                <span>, @T["Mine.BusParking"]</span>
+                            }
+                        }
+                        else
+                        {
+                            @T["Mine.Private", row.Participants]
+                        }
+                    </p>
+                    @if (row.InstitutionAddress is not null)
+                    {
+                        <p class="small text-muted-ubb mb-1">@row.InstitutionAddress</p>
+                    }
+                    @if (row.GroupDescription is not null)
+                    {
+                        <p class="small text-muted-ubb mb-1">@row.GroupDescription</p>
+                    }
+                    <p class="small text-muted-ubb mb-2">@T["Desk.CreatedAt", DateText.Moment(row.CreatedAt, Time)]</p>
+                    @if (row.Status == ReservationStatus.CancelledByOrganizer && !string.IsNullOrWhiteSpace(row.CancellationNote))
+                    {
+                        <p class="small mb-2"><span class="fw-semibold">@T["Mine.OrganizerNote"]</span> @row.CancellationNote</p>
+                    }
+
+                    @if (acting?.Id == row.Id)
+                    {
+                        <form class="mt-2" @onsubmit="SubmitAsync">
+                            @if (acting.Cancelling)
+                            {
+                                <p class="mb-2">@T["Desk.CancelInfo"]</p>
+                            }
+                            else
+                            {
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-6">
+                                        <label class="form-label" for="d-participants">@VM.Field_Participants</label>
+                                        <input id="d-participants" type="number" class="form-control" min="1" @bind="acting.Participants" />
+                                    </div>
+                                    @if (row.Kind == ReservationKind.Group)
+                                    {
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="d-guardians">@VM.Field_Guardians</label>
+                                            <input id="d-guardians" type="number" class="form-control" min="0" @bind="acting.Guardians" />
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            <label class="form-label" for="d-note">@T["Desk.NoteLabel"]</label>
+                            <textarea id="d-note" class="form-control" rows="2" maxlength="@Slot.CancellationMessageMaxLength" @bind="acting.Note"></textarea>
+                            @if (error is not null)
+                            {
+                                <div class="alert alert-danger mt-3 mb-0" role="alert">@ErrorText</div>
+                            }
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button type="submit" class="btn btn-sm @(acting.Cancelling ? "btn-outline-danger" : "btn-primary")" disabled="@busy">
+                                    @T[acting.Cancelling ? "Desk.CancelYes" : "Desk.Save"]
+                                </button>
+                                <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="StopAsync">@T["Desk.KeepAsIs"]</button>
+                            </div>
+                        </form>
+                    }
+                    else if (row.IsActive)
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (!TargetCancelled)
+                            {
+                                <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="() => Start(row, cancelling: false)">@T["Desk.Change"]</button>
+                            }
+                            <button type="button" class="btn btn-outline-danger btn-sm" disabled="@busy" @onclick="() => Start(row, cancelling: true)">@T["Desk.Cancel"]</button>
+                        </div>
+                    }
+                </article>
+            }
+        </div>
+    }
+}
+
+@code {
+    private sealed class Acting(int id, bool cancelling, int participants, int guardians)
+    {
+        public int Id { get; } = id;
+
+        public bool Cancelling { get; } = cancelling;
+
+        public int Participants { get; set; } = participants;
+
+        public int Guardians { get; set; } = guardians;
+
+        public string? Note { get; set; }
+    }
+
+    private static readonly HashSet<string> PathTexts = ["Desk.NotFound", "Desk.NotFoundHint", "Desk.NoReservations"];
+
+    private PanelTerm? term;
+    private PanelPath? path;
+    private Acting? acting;
+    private bool loaded;
+    private bool busy;
+    private bool outdated;
+    private string? error;
+    private string? message;
+
+    [Parameter]
+    public int SlotId { get; set; }
+
+    [Parameter]
+    public int PathId { get; set; }
+
+    private bool IsPath => PathId > 0;
+
+    private string ExportHref => IsPath
+        ? ExportEndpoints.ReservationsHref(ReservationExportScope.Path, PathId)
+        : ExportEndpoints.ReservationsHref(ReservationExportScope.Term, SlotId);
+
+    private string? Title => path is not null ? UiLanguage.Pick(path.Path.NamePl, path.Path.NameEn) : term?.Term.Title;
+
+    private IReadOnlyList<PanelReservationRow> Reservations => path?.Reservations ?? term?.Reservations ?? [];
+
+    private bool TargetCancelled => path?.Path.IsCancelled ?? term?.Term.IsCancelled ?? false;
+
+    private string ErrorText => error == AppErrors.NoPlaces ? T[IsPath ? "Mine.Path.NoPlaces" : "Mine.NoPlaces"] : T[$"Reserve.Error.{error}"];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+        loaded = true;
+    }
+
+    private async Task LoadAsync()
+    {
+        term = IsPath ? null : await GetTerm.ExecuteAsync(SlotId);
+        path = IsPath ? await GetPath.ExecuteAsync(PathId) : null;
+        outdated = false;
+    }
+
+    private async Task RefreshAsync()
+    {
+        outdated = true;
+        if (loaded && !busy && acting is null)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private string Text(string key) => IsPath && PathTexts.Contains(key) ? string.Concat("Desk.Path.", key.AsSpan("Desk.".Length)) : key;
+
+    private void Start(PanelReservationRow row, bool cancelling)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        acting = new Acting(row.Id, cancelling, row.Participants, row.Guardians);
+        error = null;
+        message = null;
+    }
+
+    private async Task StopAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        acting = null;
+        error = null;
+        if (outdated)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (busy || acting is null)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = acting.Cancelling
+                ? await CancelByOrganizer.ExecuteAsync(new OrganizerCancelInput(acting.Id, acting.Note))
+                : await ChangeCounts.ExecuteAsync(new ChangeCountsInput(acting.Id, acting.Participants, acting.Guardians, acting.Note));
+            if (!result.Succeeded)
+            {
+                error = result.Error;
+                return;
+            }
+
+            message = T[acting.Cancelling ? "Desk.Cancelled" : "Desk.Saved"].Value;
+            acting = null;
+            error = null;
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -1,0 +1,31 @@
+﻿<div>
+    <ul data-live="stats">
+        <ProgramStatsItems Stats="Page.Stats" />
+    </ul>
+    @if (Day is DateOnly day)
+    {
+        <ProgramCalendar Day="day" Terms="@(Page.Terms.Where(t => t.Date == day).ToList())" Types="Page.ActivityTypes"
+                         Together="Together" ByType="ByType" Now="Page.Now" />
+    }
+    else
+    {
+        @foreach (var term in Page.Terms)
+        {
+            <div data-live="@($"t{term.SlotId}")"><TermPlaces Term="term" /></div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProgramPage Page { get; set; } = default!;
+
+    [Parameter]
+    public DateOnly? Day { get; set; }
+
+    [Parameter]
+    public bool Together { get; set; }
+
+    [Parameter]
+    public bool ByType { get; set; }
+}

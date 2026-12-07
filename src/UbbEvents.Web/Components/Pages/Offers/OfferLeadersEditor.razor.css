@@ -1,0 +1,21 @@
+﻿.offer-leaders {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.offer-leaders__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    background: var(--ubb-bg-soft, #f5f7f9);
+    border: 1px solid var(--ubb-border-soft);
+}
+
+.offer-leader-form {
+    padding: 1rem;
+    border: 1px solid var(--ubb-border-soft);
+}

@@ -1,0 +1,18 @@
+﻿@if (Account.IsBlocked)
+{
+    <span class="badge badge-err badge-dot">@T["Account.State.Blocked"]</span>
+}
+else if (!Account.EmailConfirmed)
+{
+    <span class="badge badge-warn badge-dot">@T["Account.State.Unconfirmed"]</span>
+}
+else
+{
+    <span class="badge badge-ok badge-dot">@T["Account.State.Active"]</span>
+}
+<span class="badge @(Account.TwoFactorEnabled ? "badge-info" : "badge-mute")">@T[Account.TwoFactorEnabled ? "Account.TwoFactor.On" : "Account.TwoFactor.Off"]</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public AccountListItem Account { get; set; } = default!;
+}

@@ -1,0 +1,67 @@
+﻿@using VM = UbbEvents.Web.Resources.ValidationMessages
+@inject UpdateReservationSettings UpdateReservationSettings
+
+<p class="text-muted-ubb">@T["Reservation.Lead"]</p>
+
+<ResultAlert Error="@error" />
+
+<div class="card p-4">
+    <EditForm Model="input" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="r-deadline">@VM.Field_ChangeDeadlineDays</label>
+                <WholeNumber id="r-deadline" class="form-control" min="0" max="@Edition.MaxSettingDays" aria-describedby="r-deadline-hint" @bind-Value="input.ChangeDeadlineDays" />
+                <ValidationMessage For="() => input.ChangeDeadlineDays" class="text-danger" />
+                <span class="text-muted-ubb small" id="r-deadline-hint">@T["Reservation.DeadlineHint"]</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="r-reminder">@VM.Field_ReminderDaysBefore</label>
+                <WholeNumber id="r-reminder" class="form-control" min="0" max="@Edition.MaxSettingDays" aria-describedby="r-reminder-hint" @bind-Value="input.ReminderDaysBefore" />
+                <ValidationMessage For="() => input.ReminderDaysBefore" class="text-danger" />
+                <span class="text-muted-ubb small" id="r-reminder-hint">@T["Reservation.ReminderHint"]</span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-4" disabled="@busy">@T["Common.Save"]</button>
+    </EditForm>
+</div>
+
+@code {
+    private ReservationSettingsFormModel input = new();
+    private string? error;
+    private bool busy;
+
+    [Parameter, EditorRequired]
+    public EditionDetails Details { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<string> OnChanged { get; set; }
+
+    private EditionDetails? shown;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(shown, Details))
+        {
+            shown = Details;
+            input = ReservationSettingsFormModel.From(Details);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await UpdateReservationSettings.ExecuteAsync(input.ToInput(Details.Id));
+        busy = false;
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            await OnChanged.InvokeAsync(T["Reservation.Saved"]);
+        }
+    }
+}

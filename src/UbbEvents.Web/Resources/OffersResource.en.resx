@@ -1,0 +1,1139 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+  <data name="Change.AuthorHint" xml:space="preserve">
+    <value>Sent {0}. Until the coordinator decides, the programme shows the current version of the offer.</value>
+  </data>
+  <data name="Change.Col.Current" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="Change.Col.Field" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="Change.Col.Proposed" xml:space="preserve">
+    <value>Proposed</value>
+  </data>
+  <data name="Change.Edit" xml:space="preserve">
+    <value>Edit the request</value>
+  </data>
+  <data name="Change.Pending" xml:space="preserve">
+    <value>Change awaiting approval</value>
+  </data>
+  <data name="Change.Title" xml:space="preserve">
+    <value>Change request</value>
+  </data>
+  <data name="Change.Withdraw" xml:space="preserve">
+    <value>Withdraw the request</value>
+  </data>
+  <data name="Change.WithdrawQuestion" xml:space="preserve">
+    <value>Withdraw the change request? The offer stays as it is.</value>
+  </data>
+  <data name="Change.WithdrawYes" xml:space="preserve">
+    <value>Yes, withdraw</value>
+  </data>
+  <data name="Change.Withdrawn" xml:space="preserve">
+    <value>The change request has been withdrawn.</value>
+  </data>
+  <data name="Change.LastAccepted" xml:space="preserve">
+    <value>The change request was approved on {0}.</value>
+  </data>
+  <data name="Change.LastRejected" xml:space="preserve">
+    <value>The change request was rejected on {0}. The current version of the offer applies.</value>
+  </data>
+  <data name="Common.Breadcrumb" xml:space="preserve">
+    <value>Breadcrumb</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Common.Optional" xml:space="preserve">
+    <value>optional</value>
+  </data>
+  <data name="Details.Back" xml:space="preserve">
+    <value>Back to list</value>
+  </data>
+  <data name="Details.ChangeHint" xml:space="preserve">
+    <value>Every change of an accepted offer is approved by a coordinator. Until then the current version applies.</value>
+  </data>
+  <data name="Details.DecisionNote" xml:space="preserve">
+    <value>Coordinator&apos;s justification</value>
+  </data>
+  <data name="Details.DeleteDraft" xml:space="preserve">
+    <value>Delete draft</value>
+  </data>
+  <data name="Details.DeleteDraftQuestion" xml:space="preserve">
+    <value>Delete the draft?</value>
+  </data>
+  <data name="Details.DeleteYes" xml:space="preserve">
+    <value>Yes, delete</value>
+  </data>
+  <data name="Details.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Details.Equipment" xml:space="preserve">
+    <value>Equipment</value>
+  </data>
+  <data name="Details.None" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Details.NotFound" xml:space="preserve">
+    <value>Offer not found</value>
+  </data>
+  <data name="Details.Organization" xml:space="preserve">
+    <value>Organisation</value>
+  </data>
+  <data name="Details.Sent" xml:space="preserve">
+    <value>The offer has been submitted. We have sent a confirmation to your email address.</value>
+  </data>
+  <data name="Details.Withdraw" xml:space="preserve">
+    <value>Withdraw offer</value>
+  </data>
+  <data name="Details.WithdrawQuestion" xml:space="preserve">
+    <value>Withdraw the offer? This cannot be undone.</value>
+  </data>
+  <data name="Details.WithdrawYes" xml:space="preserve">
+    <value>Yes, withdraw</value>
+  </data>
+  <data name="Form.ApprovalInfo" xml:space="preserve">
+    <value>The offer is accepted. Every change goes to the coordinator as a change request — until the decision the programme shows the current version.</value>
+  </data>
+  <data name="Form.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Form.Choose" xml:space="preserve">
+    <value>— select —</value>
+  </data>
+  <data name="Form.DraftSaved" xml:space="preserve">
+    <value>Draft saved.</value>
+  </data>
+  <data name="Form.Saved" xml:space="preserve">
+    <value>Changes saved.</value>
+  </data>
+  <data name="Form.EditingProposal" xml:space="preserve">
+    <value>You are editing a pending change request.</value>
+  </data>
+  <data name="Form.Edition" xml:space="preserve">
+    <value>Edition</value>
+  </data>
+  <data name="Form.EquipmentHint" xml:space="preserve">
+    <value>Select the equipment you need and enter the quantity.</value>
+  </data>
+  <data name="Form.FixErrors" xml:space="preserve">
+    <value>Complete or correct these fields (click to go to a field):</value>
+  </data>
+  <data name="Form.Lead" xml:space="preserve">
+    <value>Once submitted, the offer goes to the event coordinator.</value>
+  </data>
+  <data name="Form.LockedHint" xml:space="preserve">
+    <value>The main event, unit and activity type cannot be changed after acceptance. If needed, withdraw the offer and submit a new one.</value>
+  </data>
+  <data name="Form.NoEquipment" xml:space="preserve">
+    <value>The equipment list is empty.</value>
+  </data>
+  <data name="Form.NoLocation" xml:space="preserve">
+    <value>— no preference —</value>
+  </data>
+  <data name="Form.NoUnit" xml:space="preserve">
+    <value>— not applicable (external) —</value>
+  </data>
+  <data name="Form.NotEditable" xml:space="preserve">
+    <value>This offer can no longer be edited.</value>
+  </data>
+  <data name="Form.OpenUntil" xml:space="preserve">
+    <value>Offers accepted until {0}</value>
+  </data>
+  <data name="Form.Resubmit" xml:space="preserve">
+    <value>Submit again</value>
+  </data>
+  <data name="Form.Save" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Form.SaveDraft" xml:space="preserve">
+    <value>Save draft</value>
+  </data>
+  <data name="Form.Section.Description" xml:space="preserve">
+    <value>2. Description and photo</value>
+  </data>
+  <data name="Form.Section.Equipment" xml:space="preserve">
+    <value>4. Equipment and materials</value>
+  </data>
+  <data name="Form.Section.Event" xml:space="preserve">
+    <value>1. Event and activity type</value>
+  </data>
+  <data name="Form.Section.Leaders" xml:space="preserve">
+    <value>5. Leaders</value>
+  </data>
+  <data name="Form.Section.Organization" xml:space="preserve">
+    <value>3. Organisation</value>
+  </data>
+  <data name="Form.Submit" xml:space="preserve">
+    <value>Submit offer</value>
+  </data>
+  <data name="Form.TemporaryLocations" xml:space="preserve">
+    <value>Temporary locations</value>
+  </data>
+  <data name="Form.NewTitle" xml:space="preserve">
+    <value>Submit an offer</value>
+  </data>
+  <data name="Form.EditTitle" xml:space="preserve">
+    <value>Edit offer</value>
+  </data>
+  <data name="Leaders.Add" xml:space="preserve">
+    <value>Add leader</value>
+  </data>
+  <data name="Leaders.AddMe" xml:space="preserve">
+    <value>Add me</value>
+  </data>
+  <data name="Leaders.Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Leaders.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Leaders.Empty" xml:space="preserve">
+    <value>No leaders added yet.</value>
+  </data>
+  <data name="Leaders.Limit" xml:space="preserve">
+    <value>An offer can have at most {0} leaders.</value>
+  </data>
+  <data name="Leaders.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Leaders.Unfinished" xml:space="preserve">
+    <value>Confirm or cancel the leader&apos;s details.</value>
+  </data>
+  <data name="Offers.Closed" xml:space="preserve">
+    <value>No edition is accepting offers at the moment.</value>
+  </data>
+  <data name="Offers.Empty" xml:space="preserve">
+    <value>You have no offers yet.</value>
+  </data>
+  <data name="Offers.Lead" xml:space="preserve">
+    <value>Activity offers submitted from your account.</value>
+  </data>
+  <data name="Offers.New" xml:space="preserve">
+    <value>Submit an offer</value>
+  </data>
+  <data name="Offers.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Offers.SubmittedOn" xml:space="preserve">
+    <value>Submitted {0}</value>
+  </data>
+  <data name="Offers.Title" xml:space="preserve">
+    <value>My offers</value>
+  </data>
+  <data name="Status.Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="Status.Submitted" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="Status.Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="Status.Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="Status.ReturnedForCorrection" xml:space="preserve">
+    <value>Returned for correction</value>
+  </data>
+  <data name="Status.Scheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="Status.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="StatusHint.Draft" xml:space="preserve">
+    <value>Only you can see the draft. Submit the offer to send it to the coordinator.</value>
+  </data>
+  <data name="StatusHint.Submitted" xml:space="preserve">
+    <value>The offer is waiting for the coordinator&apos;s decision. Until then you can still edit it.</value>
+  </data>
+  <data name="StatusHint.Accepted" xml:space="preserve">
+    <value>The offer has been accepted.</value>
+  </data>
+  <data name="StatusHint.Rejected" xml:space="preserve">
+    <value>The offer has been rejected.</value>
+  </data>
+  <data name="StatusHint.ReturnedForCorrection" xml:space="preserve">
+    <value>The coordinator asked for corrections. Edit the offer and submit it again.</value>
+  </data>
+  <data name="StatusHint.Scheduled" xml:space="preserve">
+    <value>The offer has been scheduled.</value>
+  </data>
+  <data name="StatusHint.Completed" xml:space="preserve">
+    <value>The activity has taken place.</value>
+  </data>
+  <data name="StatusHint.Cancelled" xml:space="preserve">
+    <value>The offer has been withdrawn.</value>
+  </data>
+  <data name="StatusHint.DraftClosed" xml:space="preserve">
+    <value>Offer submission for this edition is closed, so the draft can no longer be submitted.</value>
+  </data>
+  <data name="History.Created" xml:space="preserve">
+    <value>Draft created</value>
+  </data>
+  <data name="History.Updated" xml:space="preserve">
+    <value>Offer changed</value>
+  </data>
+  <data name="History.Submitted" xml:space="preserve">
+    <value>Offer submitted</value>
+  </data>
+  <data name="History.Cancelled" xml:space="preserve">
+    <value>Offer withdrawn</value>
+  </data>
+  <data name="History.Recommended" xml:space="preserve">
+    <value>Recommended</value>
+  </data>
+  <data name="History.NotRecommended" xml:space="preserve">
+    <value>Not recommended</value>
+  </data>
+  <data name="History.Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="History.Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="History.Returned" xml:space="preserve">
+    <value>Returned for correction</value>
+  </data>
+  <data name="History.Scheduled" xml:space="preserve">
+    <value>Scheduled — offer in the programme</value>
+  </data>
+  <data name="History.Unscheduled" xml:space="preserve">
+    <value>Removed from the programme</value>
+  </data>
+  <data name="History.ChangeRequested" xml:space="preserve">
+    <value>Change requested</value>
+  </data>
+  <data name="History.ChangeAccepted" xml:space="preserve">
+    <value>Change approved</value>
+  </data>
+  <data name="History.ChangeRejected" xml:space="preserve">
+    <value>Change request rejected</value>
+  </data>
+  <data name="History.ChangeWithdrawn" xml:space="preserve">
+    <value>Change request withdrawn</value>
+  </data>
+  <data name="History.ImageRemoved" xml:space="preserve">
+    <value>Photo removed</value>
+  </data>
+  <data name="History.Completed" xml:space="preserve">
+    <value>Completed (after the last term)</value>
+  </data>
+  <data name="Field.MainEventId" xml:space="preserve">
+    <value>main event</value>
+  </data>
+  <data name="Field.ActivityTypeId" xml:space="preserve">
+    <value>activity type</value>
+  </data>
+  <data name="Field.UnitId" xml:space="preserve">
+    <value>unit</value>
+  </data>
+  <data name="Field.ScienceFieldId" xml:space="preserve">
+    <value>field of science</value>
+  </data>
+  <data name="Field.TargetGroupId" xml:space="preserve">
+    <value>target group</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>title</value>
+  </data>
+  <data name="Field.Description" xml:space="preserve">
+    <value>description</value>
+  </data>
+  <data name="Field.DurationMinutes" xml:space="preserve">
+    <value>duration</value>
+  </data>
+  <data name="Field.Repetitions" xml:space="preserve">
+    <value>number of sessions</value>
+  </data>
+  <data name="Field.MaxParticipants" xml:space="preserve">
+    <value>participant limit</value>
+  </data>
+  <data name="Field.PreferredLocationId" xml:space="preserve">
+    <value>location</value>
+  </data>
+  <data name="Field.MaterialsNote" xml:space="preserve">
+    <value>materials and notes</value>
+  </data>
+  <data name="Field.Leaders" xml:space="preserve">
+    <value>leaders</value>
+  </data>
+  <data name="Field.Equipment" xml:space="preserve">
+    <value>equipment</value>
+  </data>
+  <data name="Field.ImageId" xml:space="preserve">
+    <value>photo</value>
+  </data>
+  <data name="Details.Revised.NoChanges" xml:space="preserve">
+    <value>Nothing has changed.</value>
+  </data>
+  <data name="Details.Revised.ChangeRequested" xml:space="preserve">
+    <value>The change request has been sent to the coordinator. Until the decision the current version of the offer applies.</value>
+  </data>
+  <data name="Details.Revised.ChangeUpdated" xml:space="preserve">
+    <value>The change request has been updated.</value>
+  </data>
+  <data name="Details.Revised.ChangeWithdrawn" xml:space="preserve">
+    <value>The offer is back to its accepted version, so the change request has been withdrawn.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Offer not found.</value>
+  </data>
+  <data name="Error.Concurrency" xml:space="preserve">
+    <value>The offer has been changed in the meantime. Refresh the page and try again.</value>
+  </data>
+  <data name="Error.OfferWindowClosed" xml:space="preserve">
+    <value>Offer submission for this edition is closed.</value>
+  </data>
+  <data name="Error.OptionUnavailable" xml:space="preserve">
+    <value>One of the selected options is no longer available. Refresh the page and choose again.</value>
+  </data>
+  <data name="Error.OfferIncomplete" xml:space="preserve">
+    <value>Fill in all required fields of the offer.</value>
+  </data>
+  <data name="Error.OfferNotEditable" xml:space="preserve">
+    <value>This offer can no longer be changed.</value>
+  </data>
+  <data name="Error.OfferNotCancellable" xml:space="preserve">
+    <value>This offer cannot be withdrawn.</value>
+  </data>
+  <data name="Error.EmailInvalid" xml:space="preserve">
+    <value>The leader&apos;s email address is invalid.</value>
+  </data>
+  <data name="Error.TooManyLeaders" xml:space="preserve">
+    <value>The offer has too many leaders.</value>
+  </data>
+  <data name="Error.OfferFieldLocked" xml:space="preserve">
+    <value>The main event, unit and activity type cannot be changed after the offer is accepted.</value>
+  </data>
+  <data name="Error.OfferEventEnded" xml:space="preserve">
+    <value>The event has ended, so the offer can no longer be changed.</value>
+  </data>
+  <data name="Error.TextTooLong" xml:space="preserve">
+    <value>The text is too long.</value>
+  </data>
+  <data name="Offers.Deleted" xml:space="preserve">
+    <value>The draft has been deleted.</value>
+  </data>
+  <data name="Offers.UpdatedOn" xml:space="preserve">
+    <value>Updated {0}</value>
+  </data>
+  <data name="Details.Cancelled" xml:space="preserve">
+    <value>The offer has been withdrawn.</value>
+  </data>
+  <data name="History.Title" xml:space="preserve">
+    <value>Offer history</value>
+  </data>
+  <data name="History.Fields" xml:space="preserve">
+    <value>Changed fields: {0}</value>
+  </data>
+  <data name="Error.ValueOutOfRange" xml:space="preserve">
+    <value>The value is out of the allowed range.</value>
+  </data>
+  <data name="Form.Photo" xml:space="preserve">
+    <value>Activity photo</value>
+  </data>
+  <data name="Form.PhotoApproval" xml:space="preserve">
+    <value>Changing the photo of an accepted offer goes into a change proposal — until the decision the programme shows the current photo.</value>
+  </data>
+  <data name="Error.ImageUnavailable" xml:space="preserve">
+    <value>This photo can no longer be used — upload it again.</value>
+  </data>
+  <data name="Bulk.Accept" xml:space="preserve">
+    <value>Accept selected ({0})</value>
+  </data>
+  <data name="Bulk.Clear" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="Bulk.Confirm" xml:space="preserve">
+    <value>Accept the selected offers ({0})? Without a unit recommendation: {1}.</value>
+  </data>
+  <data name="Bulk.Done" xml:space="preserve">
+    <value>Offers accepted: {0}. The submitters will receive emails.</value>
+  </data>
+  <data name="Bulk.Select" xml:space="preserve">
+    <value>Select the offer “{0}”</value>
+  </data>
+  <data name="Bulk.SelectAll" xml:space="preserve">
+    <value>Select all offers on the list</value>
+  </data>
+  <data name="Bulk.Selected" xml:space="preserve">
+    <value>Selected: {0}</value>
+  </data>
+  <data name="Bulk.Skipped" xml:space="preserve">
+    <value>Skipped: {0}</value>
+  </data>
+  <data name="Change.Accept" xml:space="preserve">
+    <value>Approve the change</value>
+  </data>
+  <data name="Change.Badge" xml:space="preserve">
+    <value>Change request</value>
+  </data>
+  <data name="Change.Reject" xml:space="preserve">
+    <value>Reject the change</value>
+  </data>
+  <data name="Change.ReviewHint" xml:space="preserve">
+    <value>The submitter wants to change the accepted offer (request from {0}). Until a decision is made, the programme shows the current version.</value>
+  </data>
+  <data name="Change.Accepted" xml:space="preserve">
+    <value>The change has been approved.</value>
+  </data>
+  <data name="Change.Rejected" xml:space="preserve">
+    <value>The change has been rejected.</value>
+  </data>
+  <data name="Change.Own" xml:space="preserve">
+    <value>This is your offer. Someone else has to review the change request.</value>
+  </data>
+  <data name="Change.Waiting" xml:space="preserve">
+    <value>The request is reviewed by the event coordinator.</value>
+  </data>
+  <data name="Change.Confirm.Accept" xml:space="preserve">
+    <value>Approve the change? The new data will replace the current one.</value>
+  </data>
+  <data name="Change.Confirm.Reject" xml:space="preserve">
+    <value>Reject the change? The current version of the offer stays.</value>
+  </data>
+  <data name="Change.Yes.Accept" xml:space="preserve">
+    <value>Yes, approve</value>
+  </data>
+  <data name="Change.Yes.Reject" xml:space="preserve">
+    <value>Yes, reject</value>
+  </data>
+  <data name="Comments.Add" xml:space="preserve">
+    <value>Add comment</value>
+  </data>
+  <data name="Comments.DeletedAccount" xml:space="preserve">
+    <value>Account deleted</value>
+  </data>
+  <data name="Comments.Empty" xml:space="preserve">
+    <value>No comments yet.</value>
+  </data>
+  <data name="Comments.Hint" xml:space="preserve">
+    <value>A conversation between the submitter and the coordinators. It is not public.</value>
+  </data>
+  <data name="Comments.New" xml:space="preserve">
+    <value>New comment</value>
+  </data>
+  <data name="Comments.Title" xml:space="preserve">
+    <value>Comments</value>
+  </data>
+  <data name="Comments.ByAuthor" xml:space="preserve">
+    <value>submitter</value>
+  </data>
+  <data name="Comments.ByCoordinator" xml:space="preserve">
+    <value>coordinator</value>
+  </data>
+  <data name="Image.RemoveConfirm" xml:space="preserve">
+    <value>Remove photo</value>
+  </data>
+  <data name="Image.RemoveHint" xml:space="preserve">
+    <value>The photo disappears from the offer at once, also from the programme. The submitter can add another one.</value>
+  </data>
+  <data name="Image.RemoveInappropriate" xml:space="preserve">
+    <value>Remove inappropriate photo</value>
+  </data>
+  <data name="Image.RemoveReason" xml:space="preserve">
+    <value>Reason for removal (the submitter will receive it by e-mail)</value>
+  </data>
+  <data name="Image.Removed" xml:space="preserve">
+    <value>The photo has been removed.</value>
+  </data>
+  <data name="Recommendation.Changed" xml:space="preserve">
+    <value>Changed after recommendation</value>
+  </data>
+  <data name="Recommendation.None" xml:space="preserve">
+    <value>No recommendation</value>
+  </data>
+  <data name="Recommendation.Recommended" xml:space="preserve">
+    <value>Recommended</value>
+  </data>
+  <data name="Recommendation.NotRecommended" xml:space="preserve">
+    <value>Not recommended</value>
+  </data>
+  <data name="Review.Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Review.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Review.Author" xml:space="preserve">
+    <value>Submitted by</value>
+  </data>
+  <data name="Review.AwaitingReply" xml:space="preserve">
+    <value>Comment awaiting reply</value>
+  </data>
+  <data name="Review.Back" xml:space="preserve">
+    <value>Back to the offer list</value>
+  </data>
+  <data name="Review.ChangedHint" xml:space="preserve">
+    <value>The offer was changed after this recommendation was issued.</value>
+  </data>
+  <data name="Review.Col.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Review.Col.Author" xml:space="preserve">
+    <value>Submitted by</value>
+  </data>
+  <data name="Review.Col.Submitted" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="Review.Concurrency" xml:space="preserve">
+    <value>The offer has been changed in the meantime. Its current version is shown below — check it and try again.</value>
+  </data>
+  <data name="Review.DecisionHint" xml:space="preserve">
+    <value>A decision changes the offer status and sends a message to the submitter.</value>
+  </data>
+  <data name="Review.DecisionTitle" xml:space="preserve">
+    <value>Decision</value>
+  </data>
+  <data name="Review.DecisionWaiting" xml:space="preserve">
+    <value>The offer is waiting for the event coordinator&apos;s decision.</value>
+  </data>
+  <data name="Review.DoNotRecommend" xml:space="preserve">
+    <value>Do not recommend</value>
+  </data>
+  <data name="Review.Edition" xml:space="preserve">
+    <value>Edition</value>
+  </data>
+  <data name="Review.Empty" xml:space="preserve">
+    <value>No offers match the criteria.</value>
+  </data>
+  <data name="Review.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Review.Lead" xml:space="preserve">
+    <value>Offers in your scope: recommendations, decisions and comments.</value>
+  </data>
+  <data name="Review.More" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="Review.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Review.NoAuthor" xml:space="preserve">
+    <value>Account deleted</value>
+  </data>
+  <data name="Review.NoRecommendationWarning" xml:space="preserve">
+    <value>The unit has not issued a recommendation. You can decide without it.</value>
+  </data>
+  <data name="Review.NoUnit" xml:space="preserve">
+    <value>No unit</value>
+  </data>
+  <data name="Review.NoUnitHint" xml:space="preserve">
+    <value>An offer without a unit goes straight to the decision.</value>
+  </data>
+  <data name="Review.NotFound" xml:space="preserve">
+    <value>Offer not found</value>
+  </data>
+  <data name="Review.NotFoundHint" xml:space="preserve">
+    <value>The offer does not exist or is outside your scope.</value>
+  </data>
+  <data name="Review.Note" xml:space="preserve">
+    <value>Justification</value>
+  </data>
+  <data name="Review.NoteHint" xml:space="preserve">
+    <value>The submitter will see the justification on the offer page and in the email.</value>
+  </data>
+  <data name="Review.OwnOffer" xml:space="preserve">
+    <value>This is your own offer. Another person has to recommend and decide on it.</value>
+  </data>
+  <data name="Review.Queue" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="Review.Recommend" xml:space="preserve">
+    <value>Recommend</value>
+  </data>
+  <data name="Review.Recommendation" xml:space="preserve">
+    <value>Recommendation</value>
+  </data>
+  <data name="Review.RecommendationHint" xml:space="preserve">
+    <value>Unit: {0}. A recommendation does not change the offer status — it guides the person who decides.</value>
+  </data>
+  <data name="Review.RecommendationMissing" xml:space="preserve">
+    <value>The unit has not issued a recommendation yet.</value>
+  </data>
+  <data name="Review.RecommendationTitle" xml:space="preserve">
+    <value>Unit recommendation</value>
+  </data>
+  <data name="Review.RecommendationSaved" xml:space="preserve">
+    <value>Recommendation saved.</value>
+  </data>
+  <data name="Review.Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="Review.Return" xml:space="preserve">
+    <value>Return for correction</value>
+  </data>
+  <data name="Review.Search" xml:space="preserve">
+    <value>Offer title</value>
+  </data>
+  <data name="Review.Shown" xml:space="preserve">
+    <value>Showing {0} of {1}</value>
+  </data>
+  <data name="Review.Sort" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="Review.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Review.Title" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="Review.Window.Closed" xml:space="preserve">
+    <value>The approval window closed on {0}. No decision can be made any more.</value>
+  </data>
+  <data name="Review.Window.NotSet" xml:space="preserve">
+    <value>The edition has no approval window. An administrator sets it in the edition data.</value>
+  </data>
+  <data name="Review.Window.Scheduled" xml:space="preserve">
+    <value>The approval window opens on {0}. No decision can be made before that day.</value>
+  </data>
+  <data name="Review.Yes.Accept" xml:space="preserve">
+    <value>Yes, accept</value>
+  </data>
+  <data name="Review.Yes.Return" xml:space="preserve">
+    <value>Yes, return</value>
+  </data>
+  <data name="Review.Yes.Reject" xml:space="preserve">
+    <value>Yes, reject</value>
+  </data>
+  <data name="Review.Confirm.Accept" xml:space="preserve">
+    <value>Accept the offer?</value>
+  </data>
+  <data name="Review.Confirm.Return" xml:space="preserve">
+    <value>Return the offer for correction?</value>
+  </data>
+  <data name="Review.Confirm.Reject" xml:space="preserve">
+    <value>Reject the offer? This decision cannot be undone.</value>
+  </data>
+  <data name="Review.Decided.Accept" xml:space="preserve">
+    <value>The offer has been accepted.</value>
+  </data>
+  <data name="Review.Decided.Return" xml:space="preserve">
+    <value>The offer has been returned for correction.</value>
+  </data>
+  <data name="Review.Decided.Reject" xml:space="preserve">
+    <value>The offer has been rejected.</value>
+  </data>
+  <data name="Review.Closed.Cancelled" xml:space="preserve">
+    <value>The offer is cancelled. See the history for details.</value>
+  </data>
+  <data name="Review.Closed.Scheduled" xml:space="preserve">
+    <value>The offer was accepted and scheduled.</value>
+  </data>
+  <data name="Review.Closed.Completed" xml:space="preserve">
+    <value>The activity has taken place.</value>
+  </data>
+  <data name="Review.Queue.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Review.Queue.ToRecommend" xml:space="preserve">
+    <value>To recommend</value>
+  </data>
+  <data name="Review.Queue.ToDecide" xml:space="preserve">
+    <value>To decide</value>
+  </data>
+  <data name="Review.Queue.AwaitingReply" xml:space="preserve">
+    <value>Comment awaiting reply</value>
+  </data>
+  <data name="Review.Queue.ChangeRequests" xml:space="preserve">
+    <value>Change requests</value>
+  </data>
+  <data name="Review.Sort.NewestFirst" xml:space="preserve">
+    <value>Newest first</value>
+  </data>
+  <data name="Review.Sort.OldestFirst" xml:space="preserve">
+    <value>Oldest first</value>
+  </data>
+  <data name="Review.Sort.Title" xml:space="preserve">
+    <value>Title A–Z</value>
+  </data>
+  <data name="Error.OutsideScope" xml:space="preserve">
+    <value>This offer is outside your scope.</value>
+  </data>
+  <data name="Error.ApprovalWindowClosed" xml:space="preserve">
+    <value>The approval window is not open.</value>
+  </data>
+  <data name="Error.OwnOffer" xml:space="preserve">
+    <value>You cannot review your own offer.</value>
+  </data>
+  <data name="Error.OfferNotAwaitingDecision" xml:space="preserve">
+    <value>This offer is no longer awaiting a decision.</value>
+  </data>
+  <data name="Error.TooManySelected" xml:space="preserve">
+    <value>Too many offers selected. You can accept at most 100 at a time.</value>
+  </data>
+  <data name="Error.ChangeNotPending" xml:space="preserve">
+    <value>This change request is no longer awaiting a decision.</value>
+  </data>
+  <data name="Error.CommentsUnavailable" xml:space="preserve">
+    <value>A draft has no comments.</value>
+  </data>
+  <data name="Error.CommentRequired" xml:space="preserve">
+    <value>Enter the comment text.</value>
+  </data>
+  <data name="Error.OfferHasNoImage" xml:space="preserve">
+    <value>The offer no longer has a photo.</value>
+  </data>
+  <data name="Error.RecommendationNotApplicable" xml:space="preserve">
+    <value>An offer without a unit is not subject to recommendation.</value>
+  </data>
+  <data name="Review.CurrentEditions" xml:space="preserve">
+    <value>Current editions</value>
+  </data>
+  <data name="Review.AllEditions" xml:space="preserve">
+    <value>Include finished editions</value>
+  </data>
+  <data name="Error.NameRequired" xml:space="preserve">
+    <value>Fill in the required field.</value>
+  </data>
+  <data name="Change.Blocked" xml:space="preserve">
+    <value>This change cannot be approved now:</value>
+  </data>
+  <data name="Change.BlockedHint" xml:space="preserve">
+    <value>Fix the schedule first or reject the request.</value>
+  </data>
+  <data name="Change.Block.Location" xml:space="preserve">
+    <value>{0}: {1} is taken at that time by “{2}” ({3}).</value>
+  </data>
+  <data name="Change.Block.Leader" xml:space="preserve">
+    <value>{0}: {1} leads “{2}” at that time ({3}, {4}).</value>
+  </data>
+  <data name="Change.Block.Path" xml:space="preserve">
+    <value>{0}: the date would overlap another activity of the path “{1}”.</value>
+  </data>
+  <data name="Change.Block.TimeRange" xml:space="preserve">
+    <value>{0}: after the change the date would end after midnight.</value>
+  </data>
+  <data name="Change.Impact.Terms" xml:space="preserve">
+    <value>The end time of the planned dates ({0}) will change. Bookings affected: {1} — the people booked will get an e-mail.</value>
+  </data>
+  <data name="Change.Impact.Leaders" xml:space="preserve">
+    <value>The leaders change — on approval the system checks that they have no other activities at the same time.</value>
+  </data>
+  <data name="Change.Impact.Limit" xml:space="preserve">
+    <value>The planned dates ({0}) keep their own limit. The new limit will be the default for further dates.</value>
+  </data>
+  <data name="Change.Impact.Location" xml:space="preserve">
+    <value>The preferred room is a hint for the planner — the planned dates stay in their rooms.</value>
+  </data>
+  <data name="Change.Impact.OverLimit" xml:space="preserve">
+    <value>{0} of the planned dates already have more places taken than the new limit.</value>
+  </data>
+  <data name="Change.Impact.Repetitions" xml:space="preserve">
+    <value>The offer already has dates ({0}) — more than the new number of sessions ({1}). No date will be removed automatically.</value>
+  </data>
+  <data name="Error.ChangeBlocked" xml:space="preserve">
+    <value>This change cannot be approved because it conflicts with the schedule.</value>
+  </data>
+  <data name="Error.OfferHasReservations" xml:space="preserve">
+    <value>There are already bookings for this offer, so you cannot withdraw it yourself. Contact the organiser.</value>
+  </data>
+  <data name="Error.OfferInPath" xml:space="preserve">
+    <value>The activity is part of a published path, so you cannot withdraw the offer yourself. Contact the organiser.</value>
+  </data>
+  <data name="Details.Terms" xml:space="preserve">
+    <value>Scheduled dates</value>
+  </data>
+  <data name="Details.TermCancelled" xml:space="preserve">
+    <value>cancelled</value>
+  </data>
+  <data name="Export.Download" xml:space="preserve">
+    <value>Download .xlsx</value>
+  </data>
+  <data name="Export.OffersFile" xml:space="preserve">
+    <value>offers</value>
+  </data>
+  <data name="Export.OffersSheet" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="Export.LeadersSheet" xml:space="preserve">
+    <value>Leaders</value>
+  </data>
+  <data name="Export.Id" xml:space="preserve">
+    <value>No.</value>
+  </data>
+  <data name="Export.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Export.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Export.Recommendation" xml:space="preserve">
+    <value>Recommendation</value>
+  </data>
+  <data name="Export.Edition" xml:space="preserve">
+    <value>Edition</value>
+  </data>
+  <data name="Export.MainEvent" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="Export.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Export.ActivityType" xml:space="preserve">
+    <value>Activity type</value>
+  </data>
+  <data name="Export.ScienceField" xml:space="preserve">
+    <value>Field of science</value>
+  </data>
+  <data name="Export.TargetGroup" xml:space="preserve">
+    <value>Target group</value>
+  </data>
+  <data name="Export.Duration" xml:space="preserve">
+    <value>Duration (min)</value>
+  </data>
+  <data name="Export.Repetitions" xml:space="preserve">
+    <value>Number of sessions</value>
+  </data>
+  <data name="Export.MaxParticipants" xml:space="preserve">
+    <value>Participant limit</value>
+  </data>
+  <data name="Export.Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="Export.AuthorEmail" xml:space="preserve">
+    <value>Author email</value>
+  </data>
+  <data name="Export.SubmittedAt" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="Export.UpdatedAt" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="Export.FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Export.LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="Export.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Export.EquipmentDownload" xml:space="preserve">
+    <value>Equipment and materials (.xlsx)</value>
+  </data>
+  <data name="Export.Selected" xml:space="preserve">
+    <value>Download selected (.xlsx)</value>
+  </data>
+  <data name="Export.EquipmentFile" xml:space="preserve">
+    <value>equipment</value>
+  </data>
+  <data name="Export.TotalsSheet" xml:space="preserve">
+    <value>Totals</value>
+  </data>
+  <data name="Export.ByOfferSheet" xml:space="preserve">
+    <value>By offer</value>
+  </data>
+  <data name="Export.Equipment" xml:space="preserve">
+    <value>Equipment</value>
+  </data>
+  <data name="Export.Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Export.OfferCount" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="Export.Materials" xml:space="preserve">
+    <value>Materials and notes</value>
+  </data>
+  <data name="Review.NoteRequired" xml:space="preserve">
+    <value>(required to reject or return)</value>
+  </data>
+  <data name="Error.DecisionNoteRequired" xml:space="preserve">
+    <value>Give the submitter a justification when rejecting or returning the offer.</value>
+  </data>
+  <data name="Error.LeaderEmailDuplicate" xml:space="preserve">
+    <value>Each leader must have a different email address.</value>
+  </data>
+  <data name="Export.All" xml:space="preserve">
+    <value>all</value>
+  </data>
+  <data name="Form.Location.Option" xml:space="preserve">
+    <value>{0} (seats: {1})</value>
+  </data>
+  <data name="Form.Location.Capacity" xml:space="preserve">
+    <value>Capacity of the selected place: {0}.</value>
+  </data>
+  <data name="Form.Location.NoCapacity" xml:space="preserve">
+    <value>The capacity of this place is not given.</value>
+  </data>
+  <data name="Form.Location.TooSmall" xml:space="preserve">
+    <value>The maximum number of participants ({0}) exceeds the capacity of the selected place ({1}). You can save and submit the offer, but consider a larger room or a lower limit.</value>
+  </data>
+  <data name="Form.Required" xml:space="preserve">
+    <value>required</value>
+  </data>
+  <data name="Form.RequiredLegendDraft" xml:space="preserve">
+    <value>Fields required to submit the offer. A draft needs only the event and the title.</value>
+  </data>
+  <data name="Form.RequiredLegend" xml:space="preserve">
+    <value>Required fields.</value>
+  </data>
+  <data name="Form.RepetitionsHint" xml:space="preserve">
+    <value>How many times the activity should take place, e.g. 3 groups one after another means 3 sessions.</value>
+  </data>
+  <data name="Review.OwnOfferAdmin" xml:space="preserve">
+    <value>This is your own offer. As an administrator you can review it, and the history will show that the decision concerns your own offer.</value>
+  </data>
+  <data name="History.OwnReview" xml:space="preserve">
+    <value>on own offer</value>
+  </data>
+  <data name="CancelOffer.Title" xml:space="preserve">
+    <value>Cancelling the offer</value>
+  </data>
+  <data name="CancelOffer.Hint" xml:space="preserve">
+    <value>For an offer that is already accepted, for example when the leader has resigned. This cannot be undone: the author would have to submit the offer again.</value>
+  </data>
+  <data name="CancelOffer.Open" xml:space="preserve">
+    <value>Cancel the offer</value>
+  </data>
+  <data name="CancelOffer.InPath" xml:space="preserve">
+    <value>The activity is in a published path: {0}. First remove it from the path or cancel the path.</value>
+  </data>
+  <data name="CancelOffer.Effect" xml:space="preserve">
+    <value>Sessions that have not started yet will be cancelled: {0}, together with reservations: {1}.</value>
+  </data>
+  <data name="CancelOffer.Reason" xml:space="preserve">
+    <value>Reason for the author of the offer</value>
+  </data>
+  <data name="CancelOffer.Message" xml:space="preserve">
+    <value>Message for registered people</value>
+  </data>
+  <data name="CancelOffer.Yes" xml:space="preserve">
+    <value>Yes, cancel the offer</value>
+  </data>
+  <data name="CancelOffer.Done" xml:space="preserve">
+    <value>The offer has been cancelled.</value>
+  </data>
+  <data name="Error.CancelReasonRequired" xml:space="preserve">
+    <value>Give a reason for cancelling the offer.</value>
+  </data>
+  <data name="Error.CancelledOfferInPath" xml:space="preserve">
+    <value>The activity is in a published path. First remove it from the path or cancel the path.</value>
+  </data>
+  <data name="History.CancelledByOrganizer" xml:space="preserve">
+    <value>The organiser cancelled the offer</value>
+  </data>
+  <data name="Comments.Arrived" xml:space="preserve">
+    <value>New comment: {0}</value>
+  </data>
+  <data name="Error.ProposedOptionDeleted" xml:space="preserve">
+    <value>An item chosen in the change request (field, target group, room or equipment) has been deleted. Reject the request and ask the author for a new one.</value>
+  </data>
+  <data name="Review.AuthorNotified" xml:space="preserve">
+    <value>The author will get an e-mail.</value>
+  </data>
+  <data name="CancelOffer.Participants" xml:space="preserve">
+    <value>Registered people will get an e-mail.</value>
+  </data>
+  <data name="Review.NoteHintPage" xml:space="preserve">
+    <value>The justification will be shown on the offer page.</value>
+  </data>
+  <data name="Change.Image" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+</root>

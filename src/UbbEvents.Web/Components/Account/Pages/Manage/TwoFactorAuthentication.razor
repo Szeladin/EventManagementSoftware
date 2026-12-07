@@ -1,0 +1,72 @@
+﻿@page "/Account/Manage/TwoFactorAuthentication"
+
+@inject GetTwoFactorStatus GetTwoFactorStatus
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["TwoFactor.Title"]</PageTitle>
+
+<StatusMessage />
+<h3>@A["TwoFactor.Title"]</h3>
+
+@if (is2faEnabled)
+{
+    if (recoveryCodesLeft == 0)
+    {
+        <div class="alert alert-danger">
+            <strong>@A["TwoFactor.NoCodesLeft"]</strong>
+            <p>@A["TwoFactor.MustGenerate"] <a href="Account/Manage/GenerateRecoveryCodes">@A["TwoFactor.GenerateLink"]</a></p>
+        </div>
+    }
+    else if (recoveryCodesLeft == 1)
+    {
+        <div class="alert alert-danger">
+            <strong>@A["TwoFactor.OneCodeLeft"]</strong>
+            <p>@A["TwoFactor.CanGenerate"] <a href="Account/Manage/GenerateRecoveryCodes">@A["TwoFactor.GenerateLink"]</a></p>
+        </div>
+    }
+    else if (recoveryCodesLeft <= 3)
+    {
+        <div class="alert alert-warning">
+            <strong>@A["TwoFactor.CodesLeft", recoveryCodesLeft]</strong>
+            <p>@A["TwoFactor.ShouldGenerate"] <a href="Account/Manage/GenerateRecoveryCodes">@A["TwoFactor.GenerateLink"]</a></p>
+        </div>
+    }
+
+    if (!requiredForRole)
+    {
+        <a href="Account/Manage/Disable2fa" class="btn btn-primary">@A["TwoFactor.Disable"]</a>
+    }
+    <a href="Account/Manage/GenerateRecoveryCodes" class="btn btn-primary">@A["TwoFactor.ResetCodes"]</a>
+}
+
+<h4 class="mt-4">@A["TwoFactor.AuthenticatorApp"]</h4>
+@if (!hasAuthenticator)
+{
+    <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">@A["TwoFactor.AddApp"]</a>
+}
+else
+{
+    <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">@A["TwoFactor.SetupApp"]</a>
+    <a href="Account/Manage/ResetAuthenticator" class="btn btn-primary">@A["TwoFactor.ResetApp"]</a>
+}
+
+@code {
+    private bool hasAuthenticator;
+    private int recoveryCodesLeft;
+    private bool is2faEnabled;
+    private bool requiredForRole;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await GetTwoFactorStatus.ExecuteAsync() is not { } status)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        (is2faEnabled, hasAuthenticator, recoveryCodesLeft, requiredForRole) = status;
+    }
+}

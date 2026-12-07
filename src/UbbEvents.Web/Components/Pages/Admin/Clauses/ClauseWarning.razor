@@ -1,0 +1,16 @@
+﻿@using UbbEvents.Application.Privacy
+@inject ListClauseVersions ListClauses
+
+@if (warn)
+{
+    <div class="alert alert-warning" role="status" id="clause-warning">
+        @T["Clauses.Placeholders"] <a href="admin/clauses">@L["Panel.Clauses"]</a>
+    </div>
+}
+
+@code {
+    private bool warn;
+
+    protected override async Task OnInitializedAsync() =>
+        warn = (await ListClauses.ExecuteAsync()).FirstOrDefault(v => v.State == ClauseState.Current) is not { HasPlaceholders: false };
+}

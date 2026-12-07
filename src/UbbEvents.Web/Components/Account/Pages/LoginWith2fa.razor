@@ -1,0 +1,90 @@
+﻿@page "/Account/LoginWith2fa"
+@attribute [AllowAnonymous]
+
+@using System.ComponentModel.DataAnnotations
+
+@inject CheckPendingTwoFactorLogin CheckPendingTwoFactorLogin
+@inject SignInWithSecondFactor SignInWithSecondFactor
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["LoginWith2fa.Title"]</PageTitle>
+
+<h1>@A["LoginWith2fa.Title"]</h1>
+<hr />
+<StatusMessage Message="@message" />
+<p>@A["LoginWith2fa.Text"]</p>
+<div class="row">
+    <div class="col-md-6">
+        <EditForm Model="Input" FormName="login-with-2fa" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+            <input type="hidden" name="RememberMe" value="@RememberMe" />
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.TwoFactorCode" id="Input.TwoFactorCode" class="form-control" autocomplete="one-time-code" inputmode="numeric" placeholder="000000" />
+                <label for="Input.TwoFactorCode" class="form-label">@VM.Field_TwoFactorCode</label>
+                <ValidationMessage For="() => Input.TwoFactorCode" class="text-danger" />
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@A["Login.Submit"]</button>
+        </EditForm>
+    </div>
+</div>
+<p class="mt-3">
+    @A["LoginWith2fa.NoDevice"]
+    <a href="@RecoveryUrl">@A["LoginWith2fa.UseRecoveryCode"]</a>
+</p>
+
+@code {
+    private string? message;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool RememberMe { get; set; }
+
+    private string RecoveryUrl =>
+        NavigationManager.GetUriWithQueryParameters("Account/LoginWithRecoveryCode", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl });
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        if (!await CheckPendingTwoFactorLogin.ExecuteAsync())
+        {
+            RedirectManager.RedirectTo("Account/Login");
+        }
+    }
+
+    private async Task OnValidSubmitAsync()
+    {
+        switch (await SignInWithSecondFactor.ExecuteAsync(SecondFactor.Authenticator, Input.TwoFactorCode, RememberMe))
+        {
+            case LoginResult.SignedIn:
+                RedirectManager.RedirectTo(ReturnUrl);
+                break;
+            case LoginResult.LockedOut:
+                RedirectManager.RedirectTo("Account/Lockout");
+                break;
+            case LoginResult.NoPendingLogin:
+                RedirectManager.RedirectTo("Account/Login");
+                break;
+            default:
+                message = "Error.InvalidAuthenticatorCode";
+                break;
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [StringLength(7, MinimumLength = 6, ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.StringLength))]
+        [DataType(DataType.Text)]
+        [Display(Name = nameof(VM.Field_TwoFactorCode), ResourceType = typeof(VM))]
+        public string TwoFactorCode { get; set; } = "";
+    }
+}

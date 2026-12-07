@@ -1,0 +1,1379 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+  <data name="Dashboard.Title" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Dashboard.Lead" xml:space="preserve">
+    <value>Event system configuration.</value>
+  </data>
+  <data name="Dashboard.Roles" xml:space="preserve">
+    <value>Roles and their permissions.</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.ConfirmDelete" xml:space="preserve">
+    <value>Are you sure?</value>
+  </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>Yes, delete</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Common.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Common.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Common.Optional" xml:space="preserve">
+    <value>optional</value>
+  </data>
+  <data name="Common.Breadcrumb" xml:space="preserve">
+    <value>Breadcrumb</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Item not found. Refresh the page.</value>
+  </data>
+  <data name="Error.Concurrency" xml:space="preserve">
+    <value>The data has been changed by someone else in the meantime. Refresh the page and try again.</value>
+  </data>
+  <data name="Error.DuplicateName" xml:space="preserve">
+    <value>This name already exists.</value>
+  </data>
+  <data name="Error.NameRequired" xml:space="preserve">
+    <value>Name is required.</value>
+  </data>
+  <data name="Error.TextTooLong" xml:space="preserve">
+    <value>The text is too long.</value>
+  </data>
+  <data name="Error.CannotRemoveOwnAdminRole" xml:space="preserve">
+    <value>You cannot remove the Administrator role from yourself.</value>
+  </data>
+  <data name="Error.CannotBlockSelf" xml:space="preserve">
+    <value>You cannot block your own account.</value>
+  </data>
+  <data name="Error.LastAdministrator" xml:space="preserve">
+    <value>At least one active administrator must remain in the system.</value>
+  </data>
+  <data name="Error.RoleLocked" xml:space="preserve">
+    <value>This role cannot be changed.</value>
+  </data>
+  <data name="Error.RoleNameFixed" xml:space="preserve">
+    <value>The name of a built-in role cannot be changed.</value>
+  </data>
+  <data name="Error.RoleNameReserved" xml:space="preserve">
+    <value>This name is reserved for a built-in role.</value>
+  </data>
+  <data name="Error.RoleBuiltIn" xml:space="preserve">
+    <value>A built-in role cannot be deleted.</value>
+  </data>
+  <data name="Error.RoleInUse" xml:space="preserve">
+    <value>This role is assigned to accounts. Remove it from them first.</value>
+  </data>
+  <data name="Error.UnknownPermission" xml:space="preserve">
+    <value>Unknown permission.</value>
+  </data>
+  <data name="Accounts.Title" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="Accounts.SearchLabel" xml:space="preserve">
+    <value>Last name, first name or email</value>
+  </data>
+  <data name="Accounts.RoleFilter" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Accounts.AllRoles" xml:space="preserve">
+    <value>All roles</value>
+  </data>
+  <data name="Accounts.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Accounts.Empty" xml:space="preserve">
+    <value>No accounts match the criteria.</value>
+  </data>
+  <data name="Accounts.Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Accounts.Col.Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Accounts.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Accounts.Shown" xml:space="preserve">
+    <value>Showing {0} of {1}</value>
+  </data>
+  <data name="Accounts.More" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="Account.State.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Account.State.Blocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="Account.State.Unconfirmed" xml:space="preserve">
+    <value>Email not confirmed</value>
+  </data>
+  <data name="Account.TwoFactor.On" xml:space="preserve">
+    <value>2FA enabled</value>
+  </data>
+  <data name="Account.TwoFactor.Off" xml:space="preserve">
+    <value>No 2FA</value>
+  </data>
+  <data name="Account.NotFound" xml:space="preserve">
+    <value>Account not found</value>
+  </data>
+  <data name="Account.Self" xml:space="preserve">
+    <value>This is your account.</value>
+  </data>
+  <data name="Account.Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Account.RolesHint" xml:space="preserve">
+    <value>An account&apos;s permissions are the sum of its roles&apos; permissions. Changes take effect immediately, even if the person is signed in.</value>
+  </data>
+  <data name="Account.OwnAdminHint" xml:space="preserve">
+    <value>You cannot remove the Administrator role from yourself.</value>
+  </data>
+  <data name="Account.SaveRoles" xml:space="preserve">
+    <value>Save roles</value>
+  </data>
+  <data name="Account.RolesSaved" xml:space="preserve">
+    <value>Roles saved.</value>
+  </data>
+  <data name="Account.Block" xml:space="preserve">
+    <value>Account blocking</value>
+  </data>
+  <data name="Account.BlockHint" xml:space="preserve">
+    <value>A blocked account cannot sign in and its open sessions end immediately.</value>
+  </data>
+  <data name="Account.Block.Do" xml:space="preserve">
+    <value>Block account</value>
+  </data>
+  <data name="Account.Block.Question" xml:space="preserve">
+    <value>Block this account?</value>
+  </data>
+  <data name="Account.Block.Yes" xml:space="preserve">
+    <value>Yes, block</value>
+  </data>
+  <data name="Account.Block.Undo" xml:space="preserve">
+    <value>Unblock account</value>
+  </data>
+  <data name="Account.Blocked" xml:space="preserve">
+    <value>Account blocked.</value>
+  </data>
+  <data name="Roles.Title" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Roles.Lead" xml:space="preserve">
+    <value>A role is a set of permissions. An account can have several roles.</value>
+  </data>
+  <data name="Roles.New" xml:space="preserve">
+    <value>New role</value>
+  </data>
+  <data name="Roles.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Roles.BuiltIn" xml:space="preserve">
+    <value>Built-in</value>
+  </data>
+  <data name="Roles.TwoFactor" xml:space="preserve">
+    <value>Requires 2FA</value>
+  </data>
+  <data name="Roles.Scoped" xml:space="preserve">
+    <value>Scoped</value>
+  </data>
+  <data name="Roles.PermissionCount" xml:space="preserve">
+    <value>Permissions: {0}</value>
+  </data>
+  <data name="Roles.AllPermissions" xml:space="preserve">
+    <value>Permissions: all</value>
+  </data>
+  <data name="Roles.UserCount" xml:space="preserve">
+    <value>Accounts: {0}</value>
+  </data>
+  <data name="Role.NotFound" xml:space="preserve">
+    <value>Role not found</value>
+  </data>
+  <data name="Role.Locked.Admin" xml:space="preserve">
+    <value>The Administrator always has all permissions and mandatory 2FA. This role cannot be changed.</value>
+  </data>
+  <data name="Role.Locked.User" xml:space="preserve">
+    <value>Every account has the User role. It grants no panel permissions and cannot be changed.</value>
+  </data>
+  <data name="Role.NameFixed" xml:space="preserve">
+    <value>The name of a built-in role cannot be changed.</value>
+  </data>
+  <data name="Role.RequiresTwoFactor" xml:space="preserve">
+    <value>Requires two-factor authentication (2FA)</value>
+  </data>
+  <data name="Role.RequiresTwoFactor.Hint" xml:space="preserve">
+    <value>A person with this role must set up 2FA, and the role&apos;s permissions work only after signing in with a code.</value>
+  </data>
+  <data name="Role.IsScoped" xml:space="preserve">
+    <value>Works only within the assigned scope</value>
+  </data>
+  <data name="Role.IsScoped.Hint" xml:space="preserve">
+    <value>Offer-related permissions apply only to the main events and units assigned to the account.</value>
+  </data>
+  <data name="Role.Permissions" xml:space="preserve">
+    <value>Permissions</value>
+  </data>
+  <data name="Role.Permissions.None" xml:space="preserve">
+    <value>A role without permissions gives no access to the panel.</value>
+  </data>
+  <data name="Role.Save" xml:space="preserve">
+    <value>Save role</value>
+  </data>
+  <data name="Role.Saved" xml:space="preserve">
+    <value>Role saved. The change takes effect immediately.</value>
+  </data>
+  <data name="Role.Delete" xml:space="preserve">
+    <value>Delete role</value>
+  </data>
+  <data name="Role.DeleteQuestion" xml:space="preserve">
+    <value>Delete the role?</value>
+  </data>
+  <data name="Role.InUseHint" xml:space="preserve">
+    <value>Accounts with this role: {0}. To delete it, remove it from those accounts first.</value>
+  </data>
+  <data name="Role.Admin" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="Role.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Role.ChiefCoordinator" xml:space="preserve">
+    <value>Chief coordinator</value>
+  </data>
+  <data name="Role.Coordinator" xml:space="preserve">
+    <value>Coordinator</value>
+  </data>
+  <data name="PermissionGroup.Configuration" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="PermissionGroup.Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="PermissionGroup.Offers" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="Permission.editions.manage" xml:space="preserve">
+    <value>Editions, main events, time windows and temporary locations</value>
+  </data>
+  <data name="Permission.locations.manage" xml:space="preserve">
+    <value>Buildings and rooms</value>
+  </data>
+  <data name="Permission.dictionaries.manage" xml:space="preserve">
+    <value>Dictionaries</value>
+  </data>
+  <data name="Permission.emails.manage" xml:space="preserve">
+    <value>Email queue and message content</value>
+  </data>
+  <data name="Permission.offers.recommend" xml:space="preserve">
+    <value>Recommend offers (scoped roles: only in assigned units)</value>
+  </data>
+  <data name="Permission.offers.decide" xml:space="preserve">
+    <value>Decide on offers: accept, reject, return (scoped roles: only in assigned main events)</value>
+  </data>
+  <data name="Permission.schedule.plan" xml:space="preserve">
+    <value>Plan the schedule (scoped roles: only in assigned main events)</value>
+  </data>
+  <data name="Permission.reservations.manage" xml:space="preserve">
+    <value>Managing bookings (when scoped: only in assigned events)</value>
+  </data>
+  <data name="Audit.Title" xml:space="preserve">
+    <value>Audit log</value>
+  </data>
+  <data name="Audit.Lead" xml:space="preserve">
+    <value>A record of operations in the system: data changes, sign-ins, reads of personal data and exports. Entries cannot be changed or deleted; those older than the period set in Settings are removed automatically.</value>
+  </data>
+  <data name="Audit.Filter.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Audit.Filter.Action" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="Audit.Filter.Entity" xml:space="preserve">
+    <value>Object type</value>
+  </data>
+  <data name="Audit.Filter.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Audit.Filter.To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Audit.Filter.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Audit.Filter.Apply" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Audit.Empty" xml:space="preserve">
+    <value>No entries match the filters.</value>
+  </data>
+  <data name="Audit.Col.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Audit.Col.Who" xml:space="preserve">
+    <value>Who</value>
+  </data>
+  <data name="Audit.Col.Action" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="Audit.Col.Object" xml:space="preserve">
+    <value>Object</value>
+  </data>
+  <data name="Audit.Col.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Audit.Col.Field" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="Audit.Col.Before" xml:space="preserve">
+    <value>Before</value>
+  </data>
+  <data name="Audit.Col.After" xml:space="preserve">
+    <value>After</value>
+  </data>
+  <data name="Audit.Show" xml:space="preserve">
+    <value>Details ({0})</value>
+  </data>
+  <data name="Audit.Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Audit.HiddenValue" xml:space="preserve">
+    <value>changed — the value is not recorded</value>
+  </data>
+  <data name="Audit.Unchanged" xml:space="preserve">
+    <value>(unchanged)</value>
+  </data>
+  <data name="Audit.Shown" xml:space="preserve">
+    <value>Showing {0} of {1}.</value>
+  </data>
+  <data name="Audit.More" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="Audit.NoUser" xml:space="preserve">
+    <value>System or a person not signed in</value>
+  </data>
+  <data name="Audit.DeletedAccount" xml:space="preserve">
+    <value>Deleted account</value>
+  </data>
+  <data name="Audit.Action.Create" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Audit.Action.Update" xml:space="preserve">
+    <value>Changed</value>
+  </data>
+  <data name="Audit.Action.Delete" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="Audit.Action.ReadPersonalData" xml:space="preserve">
+    <value>Personal data viewed</value>
+  </data>
+  <data name="Audit.Action.Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Audit.Action.Login" xml:space="preserve">
+    <value>Sign-in</value>
+  </data>
+  <data name="Audit.Action.LoginFailed" xml:space="preserve">
+    <value>Failed sign-in</value>
+  </data>
+  <data name="Audit.Action.RoleChanged" xml:space="preserve">
+    <value>Account role changed</value>
+  </data>
+  <data name="Audit.Action.Anonymize" xml:space="preserve">
+    <value>Anonymisation</value>
+  </data>
+  <data name="Audit.Entity.Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Audit.Entity.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Audit.Entity.RolePermission" xml:space="preserve">
+    <value>Role permission</value>
+  </data>
+  <data name="Audit.Entity.CoordinatorScope" xml:space="preserve">
+    <value>Coordinator scope</value>
+  </data>
+  <data name="Audit.Entity.Offer" xml:space="preserve">
+    <value>Offer</value>
+  </data>
+  <data name="Audit.Entity.OfferLeader" xml:space="preserve">
+    <value>Offer leader</value>
+  </data>
+  <data name="Audit.Entity.OfferEquipment" xml:space="preserve">
+    <value>Offer equipment</value>
+  </data>
+  <data name="Audit.Entity.Slot" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Audit.Entity.Path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Audit.Entity.PathSlot" xml:space="preserve">
+    <value>Date in a path</value>
+  </data>
+  <data name="Audit.Entity.Reservation" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="Audit.Entity.Edition" xml:space="preserve">
+    <value>Edition</value>
+  </data>
+  <data name="Audit.Entity.MainEvent" xml:space="preserve">
+    <value>Main event</value>
+  </data>
+  <data name="Audit.Entity.TimeWindow" xml:space="preserve">
+    <value>Time window</value>
+  </data>
+  <data name="Audit.Entity.Building" xml:space="preserve">
+    <value>Building</value>
+  </data>
+  <data name="Audit.Entity.Location" xml:space="preserve">
+    <value>Room or place</value>
+  </data>
+  <data name="Audit.Entity.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Audit.Entity.ScienceField" xml:space="preserve">
+    <value>Field of science</value>
+  </data>
+  <data name="Audit.Entity.ActivityType" xml:space="preserve">
+    <value>Activity type</value>
+  </data>
+  <data name="Audit.Entity.TargetGroup" xml:space="preserve">
+    <value>Target group</value>
+  </data>
+  <data name="Audit.Entity.EquipmentType" xml:space="preserve">
+    <value>Equipment type</value>
+  </data>
+  <data name="Audit.Entity.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Audit.Entity.EmailTemplate" xml:space="preserve">
+    <value>Message text</value>
+  </data>
+  <data name="Audit.Entity.ClauseVersion" xml:space="preserve">
+    <value>Notice version</value>
+  </data>
+  <data name="Audit.Filter.UserHint" xml:space="preserve">
+    <value>name or e-mail</value>
+  </data>
+  <data name="Audit.Entity.Image" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Audit.Entity.PathPoint" xml:space="preserve">
+    <value>Path organisational item</value>
+  </data>
+  <data name="Dashboard.Audit" xml:space="preserve">
+    <value>Who changed or viewed what, and when.</value>
+  </data>
+  <data name="Dashboard.Accounts" xml:space="preserve">
+    <value>Roles and account blocking.</value>
+  </data>
+  <data name="Accounts.Lead" xml:space="preserve">
+    <value>Roles and account blocking. Users create their accounts by registering.</value>
+  </data>
+  <data name="Accounts.Col.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Account.Unblocked" xml:space="preserve">
+    <value>Account unblocked.</value>
+  </data>
+  <data name="Dictionaries.Title" xml:space="preserve">
+    <value>Dictionaries</value>
+  </data>
+  <data name="Dictionaries.Lead" xml:space="preserve">
+    <value>Options offered in the offer form and in coordinator scopes. An item in use cannot be deleted — you can hide it.</value>
+  </data>
+  <data name="Dictionaries.Kinds" xml:space="preserve">
+    <value>Dictionary types</value>
+  </data>
+  <data name="Dictionary.Unit" xml:space="preserve">
+    <value>Units</value>
+  </data>
+  <data name="Dictionary.ScienceField" xml:space="preserve">
+    <value>Fields of science</value>
+  </data>
+  <data name="Dictionary.ActivityType" xml:space="preserve">
+    <value>Activity types</value>
+  </data>
+  <data name="Dictionary.TargetGroup" xml:space="preserve">
+    <value>Target groups</value>
+  </data>
+  <data name="Dictionary.EquipmentType" xml:space="preserve">
+    <value>Equipment types</value>
+  </data>
+  <data name="Dictionaries.Empty" xml:space="preserve">
+    <value>This dictionary is empty.</value>
+  </data>
+  <data name="Dictionaries.UnitsHint" xml:space="preserve">
+    <value>Add university units (faculties, institutes). They are needed in offers and coordinator scopes.</value>
+  </data>
+  <data name="Dictionaries.Add" xml:space="preserve">
+    <value>Add item</value>
+  </data>
+  <data name="Dictionaries.Edit" xml:space="preserve">
+    <value>Edit item</value>
+  </data>
+  <data name="Dictionaries.Sections" xml:space="preserve">
+    <value>Offer form sections</value>
+  </data>
+  <data name="Dictionaries.SectionsHint" xml:space="preserve">
+    <value>A disabled section does not appear in the offer form for this type.</value>
+  </data>
+  <data name="Dictionaries.Section.Schedule" xml:space="preserve">
+    <value>Duration and number of sessions</value>
+  </data>
+  <data name="Dictionaries.Section.ParticipantLimit" xml:space="preserve">
+    <value>Participant limit</value>
+  </data>
+  <data name="Dictionaries.SortHint" xml:space="preserve">
+    <value>Lower number — higher on the selection list.</value>
+  </data>
+  <data name="Dictionaries.Saved" xml:space="preserve">
+    <value>Item saved.</value>
+  </data>
+  <data name="Dictionaries.Deleted" xml:space="preserve">
+    <value>Item deleted.</value>
+  </data>
+  <data name="Dictionaries.Hidden" xml:space="preserve">
+    <value>Item hidden — it will not appear in new forms.</value>
+  </data>
+  <data name="Dictionaries.Restored" xml:space="preserve">
+    <value>Item is available again.</value>
+  </data>
+  <data name="Common.Visible" xml:space="preserve">
+    <value>Visible</value>
+  </data>
+  <data name="Common.HiddenState" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="Common.Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Common.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Error.InUse" xml:space="preserve">
+    <value>This item is in use and cannot be deleted. You can hide it.</value>
+  </data>
+  <data name="Error.ValueOutOfRange" xml:space="preserve">
+    <value>The value is out of the allowed range.</value>
+  </data>
+  <data name="Dashboard.Dictionaries" xml:space="preserve">
+    <value>Units, fields, activity types, groups and equipment.</value>
+  </data>
+  <data name="Locations.Title" xml:space="preserve">
+    <value>Buildings and rooms</value>
+  </data>
+  <data name="Locations.Lead" xml:space="preserve">
+    <value>University rooms available when scheduling activities. A building with rooms and a room with scheduled sessions cannot be deleted — you can hide them.</value>
+  </data>
+  <data name="Buildings.Title" xml:space="preserve">
+    <value>Buildings</value>
+  </data>
+  <data name="Buildings.Add" xml:space="preserve">
+    <value>Add building</value>
+  </data>
+  <data name="Buildings.Edit" xml:space="preserve">
+    <value>Edit building</value>
+  </data>
+  <data name="Buildings.Empty" xml:space="preserve">
+    <value>There are no buildings yet.</value>
+  </data>
+  <data name="Buildings.RoomCount" xml:space="preserve">
+    <value>Rooms: {0}</value>
+  </data>
+  <data name="Buildings.HiddenNote" xml:space="preserve">
+    <value>This building is hidden — its rooms will not be available for scheduling, though they keep their settings.</value>
+  </data>
+  <data name="Buildings.Saved" xml:space="preserve">
+    <value>Building saved.</value>
+  </data>
+  <data name="Buildings.Deleted" xml:space="preserve">
+    <value>Building deleted.</value>
+  </data>
+  <data name="Buildings.Hidden" xml:space="preserve">
+    <value>Building hidden.</value>
+  </data>
+  <data name="Buildings.Restored" xml:space="preserve">
+    <value>Building is available again.</value>
+  </data>
+  <data name="Rooms.Title" xml:space="preserve">
+    <value>Rooms</value>
+  </data>
+  <data name="Rooms.Add" xml:space="preserve">
+    <value>Add room</value>
+  </data>
+  <data name="Rooms.Edit" xml:space="preserve">
+    <value>Edit room</value>
+  </data>
+  <data name="Rooms.Empty" xml:space="preserve">
+    <value>This building has no rooms yet.</value>
+  </data>
+  <data name="Rooms.NoCapacity" xml:space="preserve">
+    <value>not set</value>
+  </data>
+  <data name="Rooms.CapacityHint" xml:space="preserve">
+    <value>Optional, from 1 to 5000. Without capacity, scheduling does not warn about exceeding the limit.</value>
+  </data>
+  <data name="Rooms.Saved" xml:space="preserve">
+    <value>Room saved.</value>
+  </data>
+  <data name="Rooms.Deleted" xml:space="preserve">
+    <value>Room deleted.</value>
+  </data>
+  <data name="Rooms.Hidden" xml:space="preserve">
+    <value>Room hidden — it will not be available for scheduling.</value>
+  </data>
+  <data name="Rooms.Restored" xml:space="preserve">
+    <value>Room is available again.</value>
+  </data>
+  <data name="Dashboard.Locations" xml:space="preserve">
+    <value>Buildings, rooms and their capacity.</value>
+  </data>
+  <data name="Buildings.HiddenState" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="Error.BuildingInUse" xml:space="preserve">
+    <value>The building has rooms, so it cannot be deleted. Delete its rooms first or hide the building.</value>
+  </data>
+  <data name="Error.RoomInUse" xml:space="preserve">
+    <value>The room has scheduled sessions or is chosen in an offer, so it cannot be deleted. You can hide it. See below where it is used.</value>
+  </data>
+  <data name="Dashboard.Editions" xml:space="preserve">
+    <value>Festival editions: dates, main events and windows.</value>
+  </data>
+  <data name="Editions.Title" xml:space="preserve">
+    <value>Editions</value>
+  </data>
+  <data name="Editions.Lead" xml:space="preserve">
+    <value>Each festival edition: dates, main events, offer, approval and registration windows.</value>
+  </data>
+  <data name="Editions.Add" xml:space="preserve">
+    <value>New edition</value>
+  </data>
+  <data name="Editions.AddHint" xml:space="preserve">
+    <value>A new edition is a draft. Set its description, events and windows on its page.</value>
+  </data>
+  <data name="Editions.Empty" xml:space="preserve">
+    <value>There are no editions yet.</value>
+  </data>
+  <data name="Editions.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Editions.Dates" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="Editions.Status.Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="Editions.Status.Published" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="Editions.Status.Finished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="Editions.Window.OfferSubmission" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="Editions.Window.Approval" xml:space="preserve">
+    <value>Approval</value>
+  </data>
+  <data name="Editions.Window.Registration" xml:space="preserve">
+    <value>Registration</value>
+  </data>
+  <data name="Editions.WindowState.NotSet" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="Editions.WindowState.Scheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="Editions.WindowState.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Editions.WindowState.Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="Editions.Created" xml:space="preserve">
+    <value>Edition created as a draft.</value>
+  </data>
+  <data name="Editions.Deleted" xml:space="preserve">
+    <value>Edition deleted.</value>
+  </data>
+  <data name="Edition.NotFound" xml:space="preserve">
+    <value>Edition not found</value>
+  </data>
+  <data name="Edition.Tabs" xml:space="preserve">
+    <value>Edition settings</value>
+  </data>
+  <data name="Edition.Tab.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Edition.Tab.Events" xml:space="preserve">
+    <value>Main events</value>
+  </data>
+  <data name="Edition.DatesHint" xml:space="preserve">
+    <value>If the edition has one event with the same dates, changing the dates moves that event too.</value>
+  </data>
+  <data name="Edition.Saved" xml:space="preserve">
+    <value>Edition details saved.</value>
+  </data>
+  <data name="Events.NoneHint" xml:space="preserve">
+    <value>The edition has no main events. Publishing creates one event with the edition's name and dates.</value>
+  </data>
+  <data name="Events.Add" xml:space="preserve">
+    <value>Add event</value>
+  </data>
+  <data name="Events.Edit" xml:space="preserve">
+    <value>Edit event</value>
+  </data>
+  <data name="Events.Saved" xml:space="preserve">
+    <value>Event saved.</value>
+  </data>
+  <data name="Events.Deleted" xml:space="preserve">
+    <value>Event deleted.</value>
+  </data>
+  <data name="Error.DateRange" xml:space="preserve">
+    <value>The end date cannot be earlier than the start date.</value>
+  </data>
+  <data name="Error.MainEventOutsideEdition" xml:space="preserve">
+    <value>The event must fall within the edition's dates.</value>
+  </data>
+  <data name="Error.PublishRequiresMainEvent" xml:space="preserve">
+    <value>A published edition must have at least one main event.</value>
+  </data>
+  <data name="Error.ScheduleOutsideDates" xml:space="preserve">
+    <value>After this change, scheduled sessions or paths would fall outside the event's dates. Move them first.</value>
+  </data>
+  <data name="Error.EditionPublished" xml:space="preserve">
+    <value>A published edition cannot be deleted. Hide it first.</value>
+  </data>
+  <data name="Error.MainEventInUse" xml:space="preserve">
+    <value>The event has offers, so it cannot be deleted.</value>
+  </data>
+  <data name="Dashboard.Settings" xml:space="preserve">
+    <value>Data retention periods (GDPR) for the whole application.</value>
+  </data>
+  <data name="Edition.Tab.Windows" xml:space="preserve">
+    <value>Time windows</value>
+  </data>
+  <data name="Edition.Tab.Places" xml:space="preserve">
+    <value>Temporary places</value>
+  </data>
+  <data name="Edition.Tab.Reservations" xml:space="preserve">
+    <value>Reservations</value>
+  </data>
+  <data name="Edition.Publish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="Edition.Unpublish" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Edition.Delete" xml:space="preserve">
+    <value>Delete edition</value>
+  </data>
+  <data name="Edition.DeleteQuestion" xml:space="preserve">
+    <value>Delete the edition together with its events, windows, paths and temporary places?</value>
+  </data>
+  <data name="Edition.PublishHint" xml:space="preserve">
+    <value>Once published, the edition is visible in the programme. You can hide it later.</value>
+  </data>
+  <data name="Edition.PublishHintNoEvents" xml:space="preserve">
+    <value>The edition has no main events — publishing creates one event with its name and dates.</value>
+  </data>
+  <data name="Edition.Published" xml:space="preserve">
+    <value>Edition published.</value>
+  </data>
+  <data name="Edition.Unpublished" xml:space="preserve">
+    <value>The edition is hidden and not shown in the programme.</value>
+  </data>
+  <data name="Windows.Lead" xml:space="preserve">
+    <value>Offer submission, approval and participant registration. Both boundary days belong to the window.</value>
+  </data>
+  <data name="Windows.OpensOn" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Windows.ClosesOn" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Windows.Hint" xml:space="preserve">
+    <value>Empty dates — window not set. Inconsistent windows are saved, but the page warns about them.</value>
+  </data>
+  <data name="Windows.WarningsTitle" xml:space="preserve">
+    <value>Check the windows:</value>
+  </data>
+  <data name="Windows.Warning.SubmissionEndsAfterEditionStart" xml:space="preserve">
+    <value>offer submission ends after the edition starts</value>
+  </data>
+  <data name="Windows.Warning.ApprovalEndsBeforeSubmission" xml:space="preserve">
+    <value>approval ends before offer submission ends</value>
+  </data>
+  <data name="Windows.Warning.RegistrationStartsBeforeApprovalEnds" xml:space="preserve">
+    <value>registration starts before approval ends</value>
+  </data>
+  <data name="Windows.Warning.RegistrationEndsAfterEdition" xml:space="preserve">
+    <value>registration ends after the edition's last day</value>
+  </data>
+  <data name="Windows.Saved" xml:space="preserve">
+    <value>Time windows saved.</value>
+  </data>
+  <data name="Places.Lead" xml:space="preserve">
+    <value>Places for this edition only, e.g. a tent or a square. Permanent rooms are on the buildings and rooms page.</value>
+  </data>
+  <data name="Places.Empty" xml:space="preserve">
+    <value>The edition has no temporary places.</value>
+  </data>
+  <data name="Places.Add" xml:space="preserve">
+    <value>Add place</value>
+  </data>
+  <data name="Places.Edit" xml:space="preserve">
+    <value>Edit place</value>
+  </data>
+  <data name="Places.Saved" xml:space="preserve">
+    <value>Place saved.</value>
+  </data>
+  <data name="Places.Deleted" xml:space="preserve">
+    <value>Place deleted.</value>
+  </data>
+  <data name="Places.Hidden" xml:space="preserve">
+    <value>Place hidden — it stays with scheduled sessions.</value>
+  </data>
+  <data name="Places.Restored" xml:space="preserve">
+    <value>Place restored.</value>
+  </data>
+  <data name="Reservation.Lead" xml:space="preserve">
+    <value>Reservation settings for this edition only.</value>
+  </data>
+  <data name="Reservation.DeadlineHint" xml:space="preserve">
+    <value>Number of days before the session up to which a participant can change or cancel a reservation.</value>
+  </data>
+  <data name="Reservation.ReminderHint" xml:space="preserve">
+    <value>How many days before the session to send a reminder; 0 — no reminder.</value>
+  </data>
+  <data name="Reservation.Saved" xml:space="preserve">
+    <value>Reservation settings saved.</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings.Lead" xml:space="preserve">
+    <value>Data retention periods for the whole application (GDPR). Only the Administrator can change them.</value>
+  </data>
+  <data name="Settings.AnonymizationHint" xml:space="preserve">
+    <value>How many days after the edition's last day to remove its personal data (1 to {0}).</value>
+  </data>
+  <data name="Settings.AuditHint" xml:space="preserve">
+    <value>How long to keep the audit log (1 to {0} months).</value>
+  </data>
+  <data name="Settings.InactiveHint" xml:space="preserve">
+    <value>After how many months without signing in to warn an account about deletion ({0} to {1}).</value>
+  </data>
+  <data name="Settings.DeletionHint" xml:space="preserve">
+    <value>How many days after the warning to delete an inactive account ({0} to {1}).</value>
+  </data>
+  <data name="Settings.Saved" xml:space="preserve">
+    <value>Settings saved.</value>
+  </data>
+  <data name="Error.WindowIncomplete" xml:space="preserve">
+    <value>Enter both window dates or leave both empty.</value>
+  </data>
+  <data name="Error.PlaceInUse" xml:space="preserve">
+    <value>The place has scheduled sessions, so it cannot be deleted. You can hide it.</value>
+  </data>
+  <data name="Places.VisibleState" xml:space="preserve">
+    <value>Visible</value>
+  </data>
+  <data name="Places.HiddenState" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="Scopes.Title" xml:space="preserve">
+    <value>Coordinator scopes</value>
+  </data>
+  <data name="Scopes.Hint" xml:space="preserve">
+    <value>A scoped role covers only the selected main events and units in editions.</value>
+  </data>
+  <data name="Scopes.Inactive" xml:space="preserve">
+    <value>The account has no scoped role — scopes do not change its permissions now.</value>
+  </data>
+  <data name="Scopes.Empty" xml:space="preserve">
+    <value>No scopes.</value>
+  </data>
+  <data name="Scopes.Edition" xml:space="preserve">
+    <value>Edition</value>
+  </data>
+  <data name="Scopes.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Scopes.Event" xml:space="preserve">
+    <value>Main event</value>
+  </data>
+  <data name="Scopes.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Scopes.Choose" xml:space="preserve">
+    <value>— choose —</value>
+  </data>
+  <data name="Scopes.Add" xml:space="preserve">
+    <value>Add scope</value>
+  </data>
+  <data name="Scopes.Added" xml:space="preserve">
+    <value>Scope added.</value>
+  </data>
+  <data name="Scopes.Removed" xml:space="preserve">
+    <value>Scope removed.</value>
+  </data>
+  <data name="Error.ScopeExists" xml:space="preserve">
+    <value>The account already has this scope.</value>
+  </data>
+  <data name="Error.ScopeIncomplete" xml:space="preserve">
+    <value>Choose an edition and an event or unit.</value>
+  </data>
+  <data name="Edition.Tab.Images" xml:space="preserve">
+    <value>Photos</value>
+  </data>
+  <data name="Images.Lead" xml:space="preserve">
+    <value>The edition cover and main event photos are saved right after upload. The photo is cropped to 16:9 from the centre.</value>
+  </data>
+  <data name="Images.Cover" xml:space="preserve">
+    <value>Edition cover</value>
+  </data>
+  <data name="Images.Saved" xml:space="preserve">
+    <value>Photo saved.</value>
+  </data>
+  <data name="Error.ImageUnavailable" xml:space="preserve">
+    <value>This photo cannot be used — upload it again.</value>
+  </data>
+  <data name="Dashboard.Reservations" xml:space="preserve">
+    <value>People booked for activity times, changing numbers and cancelling bookings.</value>
+  </data>
+  <data name="Dashboard.Offers" xml:space="preserve">
+    <value>Submitted offers: recommendations, decisions, comments and change requests.</value>
+  </data>
+  <data name="Dashboard.Schedule" xml:space="preserve">
+    <value>Activity times in rooms, clashes and the day grid.</value>
+  </data>
+  <data name="Emails.Title" xml:space="preserve">
+    <value>Email texts</value>
+  </data>
+  <data name="Emails.Lead" xml:space="preserve">
+    <value>Change the texts of messages sent by the system. Without a change, a message uses the default text.</value>
+  </data>
+  <data name="Emails.Group.Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Emails.Group.Offers" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="Emails.Group.Reservations" xml:space="preserve">
+    <value>Bookings</value>
+  </data>
+  <data name="Emails.Kind.Confirm" xml:space="preserve">
+    <value>Email address confirmation</value>
+  </data>
+  <data name="Emails.Kind.Reset" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="Emails.Kind.AccountInactive" xml:space="preserve">
+    <value>Inactive account warning</value>
+  </data>
+  <data name="Emails.Kind.OfferSubmitted" xml:space="preserve">
+    <value>Offer submitted</value>
+  </data>
+  <data name="Emails.Kind.OfferAccepted" xml:space="preserve">
+    <value>Offer accepted</value>
+  </data>
+  <data name="Emails.Kind.OfferRejected" xml:space="preserve">
+    <value>Offer rejected</value>
+  </data>
+  <data name="Emails.Kind.OfferReturned" xml:space="preserve">
+    <value>Offer returned for changes</value>
+  </data>
+  <data name="Emails.Kind.OfferCommented" xml:space="preserve">
+    <value>New comment on an offer</value>
+  </data>
+  <data name="Emails.Kind.OfferChangeAccepted" xml:space="preserve">
+    <value>Offer change approved</value>
+  </data>
+  <data name="Emails.Kind.OfferChangeRejected" xml:space="preserve">
+    <value>Offer change rejected</value>
+  </data>
+  <data name="Emails.Kind.OfferImageRemoved" xml:space="preserve">
+    <value>Offer photo removed</value>
+  </data>
+  <data name="Emails.Kind.OfferScheduled" xml:space="preserve">
+    <value>Offer times scheduled</value>
+  </data>
+  <data name="Emails.Kind.OfferTermsChanged" xml:space="preserve">
+    <value>Offer times changed</value>
+  </data>
+  <data name="Emails.Kind.ReservationConfirmed" xml:space="preserve">
+    <value>Booking confirmation</value>
+  </data>
+  <data name="Emails.Kind.ReservationReminder" xml:space="preserve">
+    <value>Activity reminder</value>
+  </data>
+  <data name="Emails.Kind.ReservationCancelled" xml:space="preserve">
+    <value>Booking cancelled</value>
+  </data>
+  <data name="Emails.Kind.ReservationCancelledByOrganizer" xml:space="preserve">
+    <value>Cancelled by the organiser</value>
+  </data>
+  <data name="Emails.Kind.ReservationChanged" xml:space="preserve">
+    <value>Booking changed</value>
+  </data>
+  <data name="Emails.Kind.TermMoved" xml:space="preserve">
+    <value>Activity time moved</value>
+  </data>
+  <data name="Emails.Kind.PathTermCancelled" xml:space="preserve">
+    <value>Activity in a path cancelled</value>
+  </data>
+  <data name="Emails.Kind.WaitlistBooked" xml:space="preserve">
+    <value>Place from the waiting list</value>
+  </data>
+  <data name="Emails.Kind.WaitlistExpired" xml:space="preserve">
+    <value>Waiting list entry expired</value>
+  </data>
+  <data name="Emails.ChangedIn" xml:space="preserve">
+    <value>changed {0}</value>
+  </data>
+  <data name="Emails.State.Default" xml:space="preserve">
+    <value>default text</value>
+  </data>
+  <data name="Emails.State.Custom" xml:space="preserve">
+    <value>Changed text</value>
+  </data>
+  <data name="Emails.Back" xml:space="preserve">
+    <value>Back to the list of messages</value>
+  </data>
+  <data name="Emails.NotFound" xml:space="preserve">
+    <value>There is no such message</value>
+  </data>
+  <data name="Emails.Language" xml:space="preserve">
+    <value>Text language</value>
+  </data>
+  <data name="Emails.Language.Pl" xml:space="preserve">
+    <value>Polish</value>
+  </data>
+  <data name="Emails.Language.En" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Emails.Field.Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Emails.Field.Title" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="Emails.Field.Intro" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Emails.Field.Button" xml:space="preserve">
+    <value>Button text</value>
+  </data>
+  <data name="Emails.Field.Note" xml:space="preserve">
+    <value>Note below the text</value>
+  </data>
+  <data name="Emails.ButtonHint" xml:space="preserve">
+    <value>The system adds the button link.</value>
+  </data>
+  <data name="Emails.Fields" xml:space="preserve">
+    <value>Fields the system replaces with data (type them with braces):</value>
+  </data>
+  <data name="Emails.NoFields" xml:space="preserve">
+    <value>This message has no data fields.</value>
+  </data>
+  <data name="Emails.Unknown" xml:space="preserve">
+    <value>Unknown fields: {0}. Use only the fields from the list.</value>
+  </data>
+  <data name="Emails.Preview" xml:space="preserve">
+    <value>Preview with sample data</value>
+  </data>
+  <data name="Emails.Saved" xml:space="preserve">
+    <value>Text saved. Next messages in this language will use it.</value>
+  </data>
+  <data name="Emails.Restore" xml:space="preserve">
+    <value>Restore the default text</value>
+  </data>
+  <data name="Emails.RestoreQuestion" xml:space="preserve">
+    <value>Restore the default text in this language?</value>
+  </data>
+  <data name="Emails.Restored" xml:space="preserve">
+    <value>The default text has been restored.</value>
+  </data>
+  <data name="Emails.Required" xml:space="preserve">
+    <value>Fill in the subject, heading, text and button text.</value>
+  </data>
+  <data name="Error.UnknownTemplateField" xml:space="preserve">
+    <value>The text contains an unknown field. Use only the fields from the list.</value>
+  </data>
+  <data name="Dashboard.Emails" xml:space="preserve">
+    <value>Texts of messages sent to participants, offer authors and accounts.</value>
+  </data>
+  <data name="Edition.Anonymized" xml:space="preserve">
+    <value>Personal data removed: {0}</value>
+  </data>
+  <data name="Emails.Kind.EmailChanged" xml:space="preserve">
+    <value>Email address change notice</value>
+  </data>
+  <data name="Error.EditionHasReservations" xml:space="preserve">
+    <value>The edition has confirmed bookings for upcoming sessions, so it cannot be hidden. Cancel those sessions or bookings first.</value>
+  </data>
+  <data name="Dashboard.Clauses" xml:space="preserve">
+    <value>Versions of the privacy notice.</value>
+  </data>
+  <data name="Clauses.Title" xml:space="preserve">
+    <value>Privacy notice</value>
+  </data>
+  <data name="Clauses.Lead" xml:space="preserve">
+    <value>Versions of the privacy notice. A saved version cannot be changed because consents refer to it; add a correction as a new version.</value>
+  </data>
+  <data name="Clauses.Add" xml:space="preserve">
+    <value>Add version</value>
+  </data>
+  <data name="Clauses.New" xml:space="preserve">
+    <value>New version no. {0}</value>
+  </data>
+  <data name="Clauses.Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Clauses.ValidFrom" xml:space="preserve">
+    <value>Valid from</value>
+  </data>
+  <data name="Clauses.From" xml:space="preserve">
+    <value>valid from {0}</value>
+  </data>
+  <data name="Clauses.Created" xml:space="preserve">
+    <value>added {0}</value>
+  </data>
+  <data name="Clauses.ContentPl" xml:space="preserve">
+    <value>Content in Polish</value>
+  </data>
+  <data name="Clauses.ContentEn" xml:space="preserve">
+    <value>Content in English</value>
+  </data>
+  <data name="Clauses.Hint" xml:space="preserve">
+    <value>A heading starts with "## ", a list item with "- ", and paragraphs are separated by an empty line.</value>
+  </data>
+  <data name="Clauses.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Clauses.Save" xml:space="preserve">
+    <value>Save new version</value>
+  </data>
+  <data name="Clauses.Saved" xml:space="preserve">
+    <value>The new version has been added.</value>
+  </data>
+  <data name="Clauses.Required" xml:space="preserve">
+    <value>Enter the Polish content and the date.</value>
+  </data>
+  <data name="Clauses.NoEnglish" xml:space="preserve">
+    <value>No English content — the page shows the Polish one.</value>
+  </data>
+  <data name="Clauses.Placeholders" xml:space="preserve">
+    <value>The privacy notice in force has places to be completed in square brackets or is missing. Complete it with the Data Protection Officer.</value>
+  </data>
+  <data name="Clauses.PlaceholdersInForm" xml:space="preserve">
+    <value>The content has places to be completed in square brackets.</value>
+  </data>
+  <data name="Clauses.State.Current" xml:space="preserve">
+    <value>In force</value>
+  </data>
+  <data name="Clauses.State.Planned" xml:space="preserve">
+    <value>Planned</value>
+  </data>
+  <data name="Clauses.State.Past" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Error.ClauseDateInPast" xml:space="preserve">
+    <value>The date cannot be earlier than today.</value>
+  </data>
+  <data name="Emails.Kind.TwoFactorFailed" xml:space="preserve">
+    <value>Question about a failed sign-in</value>
+  </data>
+  <data name="Role.RequiresTwoFactor.Fixed" xml:space="preserve">
+    <value>This role always requires 2FA.</value>
+  </data>
+  <data name="Role.IsScoped.Fixed" xml:space="preserve">
+    <value>This role always works only within the assigned scope.</value>
+  </data>
+  <data name="Emails.Kind.PanelAccess" xml:space="preserve">
+    <value>New access to the panel</value>
+  </data>
+  <data name="Error.EntryInUse" xml:space="preserve">
+    <value>This item is in use and cannot be deleted. You can hide it. See below where it is used.</value>
+  </data>
+  <data name="Usage.Show" xml:space="preserve">
+    <value>Usage</value>
+  </data>
+  <data name="Usage.Title" xml:space="preserve">
+    <value>Usage: {0}</value>
+  </data>
+  <data name="Usage.None" xml:space="preserve">
+    <value>This item is not used anywhere, so it can be deleted.</value>
+  </data>
+  <data name="Usage.OfferTerms" xml:space="preserve">
+    <value>Sessions in this room: {0}</value>
+  </data>
+  <data name="Usage.CancelledTerm" xml:space="preserve">
+    <value>{0} (cancelled)</value>
+  </data>
+  <data name="Usage.MoreOffers" xml:space="preserve">
+    <value>More offers you can view: {0}.</value>
+  </data>
+  <data name="Usage.HiddenOffers" xml:space="preserve">
+    <value>Drafts of other people and offers beyond your permissions: {0}.</value>
+  </data>
+  <data name="Usage.Terms" xml:space="preserve">
+    <value>All sessions in this room: {0}.</value>
+  </data>
+  <data name="Usage.Scopes" xml:space="preserve">
+    <value>Coordinator scopes: {0}.</value>
+  </data>
+  <data name="Usage.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Emails.Kind.OfferCancelled" xml:space="preserve">
+    <value>Offer cancelled by the organiser</value>
+  </data>
+  <data name="Edition.Delete.Active" xml:space="preserve">
+    <value>The edition cannot be deleted because it has offers that are submitted, returned for correction, accepted, scheduled or completed: {0}. Reject or cancel them; the author can also withdraw submitted or returned ones.</value>
+  </data>
+  <data name="Edition.Delete.Reservations" xml:space="preserve">
+    <value>The edition cannot be deleted because it had reservations or waiting list entries: {0}. It stays hidden.</value>
+  </data>
+  <data name="Edition.Delete.Effect" xml:space="preserve">
+    <value>Together with the edition, its events, sessions, paths and temporary places will be deleted forever, as well as offers: drafts ({0}), also of other people, and cancelled or rejected offers ({1}) with their history and comments. The authors will not be notified.</value>
+  </data>
+  <data name="Edition.Delete.Name" xml:space="preserve">
+    <value>To confirm, type the name of the edition: {0}</value>
+  </data>
+  <data name="Edition.Delete.Yes" xml:space="preserve">
+    <value>Yes, delete the edition</value>
+  </data>
+  <data name="Error.EditionHasActiveOffers" xml:space="preserve">
+    <value>The edition has active offers, so it cannot be deleted.</value>
+  </data>
+  <data name="Error.EditionHadReservations" xml:space="preserve">
+    <value>The edition had reservations, so it cannot be deleted.</value>
+  </data>
+  <data name="Error.EditionNameMismatch" xml:space="preserve">
+    <value>The typed name differs from the name of the edition.</value>
+  </data>
+</root>

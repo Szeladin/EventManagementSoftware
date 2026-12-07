@@ -1,0 +1,82 @@
+﻿@if (Pages > 1)
+{
+    <nav class="pager" aria-label="@Label" id="@Id">
+        <span class="small text-muted-ubb pager__info">@T["Program.Showing", (Page - 1) * Size + 1, Math.Min(Page * Size, Total), Total]</span>
+        <ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">
+            <li>
+                @if (Page > 1)
+                {
+                    <a class="pager__item" href="@Href(Page - 1)" rel="prev">@T["Program.PrevPage"]</a>
+                }
+                else
+                {
+                    <span class="pager__item pager__item--off" aria-disabled="true">@T["Program.PrevPage"]</span>
+                }
+            </li>
+            @foreach (var number in Numbers())
+            {
+                <li>
+                    @if (number is null)
+                    {
+                        <span class="pager__gap" aria-hidden="true">…</span>
+                    }
+                    else if (number == Page)
+                    {
+                        <span class="pager__item pager__item--on" aria-current="page">@number</span>
+                    }
+                    else
+                    {
+                        <a class="pager__item" href="@Href(number.Value)" aria-label="@T["Program.PageN", number.Value]">@number</a>
+                    }
+                </li>
+            }
+            <li>
+                @if (Page < Pages)
+                {
+                    <a class="pager__item" href="@Href(Page + 1)" rel="next">@T["Program.NextPage"]</a>
+                }
+                else
+                {
+                    <span class="pager__item pager__item--off" aria-disabled="true">@T["Program.NextPage"]</span>
+                }
+            </li>
+        </ul>
+    </nav>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public int Page { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Total { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Size { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<int, string> Href { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    private int Pages => (Total + Size - 1) / Size;
+
+    private IEnumerable<int?> Numbers()
+    {
+        int? previous = null;
+        foreach (var number in Enumerable.Range(1, Pages).Where(n => n == 1 || n == Pages || Math.Abs(n - Page) <= 1))
+        {
+            if (previous is int last && number - last > 1)
+            {
+                yield return null;
+            }
+
+            yield return number;
+            previous = number;
+        }
+    }
+}

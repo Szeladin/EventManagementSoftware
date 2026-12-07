@@ -1,0 +1,225 @@
+﻿@if (Terms.Count == 0)
+{
+    <p class="text-muted-ubb" id="calendar-empty">@T["Program.Calendar.Empty"]</p>
+}
+else
+{
+    var (first, last) = CalendarGrid.Hours(Terms);
+    var columns = Together
+        ? CalendarGrid.Together(Terms, T["Program.Calendar.AllRooms"])
+        : CalendarGrid.ByRoom(Terms, ProgramText.Place);
+    var nowAt = NowAt(first, last);
+    var title = T["Program.Calendar", DateText.WeekDay(Day)];
+
+    <section class="card program-calendar mb-4" id="program-calendar" aria-label="@title">
+        <p class="small text-muted-ubb px-3 pt-3 mb-2">@T[ByType ? "Program.Calendar.HintTypes" : "Program.Calendar.Hint"]</p>
+        <div class="cal-scroll">
+            <div class="cal-grid" style="--cal-cols: @columns.Count; --cal-hours: @(last - first)">
+                <div class="cal-head cal-corner"></div>
+                @foreach (var column in columns)
+                {
+                    <div class="cal-head">@column.Name</div>
+                }
+                <div class="cal-times" aria-hidden="true">
+                    @for (var hour = first; hour <= last; hour++)
+                    {
+                        <span style="--at: @(hour - first)">@hour:00</span>
+                    }
+                </div>
+                @foreach (var column in columns)
+                {
+                    <div class="cal-col">
+                        @foreach (var term in column.Terms)
+                        {
+                            var start = CalendarGrid.Minutes(term.StartTime);
+                            var length = CalendarGrid.Minutes(term.EndTime) - start;
+                            <button type="button" class="cal-block cal-block--@Style(term) @(length < 45 ? "cal-block--short" : null)"
+                                    popovertarget="@PopoverId(term)" aria-label="@Describe(term)"
+                                    data-live="@($"b-{term.SlotId}")" data-live-class="@($"b-{term.SlotId}")"
+                                    style="--at: @CalendarGrid.InHours(start - first * 60); --len: @CalendarGrid.InHours(length)">
+                                <span class="cal-block__title">@term.Title</span>
+                                @if (length >= 45)
+                                {
+                                    <span>@DateText.TimeRange(term.StartTime, term.EndTime)@(Together ? $" · {ProgramText.Place(term)}" : null)</span>
+                                }
+                                @if (length >= 60 && Places(term) is string places)
+                                {
+                                    <span class="fw-bold">@places</span>
+                                }
+                            </button>
+                        }
+                        @if (nowAt is not null)
+                        {
+                            <span class="cal-now" style="--at: @nowAt" aria-hidden="true"></span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        <ul class="cal-legend list-unstyled mb-0">
+            @foreach (var (style, label) in LegendItems())
+            {
+                <li><span class="cal-dot cal-block--@style" aria-hidden="true"></span>@label</li>
+            }
+            @if (nowAt is not null)
+            {
+                <li><span class="cal-dot cal-dot--now" aria-hidden="true"></span>@T["Program.Calendar.Now"]</li>
+            }
+        </ul>
+    </section>
+
+    <ol class="cal-timeline list-unstyled mb-4" aria-label="@title">
+        @foreach (var group in Terms.OrderBy(t => t.StartTime).ThenBy(t => t.EndTime).GroupBy(t => t.StartTime.Hour))
+        {
+            <li class="cal-timeline__hour">
+                <span class="cal-timeline__label">@group.Key:00</span>
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var term in group)
+                    {
+                        <button type="button" class="cal-item cal-block--@Style(term)" popovertarget="@PopoverId(term)" aria-label="@Describe(term)"
+                                data-live="@($"i-{term.SlotId}")" data-live-class="@($"i-{term.SlotId}")">
+                            <span class="d-flex justify-content-between gap-2 small fw-bold">
+                                <span>@DateText.TimeRange(term.StartTime, term.EndTime)</span>
+                                <span>@Places(term)</span>
+                            </span>
+                            <span class="cal-block__title">@term.Title</span>
+                            <span class="small">@ProgramText.Place(term)</span>
+                        </button>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+
+    @foreach (var term in Terms)
+    {
+        var id = PopoverId(term);
+        <div popover id="@id" class="cal-pop card" role="dialog" aria-labelledby="@($"{id}-title")">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                <span class="badge @Badge(term)" data-live="@($"s-{term.SlotId}")" data-live-class="@($"s-{term.SlotId}")">@StatusText(term)</span>
+                <button type="button" class="btn-close" popovertarget="@id" popovertargetaction="hide" aria-label="@T["Program.Close"]"></button>
+            </div>
+            <h3 class="h4 mb-2" id="@($"{id}-title")">@term.Title</h3>
+            <p class="mb-1 fw-bold">@DateText.WeekDay(term.Date) · @DateText.TimeRange(term.StartTime, term.EndTime)</p>
+            <p class="small text-muted-ubb mb-3">
+                @ProgramText.Place(term)
+                @if (term.UnitNamePl is not null)
+                {
+                    <span> · @UiLanguage.Pick(term.UnitNamePl, term.UnitNameEn)</span>
+                }
+                @if (term.ActivityTypeNamePl is not null)
+                {
+                    <span> · @UiLanguage.Pick(term.ActivityTypeNamePl, term.ActivityTypeNameEn)</span>
+                }
+                @if (term.TargetGroupNamePl is not null)
+                {
+                    <span> · @UiLanguage.Pick(term.TargetGroupNamePl, term.TargetGroupNameEn)</span>
+                }
+            </p>
+            @if (term.CancellationMessage is { } note)
+            {
+                <p class="small mb-3">@note</p>
+            }
+            @if (term.HasFreePlaces)
+            {
+                <span class="places-bar mb-3" aria-hidden="true"><span style="width: @ProgramText.Taken(term)%"></span></span>
+            }
+            @if (ProgramText.OnlyKind(term) is { } only)
+            {
+                <p class="small mb-3">@T[only]</p>
+            }
+            <a class="btn btn-primary" href="program/zajecia/@term.OfferId">@T["Program.Details"]</a>
+        </div>
+    }
+}
+
+@code {
+    private const int TypeColors = 8;
+
+    private static readonly (string Status, string Key)[] Legend =
+    [
+        ("ok", "Program.Legend.Ok"), ("few", "Program.Legend.Few"), ("full", "Program.Legend.Full"),
+        ("open", "Program.Legend.Open"), ("path", "Program.Legend.Path"), ("cancelled", "Program.Legend.Cancelled"),
+    ];
+
+    [Parameter, EditorRequired]
+    public DateOnly Day { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ProgramTerm> Terms { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<NamedOption> Types { get; set; } = [];
+
+    [Parameter]
+    public bool Together { get; set; }
+
+    [Parameter]
+    public bool ByType { get; set; }
+
+    [Parameter]
+    public DateTime Now { get; set; }
+
+    private string? NowAt(int first, int last)
+    {
+        var minutes = CalendarGrid.Minutes(TimeOnly.FromDateTime(Now));
+        return DateOnly.FromDateTime(Now) == Day && minutes >= first * 60 && minutes <= last * 60
+            ? CalendarGrid.InHours(minutes - first * 60)
+            : null;
+    }
+
+    private static string PopoverId(ProgramTerm term) => $"cal-term-{term.SlotId}";
+
+    private string TypeStyle(int? typeId)
+    {
+        var index = Types.ToList().FindIndex(t => t.Id == typeId);
+        return index < 0 ? "type-none" : $"type-{index % TypeColors}";
+    }
+
+    private string Style(ProgramTerm term)
+    {
+        var status = ProgramText.Status(term);
+        return !ByType || status == "cancelled" ? status : TypeStyle(term.ActivityTypeId);
+    }
+
+    private IEnumerable<(string Style, string Label)> LegendItems()
+    {
+        if (!ByType)
+        {
+            return Legend
+                .Where(l => Terms.Any(t => ProgramText.Status(t) == l.Status))
+                .Select(l => (l.Status, T[l.Key].Value));
+        }
+
+        var used = Terms.Where(t => !t.IsCancelled).Select(t => t.ActivityTypeId).ToHashSet();
+        return Types
+            .Where(t => used.Contains(t.Id))
+            .Select(t => (TypeStyle(t.Id), UiLanguage.Pick(t.NamePl, t.NameEn)))
+            .Concat(used.Contains(null) ? [("type-none", T["Program.Legend.NoType"].Value)] : [])
+            .Concat(Terms.Any(t => t.IsCancelled) ? [("cancelled", T["Program.Legend.Cancelled"].Value)] : []);
+    }
+
+    private string? Places(ProgramTerm term) => term.HasFreePlaces
+        ? T["Program.FreeShort", term.FreePlaces, term.Capacity!]
+        : term.AcceptsReservations ? T["Program.Full"].Value : null;
+
+    private string StatusText(ProgramTerm term) => ProgramText.Status(term) switch
+    {
+        "cancelled" => T["Program.Cancelled"],
+        "path" => T["Program.OnlyInPath"],
+        "open" => T["Program.OpenAccess"],
+        "full" => T["Program.Full"],
+        _ => T["Program.Free", term.FreePlaces, term.Capacity!],
+    };
+
+    private static string Badge(ProgramTerm term) => ProgramText.Status(term) switch
+    {
+        "ok" => "badge-ok",
+        "few" => "badge-warn",
+        "full" or "cancelled" => "badge-err",
+        _ => "badge-info",
+    };
+
+    private string Describe(ProgramTerm term) =>
+        $"{term.Title}, {DateText.TimeRange(term.StartTime, term.EndTime)}, {ProgramText.Place(term)}, {StatusText(term)}";
+}

@@ -1,0 +1,180 @@
+﻿<section class="card p-4 mb-3" id="o-leaders" tabindex="-1" aria-labelledby="sec-leaders">
+    <h2 class="h3 mb-3" id="sec-leaders">@T["Form.Section.Leaders"] <RequiredMark /></h2>
+    @if (Model.Leaders.Count == 0)
+    {
+        <p class="text-muted-ubb">@T["Leaders.Empty"]</p>
+    }
+    else
+    {
+        <ul class="list-unstyled offer-leaders mb-3">
+            @foreach (var leader in Model.Leaders)
+            {
+                <li class="offer-leaders__row">
+                    <div>
+                        <span class="fw-semibold d-block">@leader.FirstName @leader.LastName</span>
+                        @if (LeaderText.Email(leader.Email) is { } leaderEmail)
+                        {
+                            <span class="text-muted-ubb small">@leaderEmail</span>
+                        }
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditLeader(leader)">@T["Leaders.Edit"]</button>
+                        <button type="button" class="btn btn-ghost btn-sm" @onclick="() => RemoveLeader(leader)">@T["Leaders.Remove"]</button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    <ValidationMessage For="() => Model.Leaders" />
+
+    @if (leaderDraft is null)
+    {
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <button type="button" class="btn btn-outline-primary" @onclick="AddLeader" disabled="@LeaderLimitReached">@T["Leaders.Add"]</button>
+            @if (CanAddSelf)
+            {
+                <button type="button" class="btn btn-ghost" @onclick="AddSelf" disabled="@LeaderLimitReached">@T["Leaders.AddMe"]</button>
+            }
+        </div>
+        @if (LeaderLimitReached)
+        {
+            <p class="text-muted-ubb small mt-2 mb-0">@T["Leaders.Limit", Offer.MaxLeaders]</p>
+        }
+    }
+    else
+    {
+        <div class="offer-leader-form">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="o-leader-first">@VM.Field_FirstName</label>
+                    <input id="o-leader-first" class="form-control" maxlength="@OfferLeader.NameMaxLength" @bind="leaderDraft.FirstName" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="o-leader-last">@VM.Field_LastName</label>
+                    <input id="o-leader-last" class="form-control" maxlength="@OfferLeader.NameMaxLength" @bind="leaderDraft.LastName" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="o-leader-email">@VM.Field_Email</label>
+                    <input id="o-leader-email" type="email" class="form-control" maxlength="@OfferLeader.EmailMaxLength" autocomplete="off" @bind="leaderDraft.Email" />
+                </div>
+            </div>
+            @if (leaderErrors.Count > 0)
+            {
+                <ul class="validation-message list-unstyled mt-2 mb-0" role="alert">
+                    @foreach (var leaderError in leaderErrors)
+                    {
+                        <li>@leaderError</li>
+                    }
+                </ul>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="button" class="btn btn-primary btn-sm" @onclick="ConfirmLeader">@T["Leaders.Confirm"]</button>
+                <button type="button" class="btn btn-ghost btn-sm" @onclick="CancelLeader">@T["Form.Cancel"]</button>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private OfferLeaderModel? leaderDraft;
+    private OfferLeaderModel? leaderEdited;
+    private List<string> leaderErrors = [];
+
+    [Parameter, EditorRequired]
+    public OfferFormModel Model { get; set; } = default!;
+
+    [Parameter]
+    public OfferLeaderData? Self { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelled { get; set; }
+
+    public bool Editing => leaderDraft is not null;
+
+    public void Reset()
+    {
+        leaderDraft = leaderEdited = null;
+        leaderErrors = [];
+    }
+
+    private bool LeaderLimitReached => Model.Leaders.Count >= Offer.MaxLeaders;
+
+    private bool CanAddSelf =>
+        Self is { } self && !Model.Leaders.Any(l => string.Equals(l.Email, self.Email, StringComparison.OrdinalIgnoreCase));
+
+    private void AddLeader()
+    {
+        leaderEdited = null;
+        leaderDraft = new OfferLeaderModel();
+        leaderErrors = [];
+    }
+
+    private async Task AddSelf()
+    {
+        Model.Leaders.Add(new OfferLeaderModel { FirstName = Self!.FirstName, LastName = Self.LastName, Email = Self.Email });
+        await OnChanged.InvokeAsync();
+    }
+
+    private void EditLeader(OfferLeaderModel leader)
+    {
+        leaderEdited = leader;
+        leaderDraft = new OfferLeaderModel
+        {
+            Id = leader.Id,
+            FirstName = leader.FirstName,
+            LastName = leader.LastName,
+            Email = leader.Email,
+        };
+        leaderErrors = [];
+    }
+
+    private async Task RemoveLeader(OfferLeaderModel leader)
+    {
+        Model.Leaders.Remove(leader);
+        if (leaderEdited == leader)
+        {
+            await CancelLeader();
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task ConfirmLeader()
+    {
+        var draft = leaderDraft!;
+        draft.FirstName = draft.FirstName?.Trim();
+        draft.LastName = draft.LastName?.Trim();
+        draft.Email = draft.Email?.Trim();
+
+        var results = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(draft, new ValidationContext(draft), results, validateAllProperties: true))
+        {
+            leaderErrors = [.. results.Select(r => r.ErrorMessage ?? "")];
+            return;
+        }
+
+        if (leaderEdited is null)
+        {
+            Model.Leaders.Add(draft);
+        }
+        else
+        {
+            leaderEdited.FirstName = draft.FirstName;
+            leaderEdited.LastName = draft.LastName;
+            leaderEdited.Email = draft.Email;
+        }
+
+        await CancelLeader();
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task CancelLeader()
+    {
+        leaderDraft = leaderEdited = null;
+        leaderErrors = [];
+        await OnCancelled.InvokeAsync();
+    }
+}

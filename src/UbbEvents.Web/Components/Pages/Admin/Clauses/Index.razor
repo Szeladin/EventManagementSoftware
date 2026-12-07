@@ -1,0 +1,179 @@
+﻿@page "/admin/clauses"
+@attribute [Authorize(Policy = Policies.Admin)]
+@rendermode RenderModes.Panel
+
+@using UbbEvents.Application.Common
+@using UbbEvents.Application.Privacy
+@using UbbEvents.Domain.Privacy
+@using UbbEvents.Web.Formatting
+@inject ListClauseVersions ListClauses
+@inject AddClauseVersion AddClause
+@inject TimeProvider Time
+
+<PageTitle>@T["Clauses.Title"]</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">@T["Clauses.Title"]</h1>
+        <p class="text-muted-ubb mb-0">@T["Clauses.Lead"]</p>
+    </div>
+    @if (versions is not null && !adding)
+    {
+        <button type="button" class="btn btn-primary" @onclick="StartAdding">@T["Clauses.Add"]</button>
+    }
+</div>
+
+<ResultAlert Error="@error" Message="@message" />
+
+@if (versions is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    if (Current is { HasPlaceholders: true })
+    {
+        <div class="alert alert-warning" role="status" id="clause-placeholders">@T["Clauses.Placeholders"]</div>
+    }
+
+    if (adding)
+    {
+        <section class="card p-4 mb-4" aria-labelledby="clause-new">
+            <h2 class="h3 mb-3" id="clause-new">@T["Clauses.New", LastNumber + 1]</h2>
+            <form @onsubmit="SaveAsync">
+                <div class="mb-3">
+                    <label class="form-label" for="c-from">@T["Clauses.ValidFrom"]</label>
+                    <input id="c-from" type="date" class="form-control w-auto" min="@DateText.Iso(Time.Today())" required @bind="validFrom" />
+                </div>
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <label class="form-label" for="c-pl">@T["Clauses.ContentPl"]</label>
+                        <textarea id="c-pl" class="form-control" rows="18" maxlength="@PrivacyClauseVersion.ContentMaxLength" aria-describedby="c-hint" required @bind="contentPl"></textarea>
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label" for="c-en">@T["Clauses.ContentEn"] (@T["Common.Optional"])</label>
+                        <textarea id="c-en" class="form-control" rows="18" maxlength="@PrivacyClauseVersion.ContentMaxLength" aria-describedby="c-hint" @bind="contentEn"></textarea>
+                    </div>
+                </div>
+                <p class="form-text" id="c-hint">@T["Clauses.Hint"]</p>
+                @if (PrivacyClauseVersion.ContainsPlaceholder(contentPl) || PrivacyClauseVersion.ContainsPlaceholder(contentEn))
+                {
+                    <div class="alert alert-warning" role="status">@T["Clauses.PlaceholdersInForm"]</div>
+                }
+                @if (required)
+                {
+                    <div class="validation-message mb-2" role="alert">@T["Clauses.Required"]</div>
+                }
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary" disabled="@busy">@T["Clauses.Save"]</button>
+                    <button type="button" class="btn btn-ghost" disabled="@busy" @onclick="() => adding = false">@T["Common.Cancel"]</button>
+                </div>
+            </form>
+            <section class="mt-4" aria-labelledby="clause-preview">
+                <h3 class="h5" id="clause-preview">@T["Clauses.Preview"]</h3>
+                <div class="row g-4">
+                    <div class="col-lg-6" lang="pl"><ClauseText Content="@(contentPl ?? "")" /></div>
+                    <div class="col-lg-6" lang="en"><ClauseText Content="@(contentEn ?? "")" /></div>
+                </div>
+            </section>
+        </section>
+    }
+
+    @foreach (var version in versions)
+    {
+        <details class="card p-3 mb-2" @key="version.VersionNo">
+            <summary>
+                <span class="fw-semibold">@T["Clauses.Version", version.VersionNo]</span>
+                <span class="badge @Badge(version.State) ms-2">@T[$"Clauses.State.{version.State}"]</span>
+                <span class="text-muted-ubb small ms-2">@T["Clauses.From", DateText.Day(version.ValidFrom)] · @T["Clauses.Created", DateText.Moment(version.CreatedAt, Time)]</span>
+            </summary>
+            <div class="row g-4 mt-1">
+                <div class="col-lg-6" lang="pl"><ClauseText Content="@version.ContentPl" /></div>
+                <div class="col-lg-6" lang="en">
+                    @if (version.ContentEn is null)
+                    {
+                        <p class="text-muted-ubb" lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">@T["Clauses.NoEnglish"]</p>
+                    }
+                    else
+                    {
+                        <ClauseText Content="@version.ContentEn" />
+                    }
+                </div>
+            </div>
+        </details>
+    }
+}
+
+@code {
+    private IReadOnlyList<ClauseVersionItem>? versions;
+    private bool adding;
+    private bool busy;
+    private bool required;
+    private string? error;
+    private string? message;
+    private string? contentPl;
+    private string? contentEn;
+    private DateOnly? validFrom;
+
+    private ClauseVersionItem? Current => versions?.FirstOrDefault(v => v.State == ClauseState.Current);
+
+    private int LastNumber => versions is { Count: > 0 } ? versions[0].VersionNo : 0;
+
+    protected override async Task OnInitializedAsync() => versions = await ListClauses.ExecuteAsync();
+
+    private void StartAdding()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        var source = versions is { Count: > 0 } ? versions[0] : null;
+        contentPl = source?.ContentPl;
+        contentEn = source?.ContentEn;
+        validFrom = Time.Today();
+        required = false;
+        error = null;
+        message = null;
+        adding = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        required = string.IsNullOrWhiteSpace(contentPl) || validFrom is null;
+        if (required)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await AddClause.ExecuteAsync(new ClauseInput(contentPl, contentEn, validFrom!.Value, LastNumber));
+            error = result.Error;
+            message = result.Succeeded ? T["Clauses.Saved"].Value : null;
+            if (result.Succeeded || result.Error == AppErrors.Concurrency)
+            {
+                versions = await ListClauses.ExecuteAsync();
+            }
+
+            adding = !result.Succeeded;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private static string Badge(ClauseState state) => state switch
+    {
+        ClauseState.Current => "badge-ok",
+        ClauseState.Planned => "badge-info",
+        _ => "badge-mute",
+    };
+}

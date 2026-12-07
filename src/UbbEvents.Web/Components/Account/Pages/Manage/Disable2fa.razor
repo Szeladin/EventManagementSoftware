@@ -1,0 +1,81 @@
+﻿@page "/Account/Manage/Disable2fa"
+
+@inject GetTwoFactorStatus GetTwoFactorStatus
+@inject DisableTwoFactor DisableTwoFactor
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["Disable2fa.Title"]</PageTitle>
+
+<StatusMessage Message="@message" />
+<h3>@A["Disable2fa.Title"]</h3>
+
+@if (requiredForRole)
+{
+    <div class="alert alert-danger" role="alert">@A["Disable2fa.NotAllowed"]</div>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">
+        <p>
+            <strong>@A["Disable2fa.Warning"]</strong>
+        </p>
+        <p>
+            @A["Disable2fa.Text"]
+            <a href="Account/Manage/ResetAuthenticator">@A["Disable2fa.ResetKeyLink"]</a>
+        </p>
+    </div>
+
+    <EditForm Model="Input" FormName="disable-2fa" OnValidSubmit="OnSubmitAsync" method="post">
+        <DataAnnotationsValidator />
+        <PasswordField Input="Input" />
+        <button class="btn btn-danger" type="submit">@A["TwoFactor.Disable"]</button>
+    </EditForm>
+}
+
+@code {
+    private string? message;
+    private bool accountFound = true;
+    private bool requiredForRole;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private PasswordInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        if (await GetTwoFactorStatus.ExecuteAsync() is not { } status)
+        {
+            accountFound = false;
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        requiredForRole = status.RequiredForRole;
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method) && !status.Enabled)
+        {
+            RedirectManager.RedirectTo("Account/Manage/TwoFactorAuthentication");
+        }
+    }
+
+    private async Task OnSubmitAsync()
+    {
+        if (!accountFound)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        var result = await DisableTwoFactor.ExecuteAsync(Input.Password);
+        if (result.Succeeded)
+        {
+            RedirectManager.RedirectToWithStatus("Account/Manage/TwoFactorAuthentication", "Status.TwoFactorDisabled", HttpContext);
+            return;
+        }
+
+        message = $"Error.{result.Error}";
+    }
+}

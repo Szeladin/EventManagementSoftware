@@ -1,0 +1,17 @@
+﻿.panel-notice {
+    background: var(--ubb-bg-soft);
+    color: var(--ubb-text);
+    border-bottom: 1px solid var(--ubb-border);
+}
+
+.panel-notice__inner {
+    width: 100%;
+    max-width: var(--ubb-container);
+    margin: 0 auto;
+    padding: .625rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+}

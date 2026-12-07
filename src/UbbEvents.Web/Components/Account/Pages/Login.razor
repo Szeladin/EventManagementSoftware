@@ -1,0 +1,151 @@
+﻿@page "/Account/Login"
+@attribute [AllowAnonymous]
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@using UbbEvents.Web.Security.BotProtection
+
+@inject SignInWithPassword SignInWithPassword
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+@inject IBotProtection BotProtection
+@inject FailedLogins FailedLogins
+
+<GuestOnly />
+
+<PageTitle>@A["Login.Title"]</PageTitle>
+
+<h1>@A["Login.Title"]</h1>
+<div class="row">
+    <div class="col-lg-6 col-md-8">
+        <section>
+            <StatusMessage Message="@errorMessage" />
+            <EditForm EditContext="editContext" method="post" OnSubmit="LoginUser" FormName="login">
+                <DataAnnotationsValidator />
+                <h2>@A["Login.Subtitle"]</h2>
+                <hr />
+                <ValidationSummary class="text-danger" role="alert" />
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <label for="Input.Email" class="form-label">@VM.Field_Email</label>
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                    <label for="Input.Password" class="form-label">@VM.Field_Password</label>
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                </div>
+                <div class="checkbox mb-3">
+                    <label class="form-label">
+                        <InputCheckbox @bind-Value="Input.RememberMe" class="darker-border-checkbox form-check-input" />
+                        @A["Login.RememberMe"]
+                    </label>
+                </div>
+                <BotProtectionFields ShowCaptcha="showCaptcha" />
+                <div>
+                    <button type="submit" class="w-100 btn btn-lg btn-primary">@A["Login.Submit"]</button>
+                </div>
+                <hr />
+                <div>
+                    <p>
+                        <a href="Account/ForgotPassword">@A["Login.ForgotPassword"]</a>
+                    </p>
+                    <p>
+                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">@A["Login.Register"]</a>
+                    </p>
+                    <p>
+                        <a href="Account/ResendEmailConfirmation">@A["Login.ResendConfirmation"]</a>
+                    </p>
+                </div>
+            </EditForm>
+        </section>
+    </div>
+</div>
+
+@code {
+    private string? errorMessage;
+    private EditContext editContext = default!;
+    private bool showCaptcha;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        editContext = new EditContext(Input);
+        showCaptcha = FailedLogins.RequireCaptcha(HttpContext);
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+    }
+
+    public async Task LoginUser()
+    {
+        if (!editContext.Validate())
+        {
+            return;
+        }
+
+        if (BotProtection.IsHoneypotFilled(HttpContext))
+        {
+            errorMessage = "Error.InvalidLogin";
+            return;
+        }
+
+        switch (await SignInWithPassword.ExecuteAsync(Input.Email, Input.Password, Input.RememberMe))
+        {
+            case LoginResult.SignedIn:
+                RedirectManager.RedirectTo(ReturnUrl);
+                break;
+            case LoginResult.MustSetUpTwoFactor:
+                RedirectManager.RedirectTo("Account/Manage/EnableAuthenticator", new() { ["returnUrl"] = ReturnUrl });
+                break;
+            case LoginResult.RequiresTwoFactor:
+                RedirectManager.RedirectTo("Account/LoginWith2fa", new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+                break;
+            case LoginResult.LockedOut:
+                RedirectManager.RedirectTo("Account/Lockout");
+                break;
+            case LoginResult.Blocked:
+                errorMessage = "Error.AccountBlocked";
+                break;
+            case LoginResult.EmailNotConfirmed:
+                errorMessage = "Error.EmailNotConfirmed";
+                break;
+            case LoginResult.CaptchaRequired:
+                showCaptcha = true;
+                errorMessage = "Error.CaptchaFailed";
+                break;
+            default:
+                showCaptcha = FailedLogins.RequireCaptcha(HttpContext, Input.Email);
+                errorMessage = "Error.InvalidLogin";
+                break;
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [EmailAddress(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.EmailAddress))]
+        [Display(Name = nameof(VM.Field_Email), ResourceType = typeof(VM))]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [DataType(DataType.Password)]
+        [Display(Name = nameof(VM.Field_Password), ResourceType = typeof(VM))]
+        public string Password { get; set; } = "";
+
+        public bool RememberMe { get; set; }
+    }
+}

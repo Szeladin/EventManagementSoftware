@@ -1,0 +1,171 @@
+﻿@page "/admin/schedule"
+@attribute [Authorize(Policy = Permissions.PlanSchedule)]
+@rendermode RenderModes.Panel
+
+@inject GetScheduleOptions GetScheduleOptions
+@inject ListOffersToPlan ListOffersToPlan
+
+@using UbbEvents.Web.Exports
+
+<PageTitle>@T["Schedule.Title"]</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">@T["Schedule.Title"]</h1>
+        <p class="text-muted-ubb mb-0">@T["Schedule.Lead"]</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="admin/schedule/paths">@T["Paths.Title"]</a>
+        <a class="btn btn-outline-primary" href="admin/schedule/grid">@T["Schedule.OpenGrid"]</a>
+        <a class="btn btn-outline-primary" href="@ExportEndpoints.ScheduleHref(applied.MainEventId)" download id="schedule-export">@T["Export.Download"]</a>
+    </div>
+</div>
+
+@if (mainEvents is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="@T["Schedule.State"]">
+        @foreach (var item in Enum.GetValues<SchedulePlanState>())
+        {
+            <button type="button" class="btn btn-sm @(state == item ? "btn-primary" : "btn-outline-primary")"
+                    aria-pressed="@(state == item ? "true" : "false")" @onclick="() => SetStateAsync(item)">
+                @T[$"Schedule.State.{item}"]
+            </button>
+        }
+    </div>
+
+    <form class="card p-3 mb-3" @onsubmit="SearchAsync">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label" for="s-search">@T["Schedule.Search"]</label>
+                <input id="s-search" type="search" class="form-control" maxlength="100" @bind="search" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="s-event">@VM.Field_MainEvent <span class="text-muted-ubb fw-normal">@(mainEvents.EditionOf(mainEventId) is { } editionName ? $" · {editionName}" : null)</span></label>
+                <select id="s-event" class="form-select" @bind="mainEventId">
+                    <option value="">@T["Schedule.AllEvents"]</option>
+                    @foreach (var edition in mainEvents.ByEdition())
+                    {
+                        <optgroup label="@edition.Key" @key="edition.Key">
+                            @foreach (var item in edition)
+                            {
+                                <option value="@item.Id">@UiLanguage.Pick(item.NamePl, item.NameEn)</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">@T["Schedule.Filter"]</button>
+            </div>
+        </div>
+    </form>
+
+    @if (items is null)
+    {
+        <p class="text-muted-ubb">@T["Common.Loading"]</p>
+    }
+    else if (items.Count == 0)
+    {
+        <p class="text-muted-ubb">@T[mainEvents.Count == 0 ? "Schedule.NoScope" : "Schedule.Empty"]</p>
+    }
+    else
+    {
+        <div class="card p-0 table-responsive mb-3">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">@VM.Field_Title</th>
+                        <th scope="col">@VM.Field_Unit</th>
+                        <th scope="col">@T["Schedule.Col.Duration"]</th>
+                        <th scope="col">@T["Schedule.Col.Terms"]</th>
+                        <th scope="col">@T["Schedule.Col.Status"]</th>
+                        <th scope="col"><span class="visually-hidden">@T["Schedule.Col.Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        <tr @key="item.Id">
+                            <td class="cell-name">
+                                <a class="fw-semibold" href="admin/schedule/offers/@item.Id">@item.Title</a>
+                                <span class="d-block text-muted-ubb small">
+                                    @UiLanguage.Pick(item.MainEventNamePl, item.MainEventNameEn)
+                                    @if (item.ActivityTypeNamePl is not null)
+                                    {
+                                        <span> · @UiLanguage.Pick(item.ActivityTypeNamePl, item.ActivityTypeNameEn)</span>
+                                    }
+                                </span>
+                            </td>
+                            <td class="cell-name">@(item.UnitNamePl is null ? "—" : UiLanguage.Pick(item.UnitNamePl, item.UnitNameEn))</td>
+                            <td class="text-nowrap">@(item.DurationMinutes is int minutes ? T["Schedule.Minutes", minutes] : "—")</td>
+                            <td class="text-nowrap">@T["Schedule.TermsOf", item.PlannedSlots, item.RequiredSlots]</td>
+                            <td><PlanStatus Status="item.Status" /></td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm" href="admin/schedule/offers/@item.Id">@T["Schedule.Plan"]</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <span class="text-muted-ubb small">@T["Schedule.Shown", items.Count, total]</span>
+            @if (items.Count < total)
+            {
+                <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="LoadMoreAsync">@T["Schedule.More"]</button>
+            }
+        </div>
+    }
+}
+
+@code {
+    private const int PageSize = 25;
+
+    private IReadOnlyList<ScheduleEventOption>? mainEvents;
+    private List<ScheduleOfferItem>? items;
+    private int total;
+    private bool busy;
+    private string? search;
+    private int? mainEventId;
+    private SchedulePlanState state;
+    private ScheduleListFilter applied = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        mainEvents = await GetScheduleOptions.ExecuteAsync();
+        await SearchAsync();
+    }
+
+    private Task SetStateAsync(SchedulePlanState value)
+    {
+        state = value;
+        return SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        applied = new ScheduleListFilter(search, mainEventId, state);
+        var page = await ListOffersToPlan.ExecuteAsync(applied, 0, PageSize);
+        items = [.. page.Items];
+        total = page.Total;
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var page = await ListOffersToPlan.ExecuteAsync(applied, items!.Count, PageSize);
+        items.AddRange([.. page.Items.Where(item => !items.Exists(shown => shown.Id == item.Id))]);
+        total = page.Total;
+        busy = false;
+    }
+}

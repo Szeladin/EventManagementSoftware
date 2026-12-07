@@ -1,0 +1,178 @@
+﻿@page "/Account/Manage/EnableAuthenticator"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using System.Text
+@using System.Text.Encodings.Web
+
+@inject PrepareAuthenticator PrepareAuthenticator
+@inject EnableTwoFactor EnableTwoFactor
+@inject UrlEncoder UrlEncoder
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["EnableAuthenticator.Title"]</PageTitle>
+
+@if (recoveryCodes is not null)
+{
+    <ShowRecoveryCodes RecoveryCodes="recoveryCodes.ToArray()" StatusMessage="@message" />
+    <a class="btn btn-primary mt-3" href="@(ContinueUrl ?? "Account/Manage/TwoFactorAuthentication")">@A["Common.Continue"]</a>
+}
+else
+{
+    <StatusMessage Message="@message" />
+    <h3>@A["EnableAuthenticator.Title"]</h3>
+    @if (requiredForRole)
+    {
+        <div class="alert alert-info" role="status">@A["EnableAuthenticator.RequiredNotice"]</div>
+    }
+    <div>
+        <p>@A["EnableAuthenticator.Intro"]</p>
+        <ol class="list">
+            <li>
+                <p>@A["EnableAuthenticator.Step1"]</p>
+            </li>
+            <li>
+                <p>@A["EnableAuthenticator.Step2"] <kbd>@sharedKey</kbd></p>
+                <p class="text-secondary">@A["EnableAuthenticator.Step2Hint"]</p>
+                <div class="qr-box" data-qr-url="@authenticatorUri" role="img" aria-label="@A["EnableAuthenticator.QrLabel"]"></div>
+            </li>
+            <li>
+                <p>@A["EnableAuthenticator.Step3"]</p>
+                <div class="row">
+                    <div class="col-xl-6">
+                        <EditForm Model="Input" FormName="send-code" OnValidSubmit="OnValidSubmitAsync" method="post">
+                            <DataAnnotationsValidator />
+                            <div class="form-floating mb-3">
+                                <InputText @bind-Value="Input.Code" id="Input.Code" class="form-control" autocomplete="one-time-code" inputmode="numeric" placeholder="000000" />
+                                <label for="Input.Code" class="control-label form-label">@VM.Field_VerificationCode</label>
+                                <ValidationMessage For="() => Input.Code" class="text-danger" />
+                            </div>
+                            <button type="submit" class="w-100 btn btn-lg btn-primary">@A["EnableAuthenticator.Submit"]</button>
+                            <ValidationSummary class="text-danger" role="alert" />
+                        </EditForm>
+                    </div>
+                </div>
+            </li>
+        </ol>
+    </div>
+    @if (requiredForRole)
+    {
+        <hr />
+        <p class="text-secondary small">@A["EnableAuthenticator.SkipHint"]</p>
+        <a class="btn btn-ghost" href="@SkipUrl" id="skip-2fa">@A["EnableAuthenticator.Skip"]</a>
+    }
+}
+
+@code {
+    private const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
+
+    private string? message;
+    private bool accountFound = true;
+    private string? sharedKey;
+    private string? authenticatorUri;
+    private IEnumerable<string>? recoveryCodes;
+    private bool requiredForRole;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? ContinueUrl => ReturnUrl is null ? null : LocalUrl.Safe(ReturnUrl);
+
+    private string SkipUrl => ContinueUrl is { } url && !NeedsPanel(url) ? url.TrimStart('/') : "";
+
+    private static bool NeedsPanel(string url) =>
+        url.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)
+        || url.StartsWith("/Account/AccessDenied", StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        if (await PrepareAuthenticator.ExecuteAsync() is not { } setup)
+        {
+            accountFound = false;
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        if (setup.AlreadyEnabled)
+        {
+            accountFound = false;
+            RedirectManager.RedirectTo("Account/Manage/TwoFactorAuthentication");
+            return;
+        }
+
+        requiredForRole = setup.RequiredForRole;
+        sharedKey = FormatKey(setup.Key);
+        authenticatorUri = string.Format(
+            CultureInfo.InvariantCulture,
+            AuthenticatorUriFormat,
+            UrlEncoder.Encode(L["Brand.App"]),
+            UrlEncoder.Encode(setup.Email),
+            setup.Key);
+    }
+
+    private async Task OnValidSubmitAsync()
+    {
+        if (!accountFound)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        var result = await EnableTwoFactor.ExecuteAsync(Input.Code);
+        if (!result.Verified)
+        {
+            message = "Error.InvalidVerificationCode";
+            return;
+        }
+
+        message = "Status.AuthenticatorVerified";
+
+        if (result.RecoveryCodes is { } codes)
+        {
+            recoveryCodes = codes;
+        }
+        else if (ContinueUrl is not null)
+        {
+            RedirectManager.RedirectTo(ContinueUrl);
+        }
+        else
+        {
+            RedirectManager.RedirectToWithStatus("Account/Manage/TwoFactorAuthentication", message, HttpContext);
+        }
+    }
+
+    private static string FormatKey(string unformattedKey)
+    {
+        var result = new StringBuilder();
+        var currentPosition = 0;
+        while (currentPosition + 4 < unformattedKey.Length)
+        {
+            result.Append(unformattedKey.AsSpan(currentPosition, 4)).Append(' ');
+            currentPosition += 4;
+        }
+
+        if (currentPosition < unformattedKey.Length)
+        {
+            result.Append(unformattedKey.AsSpan(currentPosition));
+        }
+
+        return result.ToString().ToLowerInvariant();
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [StringLength(7, MinimumLength = 6, ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.StringLength))]
+        [DataType(DataType.Text)]
+        [Display(Name = nameof(VM.Field_VerificationCode), ResourceType = typeof(VM))]
+        public string Code { get; set; } = "";
+    }
+}

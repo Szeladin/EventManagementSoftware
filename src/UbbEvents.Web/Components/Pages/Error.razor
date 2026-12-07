@@ -1,0 +1,27 @@
+﻿@page "/Error"
+@attribute [AllowAnonymous]
+@using System.Diagnostics
+
+<PageTitle>@L["Error.Title"]</PageTitle>
+
+<div class="site-container">
+    <h1 class="disp text-danger">@L["Error.Title"]</h1>
+    <p class="text-secondary">@L["Error.Text"]</p>
+
+    @if (!string.IsNullOrEmpty(RequestId))
+    {
+        <p class="small text-secondary">@L["Error.RequestId"] <code>@RequestId</code></p>
+    }
+
+    <a class="btn btn-primary" href="">@L["NotFound.Home"]</a>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

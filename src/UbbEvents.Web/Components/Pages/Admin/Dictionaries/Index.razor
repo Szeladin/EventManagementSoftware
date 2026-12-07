@@ -1,0 +1,312 @@
+﻿@page "/admin/dictionaries"
+@page "/admin/dictionaries/{Slug}"
+@attribute [Authorize(Policy = Permissions.ManageDictionaries)]
+@rendermode RenderModes.Panel
+
+@using UbbEvents.Application.Offers
+@using UbbEvents.Web.Formatting
+@using VM = UbbEvents.Web.Resources.ValidationMessages
+@inject ListDictionaryEntries List
+@inject SaveDictionaryEntry Save
+@inject SetDictionaryEntryActive SetActive
+@inject DeleteDictionaryEntry Delete
+@inject GetDictionaryUsage GetUsage
+
+<PageTitle>@T["Dictionaries.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Dictionaries.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Dictionaries.Lead"]</p>
+</div>
+
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="@T["Dictionaries.Kinds"]">
+    @foreach (var item in DictionaryKinds.All)
+    {
+        <a href="@DictionaryKinds.Href(item)" class="chip @(item == kind ? "chip-on" : null)" aria-current="@(item == kind ? "page" : null)">
+            @T[$"Dictionary.{item}"]
+        </a>
+    }
+</nav>
+
+<ResultAlert Error="@(input is null ? error : null)" Message="@message" />
+
+@if (kind is { } current)
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h2 class="h3 mb-0">@T[$"Dictionary.{current}"]</h2>
+        @if (items is not null && input is null)
+        {
+            <button type="button" class="btn btn-primary" @onclick="Add">@T["Dictionaries.Add"]</button>
+        }
+    </div>
+
+    @if (input is not null)
+    {
+        <FormCard @key="editingId ?? 0" Title="@T[editingId is null ? "Dictionaries.Add" : "Dictionaries.Edit"]" TitleId="d-form" Error="@error">
+            <EditForm Model="input" OnValidSubmit="SaveAsync">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label" for="d-name-pl">@VM.Field_NamePl</label>
+                        <InputText id="d-name-pl" class="form-control" maxlength="@DictionaryEntry.NameMaxLength" @bind-Value="input.NamePl" />
+                        <ValidationMessage For="() => input.NamePl" class="text-danger" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label" for="d-name-en">@VM.Field_NameEn <span class="text-muted-ubb small">(@T["Common.Optional"])</span></label>
+                        <InputText id="d-name-en" class="form-control" maxlength="@DictionaryEntry.NameMaxLength" @bind-Value="input.NameEn" />
+                        <ValidationMessage For="() => input.NameEn" class="text-danger" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="d-sort">@VM.Field_SortOrder</label>
+                        <WholeNumber id="d-sort" class="form-control" min="0" max="@DictionaryEntry.MaxSortOrder" aria-describedby="d-sort-hint" @bind-Value="input.SortOrder" />
+                        <ValidationMessage For="() => input.SortOrder" class="text-danger" />
+                    </div>
+                    <div class="col-12 text-muted-ubb small" id="d-sort-hint">@T["Dictionaries.SortHint"]</div>
+                    @if (current == DictionaryKind.ActivityType)
+                    {
+                        <fieldset class="col-12">
+                            <legend class="form-label">@T["Dictionaries.Sections"]</legend>
+                            <div class="form-check">
+                                <InputCheckbox id="d-schedule" class="form-check-input" @bind-Value="input.HasSchedule" />
+                                <label class="form-check-label" for="d-schedule">@T["Dictionaries.Section.Schedule"]</label>
+                            </div>
+                            <div class="form-check">
+                                <InputCheckbox id="d-limit" class="form-check-input" @bind-Value="input.HasParticipantLimit" />
+                                <label class="form-check-label" for="d-limit">@T["Dictionaries.Section.ParticipantLimit"]</label>
+                            </div>
+                            <span class="text-muted-ubb small">@T["Dictionaries.SectionsHint"]</span>
+                        </fieldset>
+                    }
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary" disabled="@busy">@T["Common.Save"]</button>
+                    <button type="button" class="btn btn-ghost" @onclick="CloseForm">@T["Common.Cancel"]</button>
+                </div>
+            </EditForm>
+        </FormCard>
+    }
+
+    @if (items is null)
+    {
+        <p class="text-muted-ubb">@T["Common.Loading"]</p>
+    }
+    else
+    {
+        @if (usage is not null && usedItem is not null)
+        {
+            <UsageCard @key="usedItem.Id" Name="@UiLanguage.Pick(usedItem.NamePl, usedItem.NameEn)" Usage="usage" OnClose="CloseForm" />
+        }
+
+        @if (items.Count == 0)
+        {
+            <p class="text-muted-ubb">@T[current == DictionaryKind.Unit ? "Dictionaries.UnitsHint" : "Dictionaries.Empty"]</p>
+        }
+        else
+        {
+            <div class="card p-0 table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">@VM.Field_NamePl</th>
+                            <th scope="col">@VM.Field_NameEn</th>
+                            <th scope="col">@VM.Field_SortOrder</th>
+                            @if (current == DictionaryKind.ActivityType)
+                            {
+                                <th scope="col">@T["Dictionaries.Sections"]</th>
+                            }
+                            <th scope="col">@T["Common.Status"]</th>
+                            <th scope="col"><span class="visually-hidden">@T["Common.Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in items)
+                        {
+                            <tr @key="item.Id" class="@(item.IsActive ? null : "text-muted-ubb")">
+                                <td class="fw-semibold cell-name">@item.NamePl</td>
+                                <td class="cell-name">@(item.NameEn ?? "—")</td>
+                                <td>@item.SortOrder</td>
+                                @if (item.Sections is { } sections)
+                                {
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @if (sections.HasSchedule)
+                                            {
+                                                <span class="badge badge-info">@T["Dictionaries.Section.Schedule"]</span>
+                                            }
+                                            @if (sections.HasParticipantLimit)
+                                            {
+                                                <span class="badge badge-info">@T["Dictionaries.Section.ParticipantLimit"]</span>
+                                            }
+                                            @if (sections is { HasSchedule: false, HasParticipantLimit: false })
+                                            {
+                                                <span>—</span>
+                                            }
+                                        </div>
+                                    </td>
+                                }
+                                <td>
+                                    <span class="badge @(item.IsActive ? "badge-ok" : "badge-mute")">@T[item.IsActive ? "Common.Visible" : "Common.HiddenState"]</span>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => Edit(item)">@T["Common.Edit"]</button>
+                                        <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="() => ToggleAsync(item)">
+                                            @T[item.IsActive ? "Common.Hide" : "Common.Restore"]
+                                        </button>
+                                        <button type="button" class="btn btn-ghost btn-sm text-nowrap" disabled="@busy" aria-label="@T["Usage.Title", UiLanguage.Pick(item.NamePl, item.NameEn)]"
+                                                @onclick="() => ShowUsageAsync(item)">
+                                            @T["Usage.Show"]
+                                        </button>
+                                        <ConfirmButton Disabled="@busy" Label="@T["Common.Delete"]" OnConfirm="() => DeleteAsync(item)" />
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+}
+
+@code {
+    private DictionaryKind? kind;
+    private IReadOnlyList<DictionaryItem>? items;
+    private DictionaryEntryFormModel? input;
+    private int? editingId;
+    private OfferUsage? usage;
+    private DictionaryItem? usedItem;
+    private string? error;
+    private string? message;
+    private bool busy;
+
+    [Parameter]
+    public string? Slug { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var selected = DictionaryKinds.FromSlug(Slug);
+        if (selected == kind && items is not null)
+        {
+            return;
+        }
+
+        kind = selected;
+        items = null;
+        CloseForm();
+        message = null;
+        error = kind is null ? AppErrors.NotFound : null;
+        if (kind is not null)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync() => items = await List.ExecuteAsync(kind!.Value);
+
+    private void Add()
+    {
+        CloseForm();
+        input = DictionaryEntryFormModel.New(items!);
+        error = message = null;
+    }
+
+    private void Edit(DictionaryItem item)
+    {
+        CloseForm();
+        editingId = item.Id;
+        input = DictionaryEntryFormModel.From(item);
+        error = message = null;
+    }
+
+    private void CloseForm()
+    {
+        input = null;
+        editingId = null;
+        usage = null;
+        usedItem = null;
+    }
+
+    private async Task ShowUsageAsync(DictionaryItem item)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        CloseForm();
+        error = message = null;
+        await LoadUsageAsync(item);
+        busy = false;
+    }
+
+    private async Task LoadUsageAsync(DictionaryItem item)
+    {
+        usage = await GetUsage.ExecuteAsync(kind!.Value, item.Id);
+        usedItem = item;
+        error ??= usage is null ? AppErrors.NotFound : null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await Save.ExecuteAsync(input!.ToInput(kind!.Value, editingId));
+        busy = false;
+
+        error = result.Error;
+        message = result.Succeeded ? T["Dictionaries.Saved"].Value : null;
+        if (result.Succeeded)
+        {
+            CloseForm();
+            await LoadAsync();
+        }
+    }
+
+    private async Task ToggleAsync(DictionaryItem item)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await SetActive.ExecuteAsync(kind!.Value, item.Id, !item.IsActive);
+        busy = false;
+
+        error = result.Error;
+        message = result.Succeeded ? T[item.IsActive ? "Dictionaries.Hidden" : "Dictionaries.Restored"].Value : null;
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(DictionaryItem item)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await Delete.ExecuteAsync(kind!.Value, item.Id);
+        busy = false;
+
+        error = result.Error == AppErrors.InUse ? "EntryInUse" : result.Error;
+        message = result.Succeeded ? T["Dictionaries.Deleted"].Value : null;
+        if (result.Error == AppErrors.InUse)
+        {
+            CloseForm();
+            await LoadUsageAsync(item);
+        }
+        else if (result.Succeeded && (editingId == item.Id || usedItem?.Id == item.Id))
+        {
+            CloseForm();
+        }
+
+        await LoadAsync();
+    }
+}

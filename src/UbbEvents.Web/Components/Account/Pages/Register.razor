@@ -1,0 +1,146 @@
+﻿@page "/Account/Register"
+@attribute [AllowAnonymous]
+
+@using System.ComponentModel.DataAnnotations
+@using UbbEvents.Application.Common
+@using UbbEvents.Domain.Accounts
+@using UbbEvents.Web.Formatting
+@using UbbEvents.Web.Identity
+@using UbbEvents.Web.Security.BotProtection
+
+@inject RegisterAccount RegisterAccount
+@inject IdentityMessages IdentityMessages
+@inject IdentityRedirectManager RedirectManager
+@inject IBotProtection BotProtection
+
+<GuestOnly />
+
+<PageTitle>@A["Register.Title"]</PageTitle>
+
+<h1>@A["Register.Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-6 col-md-8">
+        <StatusMessage Message="@Message" />
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+            <DataAnnotationsValidator />
+            <h2>@A["Register.Subtitle"]</h2>
+            <hr />
+            <ValidationSummary class="text-danger" role="alert" />
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.FirstName" id="Input.FirstName" class="form-control" maxlength="@UbbEvents.Domain.Accounts.Account.NameMaxLength" autocomplete="given-name" aria-required="true" placeholder="Jan" />
+                <label for="Input.FirstName">@VM.Field_FirstName</label>
+                <ValidationMessage For="() => Input.FirstName" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.LastName" id="Input.LastName" class="form-control" maxlength="@UbbEvents.Domain.Accounts.Account.NameMaxLength" autocomplete="family-name" aria-required="true" placeholder="Kowalski" />
+                <label for="Input.LastName">@VM.Field_LastName</label>
+                <ValidationMessage For="() => Input.LastName" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <label for="Input.Email">@VM.Field_Email</label>
+                <ValidationMessage For="() => Input.Email" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label for="Input.Password">@VM.Field_Password</label>
+                <ValidationMessage For="() => Input.Password" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label for="Input.ConfirmPassword">@VM.Field_ConfirmPassword</label>
+                <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+            </div>
+            <div class="form-check mb-3">
+                <InputCheckbox @bind-Value="Input.ClauseAccepted" id="Input.ClauseAccepted" class="form-check-input" aria-required="true" />
+                <label class="form-check-label" for="Input.ClauseAccepted">
+                    @A["Register.Clause"] <a href="privacy" target="_blank" rel="noopener">@A["Register.ClauseLink"]</a>
+                </label>
+                <ValidationMessage For="() => Input.ClauseAccepted" class="text-danger" />
+            </div>
+            <BotProtectionFields />
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@A["Register.Submit"]</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private AccountResult? failed;
+    private string? errorKey;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? Message => errorKey ?? (failed is null ? null : $"Error: {IdentityMessages.Describe(failed, Input.Email)}");
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+    }
+
+    public async Task RegisterUser()
+    {
+        if (!await BotProtection.ValidateAsync(HttpContext))
+        {
+            errorKey = "Error.CaptchaFailed";
+            return;
+        }
+
+        var language = UiLanguage.IsEnglish ? Language.En : Language.Pl;
+        var result = await RegisterAccount.ExecuteAsync(
+            new RegistrationInput(Input.FirstName, Input.LastName, Input.Email, Input.Password, language, ReturnUrl));
+
+        if (result.Errors.Contains(AppErrors.RegistrationFailed))
+        {
+            errorKey = "Error.RegistrationFailed";
+            return;
+        }
+
+        if (!result.Succeeded)
+        {
+            failed = result;
+            return;
+        }
+
+        RedirectManager.RedirectTo("Account/RegisterConfirmation", new() { ["returnUrl"] = ReturnUrl });
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [StringLength(UbbEvents.Domain.Accounts.Account.NameMaxLength, ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.StringLength))]
+        [Display(Name = nameof(VM.Field_FirstName), ResourceType = typeof(VM))]
+        public string FirstName { get; set; } = "";
+
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [StringLength(UbbEvents.Domain.Accounts.Account.NameMaxLength, ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.StringLength))]
+        [Display(Name = nameof(VM.Field_LastName), ResourceType = typeof(VM))]
+        public string LastName { get; set; } = "";
+
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [EmailAddress(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.EmailAddress))]
+        [Display(Name = nameof(VM.Field_Email), ResourceType = typeof(VM))]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [StringLength(100, ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.StringLength))]
+        [DataType(DataType.Password)]
+        [Display(Name = nameof(VM.Field_Password), ResourceType = typeof(VM))]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Display(Name = nameof(VM.Field_ConfirmPassword), ResourceType = typeof(VM))]
+        [Compare(nameof(Password), ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Compare))]
+        public string ConfirmPassword { get; set; } = "";
+
+        [Range(typeof(bool), "true", "true", ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.ClauseRequired))]
+        public bool ClauseAccepted { get; set; }
+    }
+}

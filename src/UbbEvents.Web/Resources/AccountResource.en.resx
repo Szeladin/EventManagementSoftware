@@ -1,0 +1,584 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+  <data name="Login.Title" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Login.Subtitle" xml:space="preserve">
+    <value>Log in to your account.</value>
+  </data>
+  <data name="Login.RememberMe" xml:space="preserve">
+    <value>Remember me for 30 days</value>
+  </data>
+  <data name="Login.Submit" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Login.ForgotPassword" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="Login.Register" xml:space="preserve">
+    <value>No account? Register</value>
+  </data>
+  <data name="Login.ResendConfirmation" xml:space="preserve">
+    <value>Resend confirmation email</value>
+  </data>
+  <data name="Error.InvalidLogin" xml:space="preserve">
+    <value>Invalid email or password.</value>
+  </data>
+  <data name="Register.Title" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Register.Subtitle" xml:space="preserve">
+    <value>Create a new account.</value>
+  </data>
+  <data name="Register.Submit" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="Register.Clause" xml:space="preserve">
+    <value>I have read the</value>
+  </data>
+  <data name="Register.ClauseLink" xml:space="preserve">
+    <value>privacy notice</value>
+  </data>
+  <data name="RegisterConfirmation.Title" xml:space="preserve">
+    <value>Registration confirmation</value>
+  </data>
+  <data name="ConfirmEmail.Title" xml:space="preserve">
+    <value>Confirm email</value>
+  </data>
+  <data name="Status.EmailConfirmed" xml:space="preserve">
+    <value>Thank you, your email has been confirmed. You can now log in.</value>
+  </data>
+  <data name="Error.EmailConfirmFailed" xml:space="preserve">
+    <value>Your email could not be confirmed. The link may have expired.</value>
+  </data>
+  <data name="ResendConfirmation.Title" xml:space="preserve">
+    <value>Resend email confirmation</value>
+  </data>
+  <data name="ResendConfirmation.Submit" xml:space="preserve">
+    <value>Resend</value>
+  </data>
+  <data name="Status.VerificationEmailSent" xml:space="preserve">
+    <value>If the account exists, we have sent an email with a confirmation link.</value>
+  </data>
+  <data name="ForgotPassword.Title" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="ForgotPassword.Subtitle" xml:space="preserve">
+    <value>Enter your account email.</value>
+  </data>
+  <data name="ForgotPassword.Submit" xml:space="preserve">
+    <value>Send password reset link</value>
+  </data>
+  <data name="ForgotPasswordConfirmation.Title" xml:space="preserve">
+    <value>Check your email</value>
+  </data>
+  <data name="ForgotPasswordConfirmation.Text" xml:space="preserve">
+    <value>If the account exists, we have sent a link to set a new password.</value>
+  </data>
+  <data name="ResetPassword.Title" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="ResetPassword.Subtitle" xml:space="preserve">
+    <value>Enter the new password.</value>
+  </data>
+  <data name="ResetPassword.Submit" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="ResetPasswordConfirmation.Title" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="ResetPasswordConfirmation.Text" xml:space="preserve">
+    <value>Your password has been reset.</value>
+  </data>
+  <data name="ResetPasswordConfirmation.LoginLink" xml:space="preserve">
+    <value>Go to log in</value>
+  </data>
+  <data name="InvalidPasswordReset.Title" xml:space="preserve">
+    <value>Invalid link</value>
+  </data>
+  <data name="InvalidPasswordReset.Text" xml:space="preserve">
+    <value>The password reset link is invalid or has expired.</value>
+  </data>
+  <data name="Lockout.Title" xml:space="preserve">
+    <value>Signing in paused</value>
+  </data>
+  <data name="Lockout.Text" xml:space="preserve">
+    <value>Too many failed sign-in attempts. Try again in {0} min.</value>
+  </data>
+  <data name="InvalidUser.Title" xml:space="preserve">
+    <value>User not found</value>
+  </data>
+  <data name="AccessDenied.Title" xml:space="preserve">
+    <value>Access denied</value>
+  </data>
+  <data name="AccessDenied.Text" xml:space="preserve">
+    <value>You do not have permission to access this part of the system.</value>
+  </data>
+  <data name="Error.UserNotFound" xml:space="preserve">
+    <value>User not found.</value>
+  </data>
+  <data name="Error.CaptchaFailed" xml:space="preserve">
+    <value>Please confirm that you are not a robot (tick the reCAPTCHA box).</value>
+  </data>
+  <data name="Captcha.NoScript" xml:space="preserve">
+    <value>Enable JavaScript to submit this form (reCAPTCHA requires it).</value>
+  </data>
+  <data name="IdentityError.DefaultError" xml:space="preserve">
+    <value>An unknown error occurred.</value>
+  </data>
+  <data name="IdentityError.ConcurrencyFailure" xml:space="preserve">
+    <value>The data was changed by someone else. Refresh the page.</value>
+  </data>
+  <data name="IdentityError.PasswordMismatch" xml:space="preserve">
+    <value>Incorrect password.</value>
+  </data>
+  <data name="IdentityError.InvalidToken" xml:space="preserve">
+    <value>The link or code is invalid or has expired.</value>
+  </data>
+  <data name="IdentityError.RecoveryCodeRedemptionFailed" xml:space="preserve">
+    <value>Invalid recovery code.</value>
+  </data>
+  <data name="IdentityError.InvalidEmail" xml:space="preserve">
+    <value>&quot;{0}&quot; is not a valid email address.</value>
+  </data>
+  <data name="IdentityError.DuplicateEmail" xml:space="preserve">
+    <value>An account with &quot;{0}&quot; already exists.</value>
+  </data>
+  <data name="IdentityError.UserAlreadyHasPassword" xml:space="preserve">
+    <value>This account already has a password.</value>
+  </data>
+  <data name="IdentityError.PasswordTooShort" xml:space="preserve">
+    <value>Password must be at least {0} characters.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>Password must contain at least {0} different characters.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>Password must contain a special character.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresDigit" xml:space="preserve">
+    <value>Password must contain a digit.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresLower" xml:space="preserve">
+    <value>Password must contain a lowercase letter.</value>
+  </data>
+  <data name="IdentityError.PasswordRequiresUpper" xml:space="preserve">
+    <value>Password must contain an uppercase letter.</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Manage.Title" xml:space="preserve">
+    <value>My account</value>
+  </data>
+  <data name="Manage.Subtitle" xml:space="preserve">
+    <value>Account settings</value>
+  </data>
+  <data name="Nav.Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Nav.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Nav.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Nav.TwoFactor" xml:space="preserve">
+    <value>Two-factor authentication</value>
+  </data>
+  <data name="Nav.PersonalData" xml:space="preserve">
+    <value>Personal data</value>
+  </data>
+  <data name="Profile.Title" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Status.ProfileUpdated" xml:space="preserve">
+    <value>Your profile has been updated.</value>
+  </data>
+  <data name="Error.ProfileUpdateFailed" xml:space="preserve">
+    <value>Failed to save the profile.</value>
+  </data>
+  <data name="Email.Title" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="Email.Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="Email.SendVerification" xml:space="preserve">
+    <value>Send verification email</value>
+  </data>
+  <data name="Email.Submit" xml:space="preserve">
+    <value>Change email</value>
+  </data>
+  <data name="Status.EmailUnchanged" xml:space="preserve">
+    <value>Your email is unchanged.</value>
+  </data>
+  <data name="ConfirmEmailChange.Title" xml:space="preserve">
+    <value>Confirm email change</value>
+  </data>
+  <data name="Status.EmailChangeConfirmed" xml:space="preserve">
+    <value>Your email has been changed.</value>
+  </data>
+  <data name="Error.EmailChangeFailed" xml:space="preserve">
+    <value>Failed to change the email address.</value>
+  </data>
+  <data name="Error.InvalidEmailChangeLink" xml:space="preserve">
+    <value>The email change link is invalid.</value>
+  </data>
+  <data name="ChangePassword.Title" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="ChangePassword.Submit" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Status.PasswordChanged" xml:space="preserve">
+    <value>Your password has been changed.</value>
+  </data>
+  <data name="Error.IncorrectPassword" xml:space="preserve">
+    <value>Incorrect password.</value>
+  </data>
+  <data name="PersonalData.Title" xml:space="preserve">
+    <value>Personal data</value>
+  </data>
+  <data name="PersonalData.DeleteWarning" xml:space="preserve">
+    <value>Deleting your data permanently removes your account. This cannot be undone.</value>
+  </data>
+  <data name="PersonalData.Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="PersonalData.Delete" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="DeletePersonalData.Title" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="DeletePersonalData.Submit" xml:space="preserve">
+    <value>Delete data and close my account</value>
+  </data>
+  <data name="DeletePersonalData.LastAdministrator" xml:space="preserve">
+    <value>You are the only active administrator. Assign the Administrator role to another account before deleting yours.</value>
+  </data>
+  <data name="Common.Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="LoginWith2fa.Title" xml:space="preserve">
+    <value>Two-factor authentication</value>
+  </data>
+  <data name="LoginWith2fa.Text" xml:space="preserve">
+    <value>Your account is protected with an authenticator app. Enter the code from the app.</value>
+  </data>
+  <data name="LoginWith2fa.NoDevice" xml:space="preserve">
+    <value>No access to your authenticator app?</value>
+  </data>
+  <data name="LoginWith2fa.UseRecoveryCode" xml:space="preserve">
+    <value>Log in with a recovery code</value>
+  </data>
+  <data name="Error.InvalidAuthenticatorCode" xml:space="preserve">
+    <value>Invalid authenticator code.</value>
+  </data>
+  <data name="LoginWithRecoveryCode.Title" xml:space="preserve">
+    <value>Log in with a recovery code</value>
+  </data>
+  <data name="LoginWithRecoveryCode.Text" xml:space="preserve">
+    <value>Each recovery code works only once. Next time, log in with a code from your authenticator app.</value>
+  </data>
+  <data name="Error.InvalidRecoveryCode" xml:space="preserve">
+    <value>Invalid recovery code.</value>
+  </data>
+  <data name="TwoFactor.Title" xml:space="preserve">
+    <value>Two-factor authentication (2FA)</value>
+  </data>
+  <data name="TwoFactor.NoCodesLeft" xml:space="preserve">
+    <value>You have no recovery codes left.</value>
+  </data>
+  <data name="TwoFactor.MustGenerate" xml:space="preserve">
+    <value>Before you can log in with a recovery code you must:</value>
+  </data>
+  <data name="TwoFactor.OneCodeLeft" xml:space="preserve">
+    <value>You have 1 recovery code left.</value>
+  </data>
+  <data name="TwoFactor.CanGenerate" xml:space="preserve">
+    <value>You can:</value>
+  </data>
+  <data name="TwoFactor.CodesLeft" xml:space="preserve">
+    <value>You have {0} recovery codes left.</value>
+  </data>
+  <data name="TwoFactor.ShouldGenerate" xml:space="preserve">
+    <value>We recommend that you:</value>
+  </data>
+  <data name="TwoFactor.GenerateLink" xml:space="preserve">
+    <value>generate a new set of recovery codes</value>
+  </data>
+  <data name="TwoFactor.Disable" xml:space="preserve">
+    <value>Disable 2FA</value>
+  </data>
+  <data name="TwoFactor.ResetCodes" xml:space="preserve">
+    <value>Reset recovery codes</value>
+  </data>
+  <data name="TwoFactor.AuthenticatorApp" xml:space="preserve">
+    <value>Authenticator app</value>
+  </data>
+  <data name="TwoFactor.AddApp" xml:space="preserve">
+    <value>Add authenticator app</value>
+  </data>
+  <data name="TwoFactor.SetupApp" xml:space="preserve">
+    <value>Set up authenticator app</value>
+  </data>
+  <data name="TwoFactor.ResetApp" xml:space="preserve">
+    <value>Reset authenticator app</value>
+  </data>
+  <data name="Disable2fa.Title" xml:space="preserve">
+    <value>Disable two-factor authentication</value>
+  </data>
+  <data name="Disable2fa.Warning" xml:space="preserve">
+    <value>This action only disables 2FA.</value>
+  </data>
+  <data name="Disable2fa.Text" xml:space="preserve">
+    <value>The key in your authenticator app will not change. If you want to change it:</value>
+  </data>
+  <data name="Disable2fa.ResetKeyLink" xml:space="preserve">
+    <value>reset your authenticator key</value>
+  </data>
+  <data name="Disable2fa.NotAllowed" xml:space="preserve">
+    <value>Accounts with access to the administration panel cannot disable two-factor authentication.</value>
+  </data>
+  <data name="Status.TwoFactorDisabled" xml:space="preserve">
+    <value>Two-factor authentication has been disabled. You can re-enable it by setting up an authenticator app.</value>
+  </data>
+  <data name="ResetAuthenticator.Title" xml:space="preserve">
+    <value>Reset authenticator key</value>
+  </data>
+  <data name="ResetAuthenticator.Warning" xml:space="preserve">
+    <value>After resetting the key your authenticator app will not work until you set it up again.</value>
+  </data>
+  <data name="ResetAuthenticator.Text" xml:space="preserve">
+    <value>Two-factor authentication will be disabled until you set up the app again.</value>
+  </data>
+  <data name="Status.AuthenticatorReset" xml:space="preserve">
+    <value>The key has been reset. Set up your authenticator app with the new key.</value>
+  </data>
+  <data name="EnableAuthenticator.Title" xml:space="preserve">
+    <value>Configure authenticator app</value>
+  </data>
+  <data name="EnableAuthenticator.Intro" xml:space="preserve">
+    <value>To use an authenticator app:</value>
+  </data>
+  <data name="EnableAuthenticator.Step1" xml:space="preserve">
+    <value>Install an authenticator app on your phone, e.g. Microsoft Authenticator or Google Authenticator.</value>
+  </data>
+  <data name="EnableAuthenticator.Step2" xml:space="preserve">
+    <value>Scan the QR code in the app or enter this key manually:</value>
+  </data>
+  <data name="EnableAuthenticator.Step2Hint" xml:space="preserve">
+    <value>Spaces and letter case do not matter.</value>
+  </data>
+  <data name="EnableAuthenticator.Step3" xml:space="preserve">
+    <value>The app will show a 6-digit code. Enter it below.</value>
+  </data>
+  <data name="EnableAuthenticator.Submit" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="EnableAuthenticator.RequiredNotice" xml:space="preserve">
+    <value>Your account has access to the panel. To use it, set up two-factor authentication.</value>
+  </data>
+  <data name="EnableAuthenticator.QrLabel" xml:space="preserve">
+    <value>QR code to scan in your authenticator app</value>
+  </data>
+  <data name="Error.InvalidVerificationCode" xml:space="preserve">
+    <value>Invalid verification code.</value>
+  </data>
+  <data name="Status.AuthenticatorVerified" xml:space="preserve">
+    <value>Your authenticator app has been verified.</value>
+  </data>
+  <data name="RecoveryCodes.Title" xml:space="preserve">
+    <value>Recovery codes</value>
+  </data>
+  <data name="RecoveryCodes.KeepSafe" xml:space="preserve">
+    <value>Put these codes in a safe place.</value>
+  </data>
+  <data name="RecoveryCodes.LoseWarning" xml:space="preserve">
+    <value>If you lose your device and don&apos;t have the recovery codes you will lose access to your account.</value>
+  </data>
+  <data name="GenerateRecoveryCodes.Title" xml:space="preserve">
+    <value>Generate recovery codes</value>
+  </data>
+  <data name="GenerateRecoveryCodes.Text" xml:space="preserve">
+    <value>New codes do not change the key in your authenticator app. If you want to change it:</value>
+  </data>
+  <data name="GenerateRecoveryCodes.Submit" xml:space="preserve">
+    <value>Generate recovery codes</value>
+  </data>
+  <data name="Status.RecoveryCodesGenerated" xml:space="preserve">
+    <value>You have generated new recovery codes.</value>
+  </data>
+  <data name="AccessDenied.ReLogin" xml:space="preserve">
+    <value>Your account requires two-factor authentication, but this session was started without an authenticator code. Log out and log in again with the code.</value>
+  </data>
+  <data name="AccessDenied.Logout" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Error.AccountBlocked" xml:space="preserve">
+    <value>This account has been blocked by an administrator.</value>
+  </data>
+  <data name="Error.TooManyRequests" xml:space="preserve">
+    <value>Too many attempts. Please wait a minute and try again.</value>
+  </data>
+  <data name="RegisterConfirmation.CheckEmail" xml:space="preserve">
+    <value>If this address was not registered before, we have sent a confirmation link to it — click it to activate the account. If you already have an account, log in or use “Forgot your password?”.</value>
+  </data>
+  <data name="Error.EmailNotConfirmed" xml:space="preserve">
+    <value>The email address of this account has not been confirmed yet. Click the link in the message or send it again.</value>
+  </data>
+  <data name="Status.EmailChangeLinkSent" xml:space="preserve">
+    <value>If this address does not belong to another account, we have sent a confirmation link to it.</value>
+  </data>
+  <data name="PersonalData.Text" xml:space="preserve">
+    <value>On this page you can download a file with your account data or delete your account.</value>
+  </data>
+  <data name="Language.Pl" xml:space="preserve">
+    <value>Polish</value>
+  </data>
+  <data name="Language.En" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Error.RegistrationFailed" xml:space="preserve">
+    <value>We could not create your account. Please try again in a moment.</value>
+  </data>
+  <data name="Manage.ConfirmWithPassword" xml:space="preserve">
+    <value>For security, enter your current password.</value>
+  </data>
+  <data name="TooManyRequests.Title" xml:space="preserve">
+    <value>Too many attempts</value>
+  </data>
+  <data name="TooManyRequests.Back" xml:space="preserve">
+    <value>Back to the form</value>
+  </data>
+  <data name="InvalidPasswordReset.Again" xml:space="preserve">
+    <value>Send a new link</value>
+  </data>
+  <data name="ChangePassword.OtherSessions" xml:space="preserve">
+    <value>After the change you will be signed out on other devices.</value>
+  </data>
+  <data name="OtherSessions.Title" xml:space="preserve">
+    <value>Other devices</value>
+  </data>
+  <data name="OtherSessions.Text" xml:space="preserve">
+    <value>Sign the account out at once everywhere except this browser.</value>
+  </data>
+  <data name="OtherSessions.Submit" xml:space="preserve">
+    <value>Sign out other devices</value>
+  </data>
+  <data name="Status.OtherSessionsEnded" xml:space="preserve">
+    <value>You have been signed out on other devices.</value>
+  </data>
+  <data name="EnableAuthenticator.Skip" xml:space="preserve">
+    <value>Continue without setup</value>
+  </data>
+  <data name="EnableAuthenticator.SkipHint" xml:space="preserve">
+    <value>You can skip this step, but the panel will be unavailable until you set it up.</value>
+  </data>
+  <data name="Profile.LanguageHint" xml:space="preserve">
+    <value>To change the website language, use the PL/EN switch.</value>
+  </data>
+  <data name="BotProtection.Honeypot" xml:space="preserve">
+    <value>Leave this field empty</value>
+  </data>
+</root>

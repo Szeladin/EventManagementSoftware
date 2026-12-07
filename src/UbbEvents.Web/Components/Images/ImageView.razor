@@ -1,0 +1,44 @@
+﻿@using UbbEvents.Domain.Images
+@using UbbEvents.Web.Images
+
+@if (Id is Guid id)
+{
+    <img class="image-view @Class" src="@ImageUrls.Src(id, Size)" srcset="@ImageUrls.SrcSet(id, Large)" sizes="@Sizes"
+         alt="@Alt" loading="@(Eager ? "eager" : "lazy")" decoding="async" width="1600" height="900" />
+}
+else
+{
+    <div class="ph @Class" role="@(Placeholder is null ? null : "img")" aria-label="@Placeholder" aria-hidden="@(Placeholder is null ? "true" : null)">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-9 9" /></svg>
+        @if (Placeholder is not null)
+        {
+            <span>@Placeholder</span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Alt { get; set; } = "";
+
+    [Parameter]
+    public ImageSizes Size { get; set; } = ImageSizes.Medium;
+
+    [Parameter]
+    public bool Large { get; set; }
+
+    [Parameter]
+    public string Sizes { get; set; } = "(min-width: 992px) 50vw, 100vw";
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public bool Eager { get; set; }
+}

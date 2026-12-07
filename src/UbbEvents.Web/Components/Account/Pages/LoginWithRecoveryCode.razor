@@ -1,0 +1,76 @@
+﻿@page "/Account/LoginWithRecoveryCode"
+@attribute [AllowAnonymous]
+
+@using System.ComponentModel.DataAnnotations
+
+@inject CheckPendingTwoFactorLogin CheckPendingTwoFactorLogin
+@inject SignInWithSecondFactor SignInWithSecondFactor
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["LoginWithRecoveryCode.Title"]</PageTitle>
+
+<h1>@A["LoginWithRecoveryCode.Title"]</h1>
+<hr />
+<StatusMessage Message="@message" />
+<p>@A["LoginWithRecoveryCode.Text"]</p>
+<div class="row">
+    <div class="col-md-6">
+        <EditForm Model="Input" FormName="login-with-recovery-code" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.RecoveryCode" id="Input.RecoveryCode" class="form-control" autocomplete="off" placeholder="XXXXX-XXXXX" />
+                <label for="Input.RecoveryCode" class="form-label">@VM.Field_RecoveryCode</label>
+                <ValidationMessage For="() => Input.RecoveryCode" class="text-danger" />
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@A["Login.Submit"]</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private string? message;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        if (!await CheckPendingTwoFactorLogin.ExecuteAsync())
+        {
+            RedirectManager.RedirectTo("Account/Login");
+        }
+    }
+
+    private async Task OnValidSubmitAsync()
+    {
+        switch (await SignInWithSecondFactor.ExecuteAsync(SecondFactor.RecoveryCode, Input.RecoveryCode, remember: false))
+        {
+            case LoginResult.SignedIn:
+                RedirectManager.RedirectTo(ReturnUrl);
+                break;
+            case LoginResult.LockedOut:
+                RedirectManager.RedirectTo("Account/Lockout");
+                break;
+            case LoginResult.NoPendingLogin:
+                RedirectManager.RedirectTo("Account/Login");
+                break;
+            default:
+                message = "Error.InvalidRecoveryCode";
+                break;
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [DataType(DataType.Text)]
+        [Display(Name = nameof(VM.Field_RecoveryCode), ResourceType = typeof(VM))]
+        public string RecoveryCode { get; set; } = "";
+    }
+}

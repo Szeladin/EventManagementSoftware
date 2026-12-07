@@ -1,0 +1,55 @@
+﻿@page "/Account/ConfirmEmailChange"
+@attribute [AllowAnonymous]
+
+@using System.Text
+@using Microsoft.AspNetCore.WebUtilities
+
+@inject ConfirmAccountEmailChange ConfirmAccountEmailChange
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["ConfirmEmailChange.Title"]</PageTitle>
+
+<h1>@A["ConfirmEmailChange.Title"]</h1>
+
+<StatusMessage Message="@message" />
+
+@code {
+    private string? message;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? UserId { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Email { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Code { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserId is null || Email is null || Code is null)
+        {
+            RedirectManager.RedirectToWithStatus("Account/Login", "Error.InvalidEmailChangeLink", HttpContext);
+            return;
+        }
+
+        message = TryDecode(Code) is { } code && await ConfirmAccountEmailChange.ExecuteAsync(UserId, Email, code)
+            ? "Status.EmailChangeConfirmed"
+            : "Error.EmailChangeFailed";
+    }
+
+    private static string? TryDecode(string code)
+    {
+        try
+        {
+            return Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+}

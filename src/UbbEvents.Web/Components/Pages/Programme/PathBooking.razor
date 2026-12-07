@@ -1,0 +1,17 @@
+﻿<div id="path-live" data-live="path">
+    <p class="mb-3">
+        <RegistrationBadge State="View.Registration" OpensOn="View.RegistrationOpensOn" ClosesOn="View.RegistrationClosesOn"
+                           OpenText="Program.Path.RegistrationOpen" />
+    </p>
+    <PathPlaces Path="View.Path" />
+    <p class="text-muted-ubb small mt-2 mb-0">@T[View.Path.Mode == PathMode.Exclusive ? "Program.Path.ExclusiveHint" : "Program.Path.LimitedHint"]</p>
+    @if (View.CanReserve)
+    {
+        <a class="btn btn-primary mt-3" href="rezerwacja/sciezka/@View.Path.Id" id="path-reserve">@T["Reserve.Path.Button"]</a>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProgramPathPage View { get; set; } = default!;
+}

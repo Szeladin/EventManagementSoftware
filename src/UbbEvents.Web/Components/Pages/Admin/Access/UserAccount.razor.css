@@ -1,0 +1,25 @@
+﻿.account-roles {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.account-roles__row {
+    display: grid;
+    grid-template-columns: minmax(200px, max-content) 1fr;
+    align-items: center;
+    gap: .25rem 1rem;
+    padding: .75rem 1rem;
+    background: var(--ubb-bg-soft);
+    border: 1px solid var(--ubb-border-soft);
+}
+
+.account-roles__description {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 575.98px) {
+    .account-roles__row {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,105 @@
+﻿@page "/Account/Manage"
+
+@using System.ComponentModel.DataAnnotations
+@using UbbEvents.Domain.Accounts
+
+@inject GetProfile GetProfile
+@inject UpdateProfile UpdateProfile
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["Profile.Title"]</PageTitle>
+
+<h3>@A["Profile.Title"]</h3>
+<StatusMessage />
+
+<div class="row">
+    <div class="col-xl-6">
+        <EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            <div class="form-floating mb-3">
+                <input type="text" value="@email" id="email" class="form-control" placeholder="E-mail" disabled />
+                <label for="email" class="form-label">@VM.Field_Email</label>
+            </div>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.FirstName" id="Input.FirstName" class="form-control" maxlength="@UbbEvents.Domain.Accounts.Account.NameMaxLength" autocomplete="given-name" aria-required="true" placeholder="Jan" />
+                <label for="Input.FirstName" class="form-label">@VM.Field_FirstName</label>
+                <ValidationMessage For="() => Input.FirstName" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.LastName" id="Input.LastName" class="form-control" maxlength="@UbbEvents.Domain.Accounts.Account.NameMaxLength" autocomplete="family-name" aria-required="true" placeholder="Kowalski" />
+                <label for="Input.LastName" class="form-label">@VM.Field_LastName</label>
+                <ValidationMessage For="() => Input.LastName" class="text-danger" />
+            </div>
+            <div class="form-floating mb-1">
+                <InputSelect @bind-Value="Input.PreferredLanguage" id="Input.PreferredLanguage" class="form-select" aria-describedby="language-hint">
+                    <option value="@Language.Pl">@A["Language.Pl"]</option>
+                    <option value="@Language.En">@A["Language.En"]</option>
+                </InputSelect>
+                <label for="Input.PreferredLanguage" class="form-label">@VM.Field_PreferredLanguage</label>
+            </div>
+            <p class="form-text mb-3" id="language-hint">@A["Profile.LanguageHint"]</p>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@A["Common.Save"]</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private bool accountFound = true;
+    private string? email;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var submitted = Input is not null;
+        Input ??= new();
+
+        if (await GetProfile.ExecuteAsync() is not { } profile)
+        {
+            accountFound = false;
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        email = profile.Email;
+        if (!submitted)
+        {
+            Input.FirstName = profile.FirstName;
+            Input.LastName = profile.LastName;
+            Input.PreferredLanguage = profile.Language;
+        }
+    }
+
+    private async Task OnValidSubmitAsync()
+    {
+        if (!accountFound)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        var result = await UpdateProfile.ExecuteAsync(new ProfileInput(Input.FirstName, Input.LastName, Input.PreferredLanguage));
+        RedirectManager.RedirectToCurrentPageWithStatus(result.Succeeded ? "Status.ProfileUpdated" : "Error.ProfileUpdateFailed", HttpContext);
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [StringLength(UbbEvents.Domain.Accounts.Account.NameMaxLength, ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.StringLength))]
+        [Display(Name = nameof(VM.Field_FirstName), ResourceType = typeof(VM))]
+        public string FirstName { get; set; } = "";
+
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [StringLength(UbbEvents.Domain.Accounts.Account.NameMaxLength, ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.StringLength))]
+        [Display(Name = nameof(VM.Field_LastName), ResourceType = typeof(VM))]
+        public string LastName { get; set; } = "";
+
+        [Display(Name = nameof(VM.Field_PreferredLanguage), ResourceType = typeof(VM))]
+        public Language PreferredLanguage { get; set; }
+    }
+}

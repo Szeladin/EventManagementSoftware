@@ -1,0 +1,91 @@
+﻿@page "/admin/settings"
+@attribute [Authorize(Policy = Policies.Admin)]
+@rendermode RenderModes.Panel
+
+@using UbbEvents.Application.Configuration
+@using UbbEvents.Domain.Configuration
+@using VM = UbbEvents.Web.Resources.ValidationMessages
+@inject GetAppSettings GetAppSettings
+@inject UpdateAppSettings UpdateAppSettings
+
+<PageTitle>@T["Settings.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Settings.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Settings.Lead"]</p>
+</div>
+
+<ResultAlert Error="@error" Message="@message" />
+
+@if (input is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    <div class="card p-4">
+        <EditForm Model="input" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="s-anonymization">@VM.Field_AnonymizationDays</label>
+                    <WholeNumber id="s-anonymization" class="form-control" min="1" max="@AppSettings.MaxAnonymizationDays" aria-describedby="s-anonymization-hint" @bind-Value="input.AnonymizationDaysAfterEdition" />
+                    <ValidationMessage For="() => input.AnonymizationDaysAfterEdition" class="text-danger" />
+                    <span class="text-muted-ubb small" id="s-anonymization-hint">@T["Settings.AnonymizationHint", AppSettings.MaxAnonymizationDays]</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-audit">@VM.Field_AuditRetentionMonths</label>
+                    <WholeNumber id="s-audit" class="form-control" min="1" max="@AppSettings.MaxAuditRetentionMonths" aria-describedby="s-audit-hint" @bind-Value="input.AuditRetentionMonths" />
+                    <ValidationMessage For="() => input.AuditRetentionMonths" class="text-danger" />
+                    <span class="text-muted-ubb small" id="s-audit-hint">@T["Settings.AuditHint", AppSettings.MaxAuditRetentionMonths]</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-inactive">@VM.Field_InactiveAccountMonths</label>
+                    <WholeNumber id="s-inactive" class="form-control" min="@AppSettings.MinInactiveMonths" max="@AppSettings.MaxInactiveMonths" aria-describedby="s-inactive-hint" @bind-Value="input.InactiveAccountMonths" />
+                    <ValidationMessage For="() => input.InactiveAccountMonths" class="text-danger" />
+                    <span class="text-muted-ubb small" id="s-inactive-hint">@T["Settings.InactiveHint", AppSettings.MinInactiveMonths, AppSettings.MaxInactiveMonths]</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-deletion">@VM.Field_InactiveDeletionDays</label>
+                    <WholeNumber id="s-deletion" class="form-control" min="@AppSettings.MinInactiveDeletionDays" max="@AppSettings.MaxInactiveDeletionDays" aria-describedby="s-deletion-hint" @bind-Value="input.InactiveDeletionDays" />
+                    <ValidationMessage For="() => input.InactiveDeletionDays" class="text-danger" />
+                    <span class="text-muted-ubb small" id="s-deletion-hint">@T["Settings.DeletionHint", AppSettings.MinInactiveDeletionDays, AppSettings.MaxInactiveDeletionDays]</span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4" disabled="@busy">@T["Common.Save"]</button>
+        </EditForm>
+    </div>
+}
+
+@code {
+    private AppSettingsFormModel? input;
+    private string? error;
+    private string? message;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync() => input = AppSettingsFormModel.From(await GetAppSettings.ExecuteAsync());
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await UpdateAppSettings.ExecuteAsync(input!.ToItem());
+            error = result.Error;
+            message = result.Succeeded ? T["Settings.Saved"].Value : null;
+            if (result.Succeeded)
+            {
+                input = AppSettingsFormModel.From(await GetAppSettings.ExecuteAsync());
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

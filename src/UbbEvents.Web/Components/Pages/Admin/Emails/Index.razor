@@ -1,0 +1,59 @@
+﻿@page "/admin/emails"
+@attribute [Authorize(Policy = Permissions.ManageEmails)]
+@rendermode RenderModes.Panel
+
+@inject ListEmailTemplates ListTemplates
+@inject TimeProvider Time
+
+<PageTitle>@T["Emails.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Emails.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Emails.Lead"]</p>
+</div>
+
+@if (changed is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else
+{
+    @foreach (var group in EmailKinds.Editable.GroupBy(k => k.Group))
+    {
+        <section class="mb-4" aria-labelledby="@($"e-{group.Key}")">
+            <h2 class="h4 mb-2" id="@($"e-{group.Key}")">@T[$"Emails.Group.{group.Key}"]</h2>
+            <div class="card p-0">
+                <ul class="list-group list-group-flush" id="@($"e-list-{group.Key}")">
+                    @foreach (var kind in group)
+                    {
+                        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" @key="kind.Code">
+                            <a class="fw-semibold" href="admin/emails/@kind.Code">@T[$"Emails.Kind.{kind.Code}"]</a>
+                            <span class="d-flex flex-wrap gap-1">
+                                @foreach (var language in Languages)
+                                {
+                                    @if (changed.TryGetValue((kind.Code, language), out var at))
+                                    {
+                                        <span class="badge badge-info" title="@DateText.Moment(at, Time)">@T["Emails.ChangedIn", language.ToString().ToUpperInvariant()]</span>
+                                    }
+                                }
+                                @if (!Languages.Any(l => changed.ContainsKey((kind.Code, l))))
+                                {
+                                    <span class="badge badge-mute">@T["Emails.State.Default"]</span>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private static readonly Language[] Languages = [Language.Pl, Language.En];
+
+    private Dictionary<(string Kind, Language Language), DateTimeOffset>? changed;
+
+    protected override async Task OnInitializedAsync() =>
+        changed = (await ListTemplates.ExecuteAsync()).ToDictionary(r => (r.Kind, r.Language), r => r.UpdatedAt);
+}

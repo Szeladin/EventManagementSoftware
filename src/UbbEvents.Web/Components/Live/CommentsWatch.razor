@@ -1,0 +1,10 @@
+﻿@using UbbEvents.Application.Offers
+@inherits LiveWatch
+@inject ICommentSignals Signals
+
+@code {
+    [Parameter, EditorRequired]
+    public int OfferId { get; set; }
+
+    protected override Task FollowAsync(Func<Task> refresh, CancellationToken ct) => Signals.FollowAsync(OfferId, Time, refresh, ct);
+}

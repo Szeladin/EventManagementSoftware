@@ -1,0 +1,53 @@
+﻿@if (confirming)
+{
+    <span class="confirm d-inline-flex flex-wrap align-items-center gap-2">
+        <span class="small fw-semibold">@(Question ?? T["Common.ConfirmDelete"])</span>
+        <button type="button" class="btn btn-outline-danger btn-sm" disabled="@Blocked" @onclick="ConfirmAsync">@(ConfirmLabel ?? T["Common.Yes"])</button>
+        <button type="button" class="btn btn-ghost btn-sm" @onclick="() => confirming = false">@T["Common.No"]</button>
+    </span>
+}
+else
+{
+    <button type="button" class="btn btn-outline-danger btn-sm" disabled="@Blocked" @onclick="() => confirming = true">@Label</button>
+}
+
+@code {
+    private bool confirming;
+    private bool running;
+
+    private bool Blocked => Disabled || running;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public string? Question { get; set; }
+
+    [Parameter]
+    public string? ConfirmLabel { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+
+    private async Task ConfirmAsync()
+    {
+        if (Blocked)
+        {
+            return;
+        }
+
+        confirming = false;
+        running = true;
+        try
+        {
+            await OnConfirm.InvokeAsync();
+        }
+        finally
+        {
+            running = false;
+        }
+    }
+}

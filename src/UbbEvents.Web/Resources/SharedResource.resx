@@ -1,0 +1,536 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+  <data name="Nav.SkipToContent" xml:space="preserve">
+    <value>Przejdź do treści</value>
+  </data>
+  <data name="Brand.App" xml:space="preserve">
+    <value>Wydarzenia</value>
+  </data>
+  <data name="Nav.Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Nav.Main" xml:space="preserve">
+    <value>Menu główne</value>
+  </data>
+  <data name="Nav.Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Auth.Login" xml:space="preserve">
+    <value>Zaloguj się</value>
+  </data>
+  <data name="Auth.Register" xml:space="preserve">
+    <value>Załóż konto</value>
+  </data>
+  <data name="Auth.Logout" xml:space="preserve">
+    <value>Wyloguj</value>
+  </data>
+  <data name="Footer.Links" xml:space="preserve">
+    <value>Informacje</value>
+  </data>
+  <data name="Footer.Privacy" xml:space="preserve">
+    <value>Polityka prywatności</value>
+  </data>
+  <data name="Footer.Accessibility" xml:space="preserve">
+    <value>Deklaracja dostępności</value>
+  </data>
+  <data name="Footer.Copyright" xml:space="preserve">
+    <value>© Uniwersytet Bielsko-Bialski</value>
+  </data>
+  <data name="CookieNotice.Label" xml:space="preserve">
+    <value>Informacja o plikach cookies</value>
+  </data>
+  <data name="CookieNotice.Text" xml:space="preserve">
+    <value>Serwis używa wyłącznie niezbędnych plików cookies – do logowania, zapamiętania języka i ochrony formularzy.</value>
+  </data>
+  <data name="CookieNotice.More" xml:space="preserve">
+    <value>Więcej informacji</value>
+  </data>
+  <data name="CookieNotice.Ok" xml:space="preserve">
+    <value>OK, rozumiem</value>
+  </data>
+  <data name="Error.Unexpected" xml:space="preserve">
+    <value>Wystąpił nieoczekiwany błąd.</value>
+  </data>
+  <data name="Error.Reload" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Nie znaleziono strony</value>
+  </data>
+  <data name="NotFound.Text" xml:space="preserve">
+    <value>Strona o tym adresie nie istnieje albo została przeniesiona.</value>
+  </data>
+  <data name="NotFound.Home" xml:space="preserve">
+    <value>Wróć na stronę główną</value>
+  </data>
+  <data name="Error.Title" xml:space="preserve">
+    <value>Wystąpił błąd</value>
+  </data>
+  <data name="Error.Text" xml:space="preserve">
+    <value>Nie udało się wykonać tej operacji. Spróbuj ponownie za chwilę.</value>
+  </data>
+  <data name="Error.RequestId" xml:space="preserve">
+    <value>Identyfikator zgłoszenia:</value>
+  </data>
+  <data name="Home.PageTitle" xml:space="preserve">
+    <value>Wydarzenia UBB</value>
+  </data>
+  <data name="Home.EmptyTitle" xml:space="preserve">
+    <value>Wydarzenia Uniwersytetu Bielsko-Bialskiego</value>
+  </data>
+  <data name="Home.EmptyLead" xml:space="preserve">
+    <value>Program najbliższej edycji pojawi się wkrótce.</value>
+  </data>
+  <data name="Privacy.Title" xml:space="preserve">
+    <value>Polityka prywatności i plików cookies</value>
+  </data>
+  <data name="Privacy.Pending" xml:space="preserve">
+    <value>Treść polityki prywatności zostanie opublikowana przed uruchomieniem systemu.</value>
+  </data>
+  <data name="Privacy.Version" xml:space="preserve">
+    <value>Wersja {0}, obowiązuje od {1}.</value>
+  </data>
+  <data name="Cookies.Title" xml:space="preserve">
+    <value>Pliki cookie</value>
+  </data>
+  <data name="Cookies.Lead" xml:space="preserve">
+    <value>Serwis używa wyłącznie plików cookie niezbędnych do działania. Nie używamy plików cookie analitycznych ani reklamowych, dlatego nie prosimy o zgodę na ich zapis.</value>
+  </data>
+  <data name="Cookies.Name" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="Cookies.Purpose" xml:space="preserve">
+    <value>Do czego służy</value>
+  </data>
+  <data name="Cookies.Duration" xml:space="preserve">
+    <value>Jak długo</value>
+  </data>
+  <data name="Cookies.Source" xml:space="preserve">
+    <value>Kto zapisuje</value>
+  </data>
+  <data name="Cookies.Own" xml:space="preserve">
+    <value>Uniwersytet (ten serwis)</value>
+  </data>
+  <data name="Cookies.Google" xml:space="preserve">
+    <value>Google (ochrona formularzy reCAPTCHA)</value>
+  </data>
+  <data name="Cookies.Login.Purpose" xml:space="preserve">
+    <value>Utrzymanie zalogowania.</value>
+  </data>
+  <data name="Cookies.Login.Duration" xml:space="preserve">
+    <value>8 godzin od ostatniej aktywności; z „Zapamiętaj mnie” do 30 dni</value>
+  </data>
+  <data name="Cookies.TwoFactor.Purpose" xml:space="preserve">
+    <value>Drugi krok logowania (kod z aplikacji uwierzytelniającej).</value>
+  </data>
+  <data name="Cookies.TwoFactor.Duration" xml:space="preserve">
+    <value>do zakończenia logowania</value>
+  </data>
+  <data name="Cookies.Antiforgery.Purpose" xml:space="preserve">
+    <value>Ochrona formularzy przed podszywaniem się (CSRF).</value>
+  </data>
+  <data name="Cookies.Antiforgery.Duration" xml:space="preserve">
+    <value>do zamknięcia przeglądarki</value>
+  </data>
+  <data name="Cookies.Status.Purpose" xml:space="preserve">
+    <value>Jednorazowy komunikat po operacji na koncie.</value>
+  </data>
+  <data name="Cookies.Status.Duration" xml:space="preserve">
+    <value>usuwany po wyświetleniu</value>
+  </data>
+  <data name="Cookies.Culture.Purpose" xml:space="preserve">
+    <value>Zapamiętanie wybranego języka.</value>
+  </data>
+  <data name="Cookies.Culture.Duration" xml:space="preserve">
+    <value>1 rok</value>
+  </data>
+  <data name="Cookies.Notice.Purpose" xml:space="preserve">
+    <value>Zapamiętanie, że komunikat o plikach cookie został zamknięty.</value>
+  </data>
+  <data name="Cookies.Notice.Duration" xml:space="preserve">
+    <value>1 rok</value>
+  </data>
+  <data name="Cookies.Recaptcha.Purpose" xml:space="preserve">
+    <value>Rozpoznanie ruchu automatycznego na stronach rejestracji i logowania.</value>
+  </data>
+  <data name="Cookies.Recaptcha.Duration" xml:space="preserve">
+    <value>do 6 miesięcy</value>
+  </data>
+  <data name="Nav.Panel" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Panel.Dashboard" xml:space="preserve">
+    <value>Pulpit</value>
+  </data>
+  <data name="Panel.MyAccount" xml:space="preserve">
+    <value>Moje konto</value>
+  </data>
+  <data name="Panel.AccountSettings" xml:space="preserve">
+    <value>Ustawienia konta</value>
+  </data>
+  <data name="Panel.PublicProgram" xml:space="preserve">
+    <value>Program publiczny</value>
+  </data>
+  <data name="Panel.Accounts" xml:space="preserve">
+    <value>Konta</value>
+  </data>
+  <data name="Panel.Roles" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Panel.Audit" xml:space="preserve">
+    <value>Dziennik audytu</value>
+  </data>
+  <data name="Panel.Dictionaries" xml:space="preserve">
+    <value>Słowniki</value>
+  </data>
+  <data name="Panel.Locations" xml:space="preserve">
+    <value>Budynki i sale</value>
+  </data>
+  <data name="Panel.Editions" xml:space="preserve">
+    <value>Edycje</value>
+  </data>
+  <data name="Panel.Settings" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="Nav.MyOffers" xml:space="preserve">
+    <value>Moje oferty</value>
+  </data>
+  <data name="Image.None" xml:space="preserve">
+    <value>Brak zdjęcia</value>
+  </data>
+  <data name="Image.Rights" xml:space="preserve">
+    <value>Mam prawo do tego zdjęcia, a osoby rozpoznawalne na nim zgodziły się na jego publikację.</value>
+  </data>
+  <data name="Image.Add" xml:space="preserve">
+    <value>Dodaj zdjęcie</value>
+  </data>
+  <data name="Image.Change" xml:space="preserve">
+    <value>Zmień zdjęcie</value>
+  </data>
+  <data name="Image.Remove" xml:space="preserve">
+    <value>Usuń zdjęcie</value>
+  </data>
+  <data name="Image.Processing" xml:space="preserve">
+    <value>Przetwarzanie zdjęcia…</value>
+  </data>
+  <data name="Image.Hint" xml:space="preserve">
+    <value>JPG, PNG lub WebP, do 10 MB, co najmniej 800 × 450 px. Zdjęcie zostanie przycięte ze środka do proporcji 16:9.</value>
+  </data>
+  <data name="Image.Error.ImageInvalid" xml:space="preserve">
+    <value>To nie jest zdjęcie w formacie JPG, PNG ani WebP albo plik jest uszkodzony.</value>
+  </data>
+  <data name="Image.Error.ImageTooLarge" xml:space="preserve">
+    <value>Plik jest większy niż 10 MB.</value>
+  </data>
+  <data name="Image.Error.ImageTooSmall" xml:space="preserve">
+    <value>Zdjęcie jest za małe — potrzeba co najmniej 800 × 450 px.</value>
+  </data>
+  <data name="Image.Error.ImageTooManyPixels" xml:space="preserve">
+    <value>Zdjęcie ma za dużą rozdzielczość (ponad 40 Mpx).</value>
+  </data>
+  <data name="Image.Error.ImageRightsRequired" xml:space="preserve">
+    <value>Zaznacz oświadczenie o prawach do zdjęcia.</value>
+  </data>
+  <data name="Image.Error.ImageUnavailable" xml:space="preserve">
+    <value>Tego zdjęcia nie można już użyć — wgraj je ponownie.</value>
+  </data>
+  <data name="Image.Error.ImageUploadLimit" xml:space="preserve">
+    <value>Wysłano już dużo zdjęć w ciągu ostatniej godziny. Spróbuj ponownie później.</value>
+  </data>
+  <data name="Panel.Offers" xml:space="preserve">
+    <value>Oferty</value>
+  </data>
+  <data name="Panel.Schedule" xml:space="preserve">
+    <value>Harmonogram</value>
+  </data>
+  <data name="Home.Badge" xml:space="preserve">
+    <value>Zapisy wkrótce</value>
+  </data>
+  <data name="Home.Lead" xml:space="preserve">
+    <value>Warsztaty, laboratoria i pokazy na kampusie UBB.</value>
+  </data>
+  <data name="Home.PhotoPlaceholder" xml:space="preserve">
+    <value>Miejsce na zdjęcie główne edycji</value>
+  </data>
+  <data name="Home.Place" xml:space="preserve">
+    <value>Uniwersytet Bielsko-Bialski</value>
+  </data>
+  <data name="Home.Registration.Open" xml:space="preserve">
+    <value>Zapisy otwarte do {0}</value>
+  </data>
+  <data name="Home.Registration.Scheduled" xml:space="preserve">
+    <value>Zapisy od {0}</value>
+  </data>
+  <data name="Home.Registration.Closed" xml:space="preserve">
+    <value>Zapisy zakończone</value>
+  </data>
+  <data name="Home.SubmitOffer" xml:space="preserve">
+    <value>Zgłoś ofertę</value>
+  </data>
+  <data name="Home.OffersUntil" xml:space="preserve">
+    <value>Przyjmowanie ofert do {0}</value>
+  </data>
+  <data name="Home.BrowseProgram" xml:space="preserve">
+    <value>Przeglądaj program</value>
+  </data>
+  <data name="Home.Editions" xml:space="preserve">
+    <value>Edycje</value>
+  </data>
+  <data name="Nav.MyReservations" xml:space="preserve">
+    <value>Moje rezerwacje</value>
+  </data>
+  <data name="Panel.Reservations" xml:space="preserve">
+    <value>Rezerwacje</value>
+  </data>
+  <data name="Panel.Emails" xml:space="preserve">
+    <value>Treści e-maili</value>
+  </data>
+  <data name="Brand.University" xml:space="preserve">
+    <value>Uniwersytet Bielsko-Bialski</value>
+  </data>
+  <data name="Nav.Language" xml:space="preserve">
+    <value>Język strony</value>
+  </data>
+  <data name="Error.Dismiss" xml:space="preserve">
+    <value>Zamknij komunikat</value>
+  </data>
+  <data name="Reconnect.Label" xml:space="preserve">
+    <value>Połączenie z serwerem</value>
+  </data>
+  <data name="Reconnect.Connecting" xml:space="preserve">
+    <value>Łączenie z serwerem…</value>
+  </data>
+  <data name="Reconnect.NextAttempt" xml:space="preserve">
+    <value>Nie udało się połączyć. Sekundy do następnej próby:</value>
+  </data>
+  <data name="Reconnect.Failed" xml:space="preserve">
+    <value>Nie udało się połączyć z serwerem. Spróbuj ponownie albo odśwież stronę.</value>
+  </data>
+  <data name="Reconnect.Retry" xml:space="preserve">
+    <value>Spróbuj ponownie</value>
+  </data>
+  <data name="Reconnect.Paused" xml:space="preserve">
+    <value>Serwer wstrzymał sesję.</value>
+  </data>
+  <data name="Reconnect.ResumeFailed" xml:space="preserve">
+    <value>Nie udało się wznowić sesji. Spróbuj ponownie albo odśwież stronę.</value>
+  </data>
+  <data name="Reconnect.Resume" xml:space="preserve">
+    <value>Wznów</value>
+  </data>
+  <data name="Panel.Clauses" xml:space="preserve">
+    <value>Klauzula RODO</value>
+  </data>
+  <data name="Accessibility.Draft" xml:space="preserve">
+    <value>Wersja robocza: pola w nawiasach kwadratowych uczelnia uzupełnia przed uruchomieniem serwisu.</value>
+  </data>
+  <data name="Accessibility.Intro" xml:space="preserve">
+    <value>Uniwersytet Bielsko-Bialski zobowiązuje się zapewnić dostępność serwisu Wydarzenia UBB zgodnie z przepisami ustawy z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych. Deklaracja dotyczy serwisu pod adresem:</value>
+  </data>
+  <data name="Accessibility.Published" xml:space="preserve">
+    <value>Data publikacji serwisu: [do uzupełnienia]</value>
+  </data>
+  <data name="Accessibility.Updated" xml:space="preserve">
+    <value>Data ostatniej istotnej aktualizacji: [do uzupełnienia]</value>
+  </data>
+  <data name="Accessibility.Status.Title" xml:space="preserve">
+    <value>Stan dostępności cyfrowej</value>
+  </data>
+  <data name="Accessibility.Status" xml:space="preserve">
+    <value>Serwis jest częściowo zgodny z ustawą z powodu niezgodności wymienionych poniżej.</value>
+  </data>
+  <data name="Accessibility.Status.Audit" xml:space="preserve">
+    <value>Audyt dostępności według WCAG 2.1 na poziomie AA nie został jeszcze przeprowadzony; jego wynik zostanie opisany w tym miejscu.</value>
+  </data>
+  <data name="Accessibility.Status.Photos" xml:space="preserve">
+    <value>Zdjęcia dodawane przez organizatorów mają tekst alternatywny tworzony automatycznie (tytuł zajęć lub wydarzenia), który może nie opisywać obrazu w pełni.</value>
+  </data>
+  <data name="Accessibility.Status.Files" xml:space="preserve">
+    <value>Pliki do pobrania (zestawienia w arkuszu kalkulacyjnym dla obsługi wydarzeń) nie są sprawdzane pod kątem dostępności.</value>
+  </data>
+  <data name="Accessibility.Features.Title" xml:space="preserve">
+    <value>Ułatwienia w serwisie</value>
+  </data>
+  <data name="Accessibility.Features.Skip" xml:space="preserve">
+    <value>odnośnik „Przejdź do treści” i widoczne zaznaczenie aktywnego elementu;</value>
+  </data>
+  <data name="Accessibility.Features.Languages" xml:space="preserve">
+    <value>wersja polska i angielska;</value>
+  </data>
+  <data name="Accessibility.Features.Programme" xml:space="preserve">
+    <value>program wydarzenia w widoku listy obok widoku kalendarza.</value>
+  </data>
+  <data name="Accessibility.Prepared.Title" xml:space="preserve">
+    <value>Przygotowanie deklaracji</value>
+  </data>
+  <data name="Accessibility.Prepared.Date" xml:space="preserve">
+    <value>Data sporządzenia deklaracji: [data]</value>
+  </data>
+  <data name="Accessibility.Prepared.Review" xml:space="preserve">
+    <value>Data ostatniego przeglądu deklaracji: [data]</value>
+  </data>
+  <data name="Accessibility.Prepared.Method" xml:space="preserve">
+    <value>Deklarację sporządzono na podstawie samooceny przeprowadzonej przez: [jednostka]</value>
+  </data>
+  <data name="Accessibility.Contact.Title" xml:space="preserve">
+    <value>Informacje zwrotne i dane kontaktowe</value>
+  </data>
+  <data name="Accessibility.Contact" xml:space="preserve">
+    <value>W przypadku problemów z dostępnością serwisu prosimy o kontakt. Tą samą drogą można składać wnioski o udostępnienie informacji niedostępnej oraz żądania zapewnienia dostępności.</value>
+  </data>
+  <data name="Accessibility.Contact.Person" xml:space="preserve">
+    <value>Osoba odpowiedzialna: [imię i nazwisko]</value>
+  </data>
+  <data name="Accessibility.Contact.Email" xml:space="preserve">
+    <value>E-mail: [adres]</value>
+  </data>
+  <data name="Accessibility.Contact.Phone" xml:space="preserve">
+    <value>Telefon: [numer]</value>
+  </data>
+  <data name="Accessibility.Procedure.Title" xml:space="preserve">
+    <value>Procedura wnioskowo-skargowa</value>
+  </data>
+  <data name="Accessibility.Procedure" xml:space="preserve">
+    <value>Każdy ma prawo wystąpić z żądaniem zapewnienia dostępności cyfrowej serwisu lub jego elementu albo zapewnienia dostępu alternatywnego. Żądanie powinno zawierać dane osoby zgłaszającej, wskazanie strony lub elementu oraz sposób kontaktu. Żądanie realizuje się niezwłocznie, nie później niż w ciągu 7 dni; jeśli to niemożliwe, informuje się o terminie realizacji, nie dłuższym niż 2 miesiące. Po odmowie można złożyć skargę, a po wyczerpaniu tej procedury wniosek do Rzecznika Praw Obywatelskich.</value>
+  </data>
+  <data name="Accessibility.Buildings.Title" xml:space="preserve">
+    <value>Dostępność architektoniczna</value>
+  </data>
+  <data name="Accessibility.Buildings" xml:space="preserve">
+    <value>[Opis dostępności budynków uczelni, w których odbywają się wydarzenia — do uzupełnienia przez uczelnię.]</value>
+  </data>
+  <data name="PanelNotice.SetUp" xml:space="preserve">
+    <value>Masz uprawnienia do panelu. Skonfiguruj weryfikację dwuskładnikową, aby z nich korzystać.</value>
+  </data>
+  <data name="PanelNotice.SetUp.Link" xml:space="preserve">
+    <value>Skonfiguruj</value>
+  </data>
+  <data name="PanelNotice.SignIn" xml:space="preserve">
+    <value>Masz uprawnienia do panelu. Zaloguj się ponownie z kodem z aplikacji, aby z nich korzystać.</value>
+  </data>
+  <data name="PanelNotice.SignIn.Link" xml:space="preserve">
+    <value>Zaloguj ponownie</value>
+  </data>
+  <data name="CharCount.Left" xml:space="preserve">
+    <value>Pozostało znaków: {0}</value>
+  </data>
+  <data name="Panel.Group.Events" xml:space="preserve">
+    <value>Wydarzenia</value>
+  </data>
+  <data name="Panel.Group.Resources" xml:space="preserve">
+    <value>Konfiguracja</value>
+  </data>
+  <data name="Panel.Group.People" xml:space="preserve">
+    <value>Użytkownicy</value>
+  </data>
+  <data name="Panel.Group.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Cookies.PanelMenu.Purpose" xml:space="preserve">
+    <value>Pamięć przeglądarki (nie cookie): zwinięte grupy menu panelu.</value>
+  </data>
+  <data name="Cookies.PanelMenu.Duration" xml:space="preserve">
+    <value>Do wyczyszczenia danych przeglądarki</value>
+  </data>
+  <data name="Form.WholeNumber" xml:space="preserve">
+    <value>Wpisz liczbę całkowitą.</value>
+  </data>
+</root>

@@ -1,0 +1,92 @@
+﻿@page "/Account/Manage/DeletePersonalData"
+
+@using System.ComponentModel.DataAnnotations
+@using UbbEvents.Application.Common
+
+@inject CheckAccountDeletion CheckDeletion
+@inject DeleteOwnAccount DeleteOwnAccount
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["DeletePersonalData.Title"]</PageTitle>
+
+<StatusMessage Message="@message" />
+
+<h3>@A["DeletePersonalData.Title"]</h3>
+
+@if (lastAdministrator)
+{
+    <div class="alert alert-danger" role="alert">@A["DeletePersonalData.LastAdministrator"]</div>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>@A["PersonalData.DeleteWarning"]</strong>
+    </div>
+
+    <EditForm Model="Input" FormName="delete-user" OnValidSubmit="OnValidSubmitAsync" method="post">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" role="alert" />
+        <div class="form-floating mb-3">
+            <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+            <label for="Input.Password" class="form-label">@VM.Field_Password</label>
+            <ValidationMessage For="() => Input.Password" class="text-danger" />
+        </div>
+        <button class="w-100 btn btn-lg btn-danger" type="submit">@A["DeletePersonalData.Submit"]</button>
+    </EditForm>
+}
+
+@code {
+    private string? message;
+    private bool accountFound = true;
+    private bool lastAdministrator;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        var allowed = await CheckDeletion.ExecuteAsync();
+        if (allowed.Error == AppErrors.NotFound)
+        {
+            accountFound = false;
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        lastAdministrator = !allowed.Succeeded;
+    }
+
+    private async Task OnValidSubmitAsync()
+    {
+        if (!accountFound)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        var result = await DeleteOwnAccount.ExecuteAsync(Input.Password);
+        if (result.Error == AppErrors.IncorrectPassword)
+        {
+            message = "Error.IncorrectPassword";
+            return;
+        }
+
+        if (result.Succeeded)
+        {
+            RedirectManager.RedirectTo("");
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessageResourceType = typeof(VM), ErrorMessageResourceName = nameof(VM.Required))]
+        [DataType(DataType.Password)]
+        [Display(Name = nameof(VM.Field_Password), ResourceType = typeof(VM))]
+        public string Password { get; set; } = "";
+    }
+}

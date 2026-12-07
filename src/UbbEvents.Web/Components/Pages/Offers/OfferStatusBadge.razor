@@ -1,0 +1,15 @@
+﻿<span class="badge @Css badge-dot">@T[$"Status.{Status}"]</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public OfferStatus Status { get; set; }
+
+    private string Css => Status switch
+    {
+        OfferStatus.Draft or OfferStatus.Cancelled => "badge-mute",
+        OfferStatus.Submitted => "badge-info",
+        OfferStatus.ReturnedForCorrection => "badge-warn",
+        OfferStatus.Rejected => "badge-err",
+        _ => "badge-ok",
+    };
+}

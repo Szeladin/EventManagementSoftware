@@ -1,0 +1,20 @@
+﻿@inherits LayoutComponentBase
+@layout UbbEvents.Web.Components.Layout.MainLayout
+
+<div class="site-container">
+    <h1>@A["Manage.Title"]</h1>
+    <h2 class="h6 text-muted-ubb fw-normal mb-4">@A["Manage.Subtitle"]</h2>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card p-2">
+                <ManageNavMenu />
+            </div>
+        </div>
+        <div class="col-lg-9">
+            <div class="card p-4">
+                @Body
+            </div>
+        </div>
+    </div>
+</div>

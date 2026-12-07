@@ -1,0 +1,15 @@
+﻿@inject NavigationManager Nav
+
+<nav class="lang-switch" aria-label="@L["Nav.Language"]">
+    <a href="@LangUrl("pl")" data-enhance-nav="false" aria-current="@(IsPl ? "true" : null)" lang="pl" hreflang="pl">PL<span class="visually-hidden"> – polski</span></a>
+    <span aria-hidden="true">|</span>
+    <a href="@LangUrl("en")" data-enhance-nav="false" aria-current="@(IsPl ? null : "true")" lang="en" hreflang="en">EN<span class="visually-hidden"> – English</span></a>
+</nav>
+
+@code {
+    private static bool IsPl =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
+
+    private string LangUrl(string culture) =>
+        $"culture/set?culture={culture}&redirectUri={Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))}";
+}

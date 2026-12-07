@@ -1,0 +1,71 @@
+﻿@using UbbEvents.Domain.Images
+@inject SetEditionImage SetEditionImage
+@inject SetMainEventImage SetMainEventImage
+
+<p class="text-muted-ubb">@T["Images.Lead"]</p>
+
+<ResultAlert Error="@error" />
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <section class="card p-4 h-100" aria-labelledby="i-cover">
+            <h2 class="h4 mb-3" id="i-cover">@T["Images.Cover"]</h2>
+            <ImagePicker Owner="ImageOwner.Edition" Value="Edition.ImageId" ValueChanged="SetCoverAsync"
+                         Alt="@UiLanguage.Pick(Edition.NamePl, Edition.NameEn)" IdPrefix="i-cover-image" />
+        </section>
+    </div>
+    @foreach (var item in Edition.MainEvents)
+    {
+        <div class="col-lg-6" @key="item.Id">
+            <section class="card p-4 h-100" aria-labelledby="@($"i-event-{item.Id}")">
+                <h2 class="h4 mb-3" id="@($"i-event-{item.Id}")">@UiLanguage.Pick(item.NamePl, item.NameEn)</h2>
+                <ImagePicker Owner="ImageOwner.MainEvent" Value="item.ImageId" ValueChanged="id => SetEventAsync(item.Id, id)"
+                             Alt="@UiLanguage.Pick(item.NamePl, item.NameEn)" IdPrefix="@($"i-event-image-{item.Id}")" />
+            </section>
+        </div>
+    }
+</div>
+
+@code {
+    private string? error;
+    private bool busy;
+
+    [Parameter, EditorRequired]
+    public EditionDetails Edition { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<string> OnChanged { get; set; }
+
+    private async Task SetCoverAsync(Guid? imageId)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        await ShowAsync(await SetEditionImage.ExecuteAsync(Edition.Id, imageId));
+        busy = false;
+    }
+
+    private async Task SetEventAsync(int mainEventId, Guid? imageId)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        await ShowAsync(await SetMainEventImage.ExecuteAsync(Edition.Id, mainEventId, imageId));
+        busy = false;
+    }
+
+    private async Task ShowAsync(Result result)
+    {
+        error = result.Error;
+        if (result.Succeeded)
+        {
+            await OnChanged.InvokeAsync(T["Images.Saved"]);
+        }
+    }
+}

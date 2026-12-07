@@ -1,0 +1,19 @@
+﻿.review-verdict {
+    padding: .75rem 1rem;
+    background: var(--ubb-bg-soft);
+    border: 1px solid var(--ubb-border-soft);
+}
+
+.review-note {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.change-impact {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: .75rem 1rem;
+    background: var(--ubb-bg-soft);
+    border-left: 3px solid var(--ubb-border-soft);
+}

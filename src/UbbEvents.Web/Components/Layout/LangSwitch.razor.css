@@ -1,0 +1,22 @@
+.lang-switch {
+    display: flex;
+    gap: .5rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+    .lang-switch a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+        .lang-switch a:hover,
+        .lang-switch a[aria-current="true"] {
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .lang-switch a[aria-current="true"] {
+            font-weight: 800;
+        }

@@ -1,0 +1,1607 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+  <data name="Common.Breadcrumb" xml:space="preserve">
+    <value>Breadcrumb</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Error.CapacityBelowReserved" xml:space="preserve">
+    <value>The limit cannot be lower than the number of places already taken.</value>
+  </data>
+  <data name="Error.Concurrency" xml:space="preserve">
+    <value>Someone has just changed the schedule. Try again.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>The offer or date was not found. Refresh the page.</value>
+  </data>
+  <data name="Error.OfferNotPlannable" xml:space="preserve">
+    <value>This offer cannot be planned now.</value>
+  </data>
+  <data name="Error.OptionUnavailable" xml:space="preserve">
+    <value>The selected room is no longer available.</value>
+  </data>
+  <data name="Error.RestorePast" xml:space="preserve">
+    <value>A past date cannot be restored.</value>
+  </data>
+  <data name="Error.ScheduleEmpty" xml:space="preserve">
+    <value>Add at least one date first.</value>
+  </data>
+  <data name="Error.SlotBreaksPath" xml:space="preserve">
+    <value>After this change the date would not fit the path it belongs to (different day or overlapping times).</value>
+  </data>
+  <data name="Error.SlotCancelled" xml:space="preserve">
+    <value>This date has been cancelled.</value>
+  </data>
+  <data name="Error.SlotEndRequired" xml:space="preserve">
+    <value>Enter the end time.</value>
+  </data>
+  <data name="Error.SlotHasReservations" xml:space="preserve">
+    <value>This date has bookings, so it cannot be removed. You can cancel it.</value>
+  </data>
+  <data name="Error.SlotInPath" xml:space="preserve">
+    <value>The date belongs to a path. Remove it from the path first or cancel it.</value>
+  </data>
+  <data name="Error.SlotNotCancelled" xml:space="preserve">
+    <value>This date is not cancelled.</value>
+  </data>
+  <data name="Error.SlotOutsideEvent" xml:space="preserve">
+    <value>The date must fall within the main event dates.</value>
+  </data>
+  <data name="Error.SlotTimeRange" xml:space="preserve">
+    <value>The end must be after the start, on the same day.</value>
+  </data>
+  <data name="Error.ValueOutOfRange" xml:space="preserve">
+    <value>The participant limit is out of range.</value>
+  </data>
+  <data name="Plan.Add" xml:space="preserve">
+    <value>New date</value>
+  </data>
+  <data name="Plan.AddSubmit" xml:space="preserve">
+    <value>Add date</value>
+  </data>
+  <data name="Plan.Back" xml:space="preserve">
+    <value>Back to the schedule</value>
+  </data>
+  <data name="Plan.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Plan.CancelInfo" xml:space="preserve">
+    <value>The date stays in the programme marked as cancelled and the room is released. Bookings affected: {0} — the people booked get an e-mail. This cannot be undone.</value>
+  </data>
+  <data name="Plan.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Plan.CancelNote" xml:space="preserve">
+    <value>Message to the people booked (optional)</value>
+  </data>
+  <data name="Plan.CancelTerm" xml:space="preserve">
+    <value>Cancel date</value>
+  </data>
+  <data name="Plan.CancelYes" xml:space="preserve">
+    <value>Cancel date and notify</value>
+  </data>
+  <data name="Plan.Capacity" xml:space="preserve">
+    <value>Participant limit</value>
+  </data>
+  <data name="Plan.CapacityWarning" xml:space="preserve">
+    <value>The participant limit ({0}) exceeds the room capacity ({1}).</value>
+  </data>
+  <data name="Plan.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Plan.Choose" xml:space="preserve">
+    <value>— choose —</value>
+  </data>
+  <data name="Plan.Conflict.Leader" xml:space="preserve">
+    <value>{0} is leading “{1}” at that time ({2}, {3}).</value>
+  </data>
+  <data name="Plan.Conflict.Location" xml:space="preserve">
+    <value>Room {0} is taken: “{1}”, {2}.</value>
+  </data>
+  <data name="Plan.Conflicts" xml:space="preserve">
+    <value>The date was not saved — conflict:</value>
+  </data>
+  <data name="Plan.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Plan.Edit" xml:space="preserve">
+    <value>Change date</value>
+  </data>
+  <data name="Plan.EditSubmit" xml:space="preserve">
+    <value>Save date</value>
+  </data>
+  <data name="Plan.End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Plan.EventDates" xml:space="preserve">
+    <value>Event dates</value>
+  </data>
+  <data name="Plan.Finish" xml:space="preserve">
+    <value>Publish with current dates</value>
+  </data>
+  <data name="Plan.FinishHint" xml:space="preserve">
+    <value>Dates missing: {0}. You can also publish the offer with the dates it has.</value>
+  </data>
+  <data name="Plan.FinishQuestion" xml:space="preserve">
+    <value>Publish the offer in the programme with fewer dates?</value>
+  </data>
+  <data name="Plan.FinishYes" xml:space="preserve">
+    <value>Yes, publish</value>
+  </data>
+  <data name="Plan.Hint.Accepted" xml:space="preserve">
+    <value>The offer goes to the public programme once it has {0} date(s).</value>
+  </data>
+  <data name="Plan.Hint.Scheduled" xml:space="preserve">
+    <value>The offer is in the public programme. You can change, add and remove dates.</value>
+  </data>
+  <data name="Plan.InPaths" xml:space="preserve">
+    <value>In paths: {0}</value>
+  </data>
+  <data name="Plan.Kind.Group" xml:space="preserve">
+    <value>organised groups</value>
+  </data>
+  <data name="Plan.Kind.Private" xml:space="preserve">
+    <value>individuals</value>
+  </data>
+  <data name="Plan.Limit" xml:space="preserve">
+    <value>limit: {0}</value>
+  </data>
+  <data name="Plan.Location" xml:space="preserve">
+    <value>Room or place</value>
+  </data>
+  <data name="Plan.MoveHint" xml:space="preserve">
+    <value>This date has bookings. Changing the date, time or room needs confirmation — the people booked get an e-mail.</value>
+  </data>
+  <data name="Plan.MoveWarning" xml:space="preserve">
+    <value>You are changing the date or place of an activity that has bookings: {0} (people: {1}). The bookings stay and the people booked get an e-mail with the new date.</value>
+  </data>
+  <data name="Plan.MoveYes" xml:space="preserve">
+    <value>Move and notify</value>
+  </data>
+  <data name="Plan.NoDuration" xml:space="preserve">
+    <value>no fixed duration — you enter the end time for each date</value>
+  </data>
+  <data name="Plan.NoLimit" xml:space="preserve">
+    <value>no limit</value>
+  </data>
+  <data name="Plan.NoTerms" xml:space="preserve">
+    <value>No dates yet.</value>
+  </data>
+  <data name="Plan.NotFound" xml:space="preserve">
+    <value>Offer not found</value>
+  </data>
+  <data name="Plan.NotFoundHint" xml:space="preserve">
+    <value>The offer does not exist, is not accepted or is outside your scope.</value>
+  </data>
+  <data name="Plan.OpenAccess" xml:space="preserve">
+    <value>no booking (open entry)</value>
+  </data>
+  <data name="Plan.OpenAccessHint" xml:space="preserve">
+    <value>The offer has no participant limit, so there is no booking for its dates (open entry).</value>
+  </data>
+  <data name="Plan.OverCapacity" xml:space="preserve">
+    <value>over room capacity ({0})</value>
+  </data>
+  <data name="Plan.ReduceLimit" xml:space="preserve">
+    <value>Reduce the limit to {0} and save</value>
+  </data>
+  <data name="Plan.Registration" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="Plan.Registration.All" xml:space="preserve">
+    <value>booking: groups and individuals · {0} of {1} taken</value>
+  </data>
+  <data name="Plan.Registration.Group" xml:space="preserve">
+    <value>booking: groups only · {0} of {1} taken</value>
+  </data>
+  <data name="Plan.Registration.PathOnly" xml:space="preserve">
+    <value>booking only with a path · {0} of {1} taken</value>
+  </data>
+  <data name="Plan.Registration.Private" xml:space="preserve">
+    <value>booking: individuals only · {0} of {1} taken</value>
+  </data>
+  <data name="Plan.RegistrationHint" xml:space="preserve">
+    <value>With nothing ticked the date is open — no booking is needed. If such a date belongs to a path, only path bookings take its places.</value>
+  </data>
+  <data name="Plan.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Plan.RemoveQuestion" xml:space="preserve">
+    <value>Remove this date?</value>
+  </data>
+  <data name="Plan.RemoveYes" xml:space="preserve">
+    <value>Yes, remove</value>
+  </data>
+  <data name="Plan.Required" xml:space="preserve">
+    <value>Enter the date, times and place.</value>
+  </data>
+  <data name="Plan.Restore" xml:space="preserve">
+    <value>Restore date</value>
+  </data>
+  <data name="Plan.RestoreQuestion" xml:space="preserve">
+    <value>Restore the date? It returns to the programme without the former bookings — their owners were notified of the cancellation.</value>
+  </data>
+  <data name="Plan.RestoreYes" xml:space="preserve">
+    <value>Yes, restore</value>
+  </data>
+  <data name="Plan.SaveAnyway" xml:space="preserve">
+    <value>Save anyway</value>
+  </data>
+  <data name="Plan.Scheduled" xml:space="preserve">
+    <value>The offer is scheduled and visible in the public programme.</value>
+  </data>
+  <data name="Plan.Seats" xml:space="preserve">
+    <value>seats: {0}</value>
+  </data>
+  <data name="Plan.Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Plan.Temporary" xml:space="preserve">
+    <value>Temporary locations</value>
+  </data>
+  <data name="Plan.TermAdded" xml:space="preserve">
+    <value>Date added.</value>
+  </data>
+  <data name="Plan.TermCancelled" xml:space="preserve">
+    <value>The date has been cancelled.</value>
+  </data>
+  <data name="Plan.TermChanged" xml:space="preserve">
+    <value>Date changed.</value>
+  </data>
+  <data name="Plan.TermRemoved" xml:space="preserve">
+    <value>Date removed.</value>
+  </data>
+  <data name="Plan.TermRestored" xml:space="preserve">
+    <value>The date has been restored.</value>
+  </data>
+  <data name="Plan.Terms" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="Plan.TermsOf" xml:space="preserve">
+    <value>{0} of {1} planned</value>
+  </data>
+  <data name="Plan.Unscheduled" xml:space="preserve">
+    <value>The last date was removed. The offer is back in planning and no longer in the programme.</value>
+  </data>
+  <data name="Schedule.AllEvents" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Schedule.Col.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Schedule.Col.Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Schedule.Col.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Schedule.Col.Terms" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="Schedule.Empty" xml:space="preserve">
+    <value>No offers match the criteria.</value>
+  </data>
+  <data name="Schedule.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Schedule.Lead" xml:space="preserve">
+    <value>Accepted offers in your events: dates, rooms and limits.</value>
+  </data>
+  <data name="Schedule.Minutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Schedule.More" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="Schedule.NoScope" xml:space="preserve">
+    <value>You have no main events assigned. An administrator assigns the scope.</value>
+  </data>
+  <data name="Schedule.Plan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="Schedule.Search" xml:space="preserve">
+    <value>Offer title</value>
+  </data>
+  <data name="Schedule.Shown" xml:space="preserve">
+    <value>Showing {0} of {1}</value>
+  </data>
+  <data name="Schedule.State" xml:space="preserve">
+    <value>Planning state</value>
+  </data>
+  <data name="Schedule.State.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Schedule.State.Planned" xml:space="preserve">
+    <value>Planned</value>
+  </data>
+  <data name="Schedule.State.ToPlan" xml:space="preserve">
+    <value>To plan</value>
+  </data>
+  <data name="Schedule.TermsOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Schedule.Title" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="Status.Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="Status.Scheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="Error.TextTooLong" xml:space="preserve">
+    <value>The text is too long.</value>
+  </data>
+  <data name="Grid.Title" xml:space="preserve">
+    <value>Room grid</value>
+  </data>
+  <data name="Grid.Lead" xml:space="preserve">
+    <value>Room occupancy on the selected day. The grid is read-only — dates are changed on the offer page.</value>
+  </data>
+  <data name="Grid.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Grid.Empty" xml:space="preserve">
+    <value>No dates are planned for this day.</value>
+  </data>
+  <data name="Grid.Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="Grid.Key.Event" xml:space="preserve">
+    <value>selected event</value>
+  </data>
+  <data name="Grid.Key.Other" xml:space="preserve">
+    <value>another event</value>
+  </data>
+  <data name="Grid.Key.Warn" xml:space="preserve">
+    <value>limit over room capacity</value>
+  </data>
+  <data name="Schedule.OpenGrid" xml:space="preserve">
+    <value>Room grid</value>
+  </data>
+  <data name="Plan.ShowDay" xml:space="preserve">
+    <value>Day grid</value>
+  </data>
+  <data name="Program.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Program.AllDays" xml:space="preserve">
+    <value>All days</value>
+  </data>
+  <data name="Program.AllEvents" xml:space="preserve">
+    <value>All events</value>
+  </data>
+  <data name="Program.BackHome" xml:space="preserve">
+    <value>Home page</value>
+  </data>
+  <data name="Program.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Program.Chip.All" xml:space="preserve">
+    <value>Everything</value>
+  </data>
+  <data name="Program.Chip.FreePlaces" xml:space="preserve">
+    <value>With free places</value>
+  </data>
+  <data name="Program.Chip.OpenAccess" xml:space="preserve">
+    <value>Free entry</value>
+  </data>
+  <data name="Program.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Program.Days" xml:space="preserve">
+    <value>Event days</value>
+  </data>
+  <data name="Program.Events" xml:space="preserve">
+    <value>Edition events</value>
+  </data>
+  <data name="Program.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Program.Filters" xml:space="preserve">
+    <value>Kind of activity</value>
+  </data>
+  <data name="Program.Free" xml:space="preserve">
+    <value>Places left: {0} of {1}</value>
+  </data>
+  <data name="Program.Full" xml:space="preserve">
+    <value>Fully booked</value>
+  </data>
+  <data name="Program.MoreFilters" xml:space="preserve">
+    <value>More filters</value>
+  </data>
+  <data name="Program.NextPage" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Program.NoMatch" xml:space="preserve">
+    <value>No activities match the criteria.</value>
+  </data>
+  <data name="Program.OnlyInPath" xml:space="preserve">
+    <value>Part of a path</value>
+  </data>
+  <data name="Program.OpenAccess" xml:space="preserve">
+    <value>Open entry</value>
+  </data>
+  <data name="Program.PageN" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="Program.Pending" xml:space="preserve">
+    <value>The programme is being prepared. Activities will appear here once their dates are planned.</value>
+  </data>
+  <data name="Program.Place" xml:space="preserve">
+    <value>University of Bielsko-Biala</value>
+  </data>
+  <data name="Program.PrevPage" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Program.Registration.Closed" xml:space="preserve">
+    <value>Booking has closed.</value>
+  </data>
+  <data name="Program.Registration.NotSet" xml:space="preserve">
+    <value>Booking dates will be announced later.</value>
+  </data>
+  <data name="Program.Registration.Open" xml:space="preserve">
+    <value>Booking is open until {0}. Book places on the activity page.</value>
+  </data>
+  <data name="Program.Registration.Scheduled" xml:space="preserve">
+    <value>Booking opens on {0}.</value>
+  </data>
+  <data name="Program.Search" xml:space="preserve">
+    <value>Search the programme</value>
+  </data>
+  <data name="Program.SearchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Program.SearchPlaceholder" xml:space="preserve">
+    <value>Search activities, rooms or paths…</value>
+  </data>
+  <data name="Program.Showing" xml:space="preserve">
+    <value>Items {0}–{1} of {2}</value>
+  </data>
+  <data name="Program.Stats.Activities" xml:space="preserve">
+    <value>Activities: {0}</value>
+  </data>
+  <data name="Program.Stats.Free" xml:space="preserve">
+    <value>Free places: {0}</value>
+  </data>
+  <data name="Program.TermPages" xml:space="preserve">
+    <value>Activity list pages</value>
+  </data>
+  <data name="Program.Title" xml:space="preserve">
+    <value>Programme</value>
+  </data>
+  <data name="Program.Calendar" xml:space="preserve">
+    <value>Activity calendar – {0}</value>
+  </data>
+  <data name="Program.Calendar.AllRooms" xml:space="preserve">
+    <value>All rooms</value>
+  </data>
+  <data name="Program.Calendar.Empty" xml:space="preserve">
+    <value>There are no matching activities on this day.</value>
+  </data>
+  <data name="Program.Calendar.Hint" xml:space="preserve">
+    <value>Click an activity to see details. The colour shows how many places are left.</value>
+  </data>
+  <data name="Program.Calendar.HintTypes" xml:space="preserve">
+    <value>Click an activity to see details. The colour shows the kind of activity — pick a kind above to colour by free places.</value>
+  </data>
+  <data name="Program.Calendar.Now" xml:space="preserve">
+    <value>now</value>
+  </data>
+  <data name="Program.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Program.Details" xml:space="preserve">
+    <value>Activity details</value>
+  </data>
+  <data name="Program.FreeShort" xml:space="preserve">
+    <value>free {0}/{1}</value>
+  </data>
+  <data name="Program.Layout" xml:space="preserve">
+    <value>Calendar layout</value>
+  </data>
+  <data name="Program.Layout.All" xml:space="preserve">
+    <value>Together</value>
+  </data>
+  <data name="Program.Layout.Rooms" xml:space="preserve">
+    <value>By room</value>
+  </data>
+  <data name="Program.Legend.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Program.Legend.Few" xml:space="preserve">
+    <value>Last places</value>
+  </data>
+  <data name="Program.Legend.Full" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="Program.Legend.NoType" xml:space="preserve">
+    <value>No kind</value>
+  </data>
+  <data name="Program.Legend.Ok" xml:space="preserve">
+    <value>Free places</value>
+  </data>
+  <data name="Program.Legend.Open" xml:space="preserve">
+    <value>Free entry</value>
+  </data>
+  <data name="Program.Legend.Path" xml:space="preserve">
+    <value>Part of a path</value>
+  </data>
+  <data name="Program.View" xml:space="preserve">
+    <value>Programme view</value>
+  </data>
+  <data name="Program.View.Calendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Program.View.List" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="Activity.Terms" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="Reserve.Title" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="Reserve.Button" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="Reserve.ButtonFor" xml:space="preserve">
+    <value>Book: {0}, {1}</value>
+  </data>
+  <data name="Reserve.NotFound" xml:space="preserve">
+    <value>Session not found</value>
+  </data>
+  <data name="Reserve.Kind" xml:space="preserve">
+    <value>Booking type</value>
+  </data>
+  <data name="Reserve.Kind.Private" xml:space="preserve">
+    <value>Private (1–10 people)</value>
+  </data>
+  <data name="Reserve.Kind.Group" xml:space="preserve">
+    <value>Group (school, institution)</value>
+  </data>
+  <data name="Reserve.Private.Hint" xml:space="preserve">
+    <value>Enter how many people will come, including you.</value>
+  </data>
+  <data name="Reserve.Guardians.Hint" xml:space="preserve">
+    <value>Guardians also take places.</value>
+  </data>
+  <data name="Reserve.BusParking" xml:space="preserve">
+    <value>A coach parking space is needed</value>
+  </data>
+  <data name="Reserve.Optional" xml:space="preserve">
+    <value>optional</value>
+  </data>
+  <data name="Reserve.Clause" xml:space="preserve">
+    <value>I have read the</value>
+  </data>
+  <data name="Reserve.ClauseLink" xml:space="preserve">
+    <value>privacy notice</value>
+  </data>
+  <data name="Reserve.Next" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Reserve.Summary" xml:space="preserve">
+    <value>Check and confirm</value>
+  </data>
+  <data name="Reserve.Places" xml:space="preserve">
+    <value>Total places</value>
+  </data>
+  <data name="Reserve.ChangeUntil" xml:space="preserve">
+    <value>You can change or cancel the booking until {0}.</value>
+  </data>
+  <data name="Reserve.Question" xml:space="preserve">
+    <value>Do you want to book these places? Total: {0}.</value>
+  </data>
+  <data name="Reserve.Back" xml:space="preserve">
+    <value>Back to the form</value>
+  </data>
+  <data name="Reserve.Confirm" xml:space="preserve">
+    <value>Confirm booking</value>
+  </data>
+  <data name="Reserve.Yes" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="Reserve.No" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="Reserve.Done" xml:space="preserve">
+    <value>Booking confirmed</value>
+  </data>
+  <data name="Reserve.Done.Text" xml:space="preserve">
+    <value>We have sent a confirmation to your account email.</value>
+  </data>
+  <data name="Reserve.BackToActivity" xml:space="preserve">
+    <value>Back to the activity</value>
+  </data>
+  <data name="Reserve.Another" xml:space="preserve">
+    <value>Book more places</value>
+  </data>
+  <data name="Reserve.Existing" xml:space="preserve">
+    <value>You already have bookings for this session: {0}. You can add another one, e.g. for another class.</value>
+  </data>
+  <data name="Reserve.Blocker.Full" xml:space="preserve">
+    <value>There are no free places for this session.</value>
+  </data>
+  <data name="Reserve.Blocker.Closed" xml:space="preserve">
+    <value>Booking for this session is closed or the activity has already started.</value>
+  </data>
+  <data name="Reserve.Blocker.NotReservable" xml:space="preserve">
+    <value>This session does not take bookings.</value>
+  </data>
+  <data name="Reserve.Blocker.AccountBlocked" xml:space="preserve">
+    <value>Your account is blocked, so you cannot book.</value>
+  </data>
+  <data name="Reserve.Error.NoPlaces" xml:space="preserve">
+    <value>There are not enough free places any more. The number of free places has been refreshed.</value>
+  </data>
+  <data name="Reserve.Error.RegistrationUnavailable" xml:space="preserve">
+    <value>Booking for this session is closed or the activity has already started.</value>
+  </data>
+  <data name="Reserve.Error.AccountBlocked" xml:space="preserve">
+    <value>Your account is blocked.</value>
+  </data>
+  <data name="Reserve.Error.ReservationKindNotAllowed" xml:space="preserve">
+    <value>This booking type is not available for this session.</value>
+  </data>
+  <data name="Reserve.Error.ValueOutOfRange" xml:space="preserve">
+    <value>Check the number of people.</value>
+  </data>
+  <data name="Reserve.Error.ClauseRequired" xml:space="preserve">
+    <value>Confirm that you have read the privacy notice.</value>
+  </data>
+  <data name="Reserve.Error.NotFound" xml:space="preserve">
+    <value>Session not found.</value>
+  </data>
+  <data name="Reserve.Error.NameRequired" xml:space="preserve">
+    <value>Enter the school or institution name.</value>
+  </data>
+  <data name="Reserve.Error.TextTooLong" xml:space="preserve">
+    <value>The text is too long.</value>
+  </data>
+  <data name="Reserve.Error.Concurrency" xml:space="preserve">
+    <value>Someone changed the data at the same time. Please try again.</value>
+  </data>
+  <data name="Reserve.Error.TooManyAttempts" xml:space="preserve">
+    <value>Too many booking attempts in a short time. Try again in a minute.</value>
+  </data>
+  <data name="Reserve.GroupDescription.Placeholder" xml:space="preserve">
+    <value>e.g. class 6b</value>
+  </data>
+  <data name="Reserve.Error.NotEnoughFree" xml:space="preserve">
+    <value>There are {0} free places. Reduce the number of people.</value>
+  </data>
+  <data name="Mine.Title" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="Mine.Lead" xml:space="preserve">
+    <value>Here you can change the number of people or cancel a booking until the change deadline.</value>
+  </data>
+  <data name="Mine.Empty" xml:space="preserve">
+    <value>You have no bookings yet.</value>
+  </data>
+  <data name="Mine.Browse" xml:space="preserve">
+    <value>Browse the programme</value>
+  </data>
+  <data name="Mine.Upcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="Mine.Past" xml:space="preserve">
+    <value>Past</value>
+  </data>
+  <data name="Mine.Status.Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="Mine.Status.CancelledByUser" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Mine.Status.CancelledByOrganizer" xml:space="preserve">
+    <value>Cancelled by the organiser</value>
+  </data>
+  <data name="Mine.Status.SlotCancelled" xml:space="preserve">
+    <value>Activity cancelled</value>
+  </data>
+  <data name="Mine.Private" xml:space="preserve">
+    <value>Private booking, people: {0}</value>
+  </data>
+  <data name="Mine.Group" xml:space="preserve">
+    <value>{0}: participants {1}, guardians {2}</value>
+  </data>
+  <data name="Mine.BusParking" xml:space="preserve">
+    <value>with coach parking</value>
+  </data>
+  <data name="Mine.OrganizerNote" xml:space="preserve">
+    <value>Message from the organiser:</value>
+  </data>
+  <data name="Mine.ChangeUntil" xml:space="preserve">
+    <value>Changes and cancellation until {0}.</value>
+  </data>
+  <data name="Mine.DeadlinePassed" xml:space="preserve">
+    <value>The change deadline has passed. Contact the organiser about changes.</value>
+  </data>
+  <data name="Mine.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Mine.Save" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Mine.KeepAsIs" xml:space="preserve">
+    <value>Keep as is</value>
+  </data>
+  <data name="Mine.Cancel" xml:space="preserve">
+    <value>Cancel booking</value>
+  </data>
+  <data name="Mine.CancelQuestion" xml:space="preserve">
+    <value>Cancel this booking?</value>
+  </data>
+  <data name="Mine.CancelConfirm" xml:space="preserve">
+    <value>Yes, cancel</value>
+  </data>
+  <data name="Mine.Saved" xml:space="preserve">
+    <value>Changes saved.</value>
+  </data>
+  <data name="Mine.Cancelled" xml:space="preserve">
+    <value>Booking cancelled. We have sent a confirmation email.</value>
+  </data>
+  <data name="Reserve.Error.ChangeDeadlinePassed" xml:space="preserve">
+    <value>The change deadline has passed.</value>
+  </data>
+  <data name="Reserve.Error.ReservationNotActive" xml:space="preserve">
+    <value>This booking has already been cancelled.</value>
+  </data>
+  <data name="Mine.NoPlaces" xml:space="preserve">
+    <value>There are not enough free places for this session to increase the number of people.</value>
+  </data>
+  <data name="Desk.Title" xml:space="preserve">
+    <value>Bookings</value>
+  </data>
+  <data name="Desk.Lead" xml:space="preserve">
+    <value>Activity times and paths with places taken. Open a time or a path to see who has booked, change the number of people or cancel a booking.</value>
+  </data>
+  <data name="Desk.NoScope" xml:space="preserve">
+    <value>You have no events assigned.</value>
+  </data>
+  <data name="Desk.Empty" xml:space="preserve">
+    <value>This event has no activity times in the programme yet.</value>
+  </data>
+  <data name="Desk.Col.Term" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Desk.Col.Places" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="Desk.Col.Reservations" xml:space="preserve">
+    <value>Bookings</value>
+  </data>
+  <data name="Desk.NoBooking" xml:space="preserve">
+    <value>No booking</value>
+  </data>
+  <data name="Desk.Places" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Desk.PlacesNoLimit" xml:space="preserve">
+    <value>{0}, no limit</value>
+  </data>
+  <data name="Desk.NotFound" xml:space="preserve">
+    <value>Time not found</value>
+  </data>
+  <data name="Desk.NotFoundHint" xml:space="preserve">
+    <value>This time does not exist or is outside your scope.</value>
+  </data>
+  <data name="Desk.Back" xml:space="preserve">
+    <value>Back to the booking list</value>
+  </data>
+  <data name="Desk.NoReservations" xml:space="preserve">
+    <value>Nobody has booked this time yet.</value>
+  </data>
+  <data name="Desk.NoPerson" xml:space="preserve">
+    <value>Deleted account</value>
+  </data>
+  <data name="Desk.CreatedAt" xml:space="preserve">
+    <value>Booked: {0}</value>
+  </data>
+  <data name="Desk.Change" xml:space="preserve">
+    <value>Change number of people</value>
+  </data>
+  <data name="Desk.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Desk.CancelInfo" xml:space="preserve">
+    <value>The booking will be cancelled and its places released. The person who booked will get an email with your message.</value>
+  </data>
+  <data name="Desk.NoteLabel" xml:space="preserve">
+    <value>Message for the person who booked (optional)</value>
+  </data>
+  <data name="Desk.Save" xml:space="preserve">
+    <value>Save change</value>
+  </data>
+  <data name="Desk.CancelYes" xml:space="preserve">
+    <value>Cancel booking</value>
+  </data>
+  <data name="Desk.KeepAsIs" xml:space="preserve">
+    <value>Keep as it is</value>
+  </data>
+  <data name="Desk.Saved" xml:space="preserve">
+    <value>The change has been saved.</value>
+  </data>
+  <data name="Desk.Cancelled" xml:space="preserve">
+    <value>The booking has been cancelled.</value>
+  </data>
+  <data name="Reserve.Error.SlotCancelled" xml:space="preserve">
+    <value>The activity has been cancelled, so this booking can no longer be changed.</value>
+  </data>
+  <data name="Reserve.Waitlist.Join" xml:space="preserve">
+    <value>Join the waiting list</value>
+  </data>
+  <data name="Reserve.Waitlist.Lead" xml:space="preserve">
+    <value>You are joining the waiting list. When places become free for everyone in your request, we will book them automatically and send you an email.</value>
+  </data>
+  <data name="Reserve.Waitlist.Position" xml:space="preserve">
+    <value>You are on the waiting list for this session (position {0}).</value>
+  </data>
+  <data name="Reserve.Waitlist.Manage" xml:space="preserve">
+    <value>My bookings</value>
+  </data>
+  <data name="Reserve.Waitlist.Question" xml:space="preserve">
+    <value>Do you want to join the waiting list? Total places: {0}.</value>
+  </data>
+  <data name="Reserve.Waitlist.Confirm" xml:space="preserve">
+    <value>Put me on the list</value>
+  </data>
+  <data name="Reserve.Waitlist.Done" xml:space="preserve">
+    <value>You are on the waiting list</value>
+  </data>
+  <data name="Reserve.Waitlist.Done.Text" xml:space="preserve">
+    <value>When places become free, we will book them and send you an email. You can leave the list on the My bookings page.</value>
+  </data>
+  <data name="Reserve.Error.PlacesAvailable" xml:space="preserve">
+    <value>There are still enough free places for this number of people (free: {0}), so book them directly.</value>
+  </data>
+  <data name="Reserve.Error.AlreadyOnWaitlist" xml:space="preserve">
+    <value>You are already on the waiting list for this session.</value>
+  </data>
+  <data name="Mine.Waitlist" xml:space="preserve">
+    <value>Waiting list</value>
+  </data>
+  <data name="Mine.Waitlist.Lead" xml:space="preserve">
+    <value>When places become free for the whole request, we will book them and send you an email.</value>
+  </data>
+  <data name="Mine.Waitlist.Position" xml:space="preserve">
+    <value>Position in the queue: {0}</value>
+  </data>
+  <data name="Mine.Waitlist.Places" xml:space="preserve">
+    <value>Places in the request: {0}</value>
+  </data>
+  <data name="Mine.Waitlist.Leave" xml:space="preserve">
+    <value>Leave the list</value>
+  </data>
+  <data name="Mine.Waitlist.LeaveQuestion" xml:space="preserve">
+    <value>Do you want to leave the waiting list?</value>
+  </data>
+  <data name="Mine.Waitlist.LeaveConfirm" xml:space="preserve">
+    <value>Yes, leave</value>
+  </data>
+  <data name="Mine.Waitlist.Left" xml:space="preserve">
+    <value>You have left the waiting list.</value>
+  </data>
+  <data name="Reserve.Waitlist.Button" xml:space="preserve">
+    <value>Waiting list</value>
+  </data>
+  <data name="Reserve.Waitlist.ButtonFor" xml:space="preserve">
+    <value>Waiting list: {0}, {1}</value>
+  </data>
+  <data name="Reserve.Error.WaitlistNotActive" xml:space="preserve">
+    <value>This entry is no longer waiting on the list — check your bookings.</value>
+  </data>
+  <data name="Activity.Waiting" xml:space="preserve">
+    <value>On the waiting list: {0}</value>
+  </data>
+  <data name="Paths.Title" xml:space="preserve">
+    <value>Paths</value>
+  </data>
+  <data name="Paths.Lead" xml:space="preserve">
+    <value>A path combines activities of one day into a plan for a group. Once published, it is shown in the programme.</value>
+  </data>
+  <data name="Paths.New" xml:space="preserve">
+    <value>New path</value>
+  </data>
+  <data name="Paths.Empty" xml:space="preserve">
+    <value>This event has no paths yet.</value>
+  </data>
+  <data name="Paths.Col.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Paths.Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Paths.Col.Mode" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="Paths.Col.Content" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="Paths.Col.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Paths.Content" xml:space="preserve">
+    <value>activities: {0}, points: {1}</value>
+  </data>
+  <data name="Paths.Mode.Exclusive" xml:space="preserve">
+    <value>Exclusive</value>
+  </data>
+  <data name="Paths.Mode.ExclusiveTaken" xml:space="preserve">
+    <value>Exclusive, taken</value>
+  </data>
+  <data name="Paths.Mode.LimitedOf" xml:space="preserve">
+    <value>Limit: {0} of {1}</value>
+  </data>
+  <data name="Paths.Status.Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="Paths.Status.Published" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="Paths.Status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Paths.NotFound" xml:space="preserve">
+    <value>Path not found</value>
+  </data>
+  <data name="Paths.NotFoundHint" xml:space="preserve">
+    <value>The path or event does not exist or is outside your scope.</value>
+  </data>
+  <data name="Paths.Back" xml:space="preserve">
+    <value>Back to paths</value>
+  </data>
+  <data name="Paths.Reserved" xml:space="preserve">
+    <value>Places taken: {0}</value>
+  </data>
+  <data name="Paths.Details" xml:space="preserve">
+    <value>Path details</value>
+  </data>
+  <data name="Paths.NamePl" xml:space="preserve">
+    <value>Name (PL)</value>
+  </data>
+  <data name="Paths.NameEn" xml:space="preserve">
+    <value>Name (EN)</value>
+  </data>
+  <data name="Paths.DescriptionPl" xml:space="preserve">
+    <value>Description (PL)</value>
+  </data>
+  <data name="Paths.DescriptionEn" xml:space="preserve">
+    <value>Description (EN)</value>
+  </data>
+  <data name="Paths.Optional" xml:space="preserve">
+    <value>optional</value>
+  </data>
+  <data name="Paths.Date" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Paths.MeetingPoint" xml:space="preserve">
+    <value>Meeting point</value>
+  </data>
+  <data name="Paths.MeetingTime" xml:space="preserve">
+    <value>Meeting time</value>
+  </data>
+  <data name="Paths.Mode" xml:space="preserve">
+    <value>Booking mode</value>
+  </data>
+  <data name="Paths.Mode.Exclusive.Label" xml:space="preserve">
+    <value>Exclusive: the first booking closes the path</value>
+  </data>
+  <data name="Paths.Mode.Limited.Label" xml:space="preserve">
+    <value>Limited: several bookings until the limit is reached</value>
+  </data>
+  <data name="Paths.Capacity" xml:space="preserve">
+    <value>Limit of people</value>
+  </data>
+  <data name="Paths.Kinds" xml:space="preserve">
+    <value>Who can book</value>
+  </data>
+  <data name="Paths.Kinds.Group" xml:space="preserve">
+    <value>Groups (schools, institutions)</value>
+  </data>
+  <data name="Paths.Kinds.Private" xml:space="preserve">
+    <value>Individuals</value>
+  </data>
+  <data name="Paths.Terms" xml:space="preserve">
+    <value>Activities in the path</value>
+  </data>
+  <data name="Paths.Terms.Lead" xml:space="preserve">
+    <value>Select activities from the programme of this day. They must not overlap.</value>
+  </data>
+  <data name="Paths.Terms.Locked" xml:space="preserve">
+    <value>The path has bookings, so its day, booking mode and activities can no longer be changed.</value>
+  </data>
+  <data name="Paths.Terms.Empty" xml:space="preserve">
+    <value>There are no activities in the event programme on this day.</value>
+  </data>
+  <data name="Paths.Terms.Places" xml:space="preserve">
+    <value>{0} of {1} taken</value>
+  </data>
+  <data name="Paths.Terms.NoLimit" xml:space="preserve">
+    <value>no limit</value>
+  </data>
+  <data name="Paths.Save" xml:space="preserve">
+    <value>Save path</value>
+  </data>
+  <data name="Paths.Saved" xml:space="preserve">
+    <value>The path has been saved.</value>
+  </data>
+  <data name="Paths.Lifecycle" xml:space="preserve">
+    <value>Publishing and cancelling</value>
+  </data>
+  <data name="Paths.Publish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="Paths.Unpublish" xml:space="preserve">
+    <value>Unpublish</value>
+  </data>
+  <data name="Paths.Published" xml:space="preserve">
+    <value>The path is shown in the programme.</value>
+  </data>
+  <data name="Paths.Unpublished" xml:space="preserve">
+    <value>The path is no longer shown in the programme.</value>
+  </data>
+  <data name="Paths.Cancel" xml:space="preserve">
+    <value>Cancel path</value>
+  </data>
+  <data name="Paths.CancelInfo" xml:space="preserve">
+    <value>A cancelled path cannot be changed. It can be restored while its day has not passed and all its activities are active.</value>
+  </data>
+  <data name="Paths.CancelNote" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Paths.CancelYes" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Paths.CancelBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Paths.Cancelled" xml:space="preserve">
+    <value>The path has been cancelled.</value>
+  </data>
+  <data name="Paths.CancelledInfo" xml:space="preserve">
+    <value>The path is cancelled.</value>
+  </data>
+  <data name="Paths.Restore" xml:space="preserve">
+    <value>Restore path</value>
+  </data>
+  <data name="Paths.Restored" xml:space="preserve">
+    <value>The path has been restored.</value>
+  </data>
+  <data name="Paths.Remove" xml:space="preserve">
+    <value>Delete path</value>
+  </data>
+  <data name="Paths.RemoveQuestion" xml:space="preserve">
+    <value>Do you want to delete the path?</value>
+  </data>
+  <data name="Paths.RemoveYes" xml:space="preserve">
+    <value>Yes, delete</value>
+  </data>
+  <data name="Error.NameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Error.PathOutsideEvent" xml:space="preserve">
+    <value>The day of the path must be within the event dates.</value>
+  </data>
+  <data name="Error.PathCapacityRequired" xml:space="preserve">
+    <value>Enter the limit of people (at least 1).</value>
+  </data>
+  <data name="Error.PathSlotsMismatch" xml:space="preserve">
+    <value>Activities must come from this event and the day of the path, and cancelled ones cannot be added.</value>
+  </data>
+  <data name="Error.PathSlotsOverlap" xml:space="preserve">
+    <value>Activities in the path overlap.</value>
+  </data>
+  <data name="Error.PathEmpty" xml:space="preserve">
+    <value>An empty path cannot be published.</value>
+  </data>
+  <data name="Error.PathHasReservations" xml:space="preserve">
+    <value>The path has bookings, so this change is not possible.</value>
+  </data>
+  <data name="Error.PathCancelled" xml:space="preserve">
+    <value>The path is cancelled.</value>
+  </data>
+  <data name="Error.PathNotCancelled" xml:space="preserve">
+    <value>The path is not cancelled.</value>
+  </data>
+  <data name="Error.PathRestoreTerms" xml:space="preserve">
+    <value>First restore the cancelled activities of this path.</value>
+  </data>
+  <data name="Error.PathPointsLimit" xml:space="preserve">
+    <value>A path can have at most 12 organisational points.</value>
+  </data>
+  <data name="Error.PathPointTimes" xml:space="preserve">
+    <value>A point must end after it starts.</value>
+  </data>
+  <data name="Error.PathPointNotFound" xml:space="preserve">
+    <value>Organisational point not found.</value>
+  </data>
+  <data name="Paths.Points" xml:space="preserve">
+    <value>Organisational points</value>
+  </data>
+  <data name="Paths.Points.Lead" xml:space="preserve">
+    <value>Welcome, lunch, exhibition — plan items without booking or places. They may overlap activities and are saved straight away.</value>
+  </data>
+  <data name="Paths.Points.Empty" xml:space="preserve">
+    <value>The path has no points yet.</value>
+  </data>
+  <data name="Paths.Points.Start" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Paths.Points.End" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Paths.Points.Place" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Paths.Points.Add" xml:space="preserve">
+    <value>Add point</value>
+  </data>
+  <data name="Paths.Points.Save" xml:space="preserve">
+    <value>Save point</value>
+  </data>
+  <data name="Paths.Points.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Paths.Points.Remove" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Paths.Points.RemoveQuestion" xml:space="preserve">
+    <value>Do you want to delete the point?</value>
+  </data>
+  <data name="Paths.Points.Saved" xml:space="preserve">
+    <value>The point has been saved.</value>
+  </data>
+  <data name="Paths.Points.Removed" xml:space="preserve">
+    <value>The point has been deleted.</value>
+  </data>
+  <data name="Paths.Points.CopyFrom" xml:space="preserve">
+    <value>Copy points from a path on this day</value>
+  </data>
+  <data name="Paths.Points.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Paths.Points.Copied" xml:space="preserve">
+    <value>Points copied: {0}. Points with the same name and times were skipped.</value>
+  </data>
+  <data name="Paths.Banner" xml:space="preserve">
+    <value>Path banner</value>
+  </data>
+  <data name="Paths.Banner.Saved" xml:space="preserve">
+    <value>The banner has been saved.</value>
+  </data>
+  <data name="Error.ImageUnavailable" xml:space="preserve">
+    <value>This image cannot be used. Upload it again.</value>
+  </data>
+  <data name="Program.Chip.Paths" xml:space="preserve">
+    <value>Paths</value>
+  </data>
+  <data name="Program.Paths" xml:space="preserve">
+    <value>Paths</value>
+  </data>
+  <data name="Program.PathPages" xml:space="preserve">
+    <value>Pages of paths</value>
+  </data>
+  <data name="Program.Path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Program.Path.Activities" xml:space="preserve">
+    <value>activities: {0}</value>
+  </data>
+  <data name="Program.Path.Meeting" xml:space="preserve">
+    <value>meeting point: {0}</value>
+  </data>
+  <data name="Program.Path.Free" xml:space="preserve">
+    <value>Places left: {0}</value>
+  </data>
+  <data name="Program.Path.Exclusive" xml:space="preserve">
+    <value>Exclusive for one group</value>
+  </data>
+  <data name="Program.Path.NoLimit" xml:space="preserve">
+    <value>No limit of places</value>
+  </data>
+  <data name="Program.Path.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Program.Path.Hours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Program.Path.MeetingLabel" xml:space="preserve">
+    <value>Meeting point</value>
+  </data>
+  <data name="Program.Path.MeetingAt" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Program.Path.Who" xml:space="preserve">
+    <value>Who can book</value>
+  </data>
+  <data name="Program.Path.Who.All" xml:space="preserve">
+    <value>Groups and individuals</value>
+  </data>
+  <data name="Program.Path.Who.Group" xml:space="preserve">
+    <value>Groups (schools, institutions)</value>
+  </data>
+  <data name="Program.Path.Who.Private" xml:space="preserve">
+    <value>Individuals</value>
+  </data>
+  <data name="Program.Path.Who.None" xml:space="preserve">
+    <value>No booking</value>
+  </data>
+  <data name="Program.Path.Booking" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="Program.Path.ExclusiveHint" xml:space="preserve">
+    <value>The first booking takes the whole path.</value>
+  </data>
+  <data name="Program.Path.LimitedHint" xml:space="preserve">
+    <value>The path takes several bookings until places run out.</value>
+  </data>
+  <data name="Program.Path.Plan" xml:space="preserve">
+    <value>Path plan</value>
+  </data>
+  <data name="Activity.InPaths" xml:space="preserve">
+    <value>Part of the path:</value>
+  </data>
+  <data name="Program.Path.RegistrationOpen" xml:space="preserve">
+    <value>Booking is open until {0}.</value>
+  </data>
+  <data name="Reserve.Path.Button" xml:space="preserve">
+    <value>Book the path</value>
+  </data>
+  <data name="Reserve.Path.NotFound" xml:space="preserve">
+    <value>Path not found</value>
+  </data>
+  <data name="Reserve.Path.Existing" xml:space="preserve">
+    <value>You already have bookings for this path: {0}. You can add another one, e.g. for another class.</value>
+  </data>
+  <data name="Reserve.Path.BackToActivity" xml:space="preserve">
+    <value>Back to the path</value>
+  </data>
+  <data name="Reserve.Path.Blocker.Full" xml:space="preserve">
+    <value>There are no free places on this path.</value>
+  </data>
+  <data name="Reserve.Path.Blocker.Closed" xml:space="preserve">
+    <value>Booking for this path is closed or its activities have already started.</value>
+  </data>
+  <data name="Reserve.Path.Blocker.NotReservable" xml:space="preserve">
+    <value>This path does not take bookings.</value>
+  </data>
+  <data name="Reserve.Path.Error.NotFound" xml:space="preserve">
+    <value>Path not found.</value>
+  </data>
+  <data name="Reserve.Path.Error.RegistrationUnavailable" xml:space="preserve">
+    <value>Booking for this path is closed or its activities have already started.</value>
+  </data>
+  <data name="Reserve.Path.Error.ReservationKindNotAllowed" xml:space="preserve">
+    <value>This booking type is not available for this path.</value>
+  </data>
+  <data name="Reserve.Error.PathCancelled" xml:space="preserve">
+    <value>The path has been cancelled, so this booking can no longer be changed.</value>
+  </data>
+  <data name="Mine.Status.PathCancelled" xml:space="preserve">
+    <value>Path cancelled</value>
+  </data>
+  <data name="Mine.Path.Plan" xml:space="preserve">
+    <value>Path plan (activities: {0})</value>
+  </data>
+  <data name="Mine.Path.NoPlaces" xml:space="preserve">
+    <value>There are not enough free places on the path or its activities to increase the number of people.</value>
+  </data>
+  <data name="Desk.TermPaths" xml:space="preserve">
+    <value>Paths with this session</value>
+  </data>
+  <data name="Desk.TermPaths.Hint" xml:space="preserve">
+    <value>Path bookings take places in this session but are not on the list below.</value>
+  </data>
+  <data name="Desk.TermPaths.Places" xml:space="preserve">
+    <value>places taken: {0}</value>
+  </data>
+  <data name="Desk.Path.Taken" xml:space="preserve">
+    <value>Taken, people: {0}</value>
+  </data>
+  <data name="Desk.Path.Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Desk.Path.NotFound" xml:space="preserve">
+    <value>Path not found</value>
+  </data>
+  <data name="Desk.Path.NotFoundHint" xml:space="preserve">
+    <value>This path does not exist, is not published or is outside your scope.</value>
+  </data>
+  <data name="Desk.Path.NoReservations" xml:space="preserve">
+    <value>Nobody has booked this path yet.</value>
+  </data>
+  <data name="Mine.Calendar" xml:space="preserve">
+    <value>Add to calendar (.ics)</value>
+  </data>
+  <data name="Mine.CalendarAll" xml:space="preserve">
+    <value>Download all to calendar</value>
+  </data>
+  <data name="Export.Download" xml:space="preserve">
+    <value>Schedule (.xlsx)</value>
+  </data>
+  <data name="Export.File" xml:space="preserve">
+    <value>schedule</value>
+  </data>
+  <data name="Export.Sheet" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="Export.MainEvent" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="Export.Date" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Export.Start" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Export.End" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Export.Building" xml:space="preserve">
+    <value>Building</value>
+  </data>
+  <data name="Export.Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="Export.OfferId" xml:space="preserve">
+    <value>Offer no.</value>
+  </data>
+  <data name="Export.Title" xml:space="preserve">
+    <value>Offer</value>
+  </data>
+  <data name="Export.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Export.Capacity" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="Export.Reserved" xml:space="preserve">
+    <value>Taken</value>
+  </data>
+  <data name="Export.Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Export.Kinds" xml:space="preserve">
+    <value>Booking type</value>
+  </data>
+  <data name="Export.Kinds.None" xml:space="preserve">
+    <value>no bookings</value>
+  </data>
+  <data name="Export.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Export.Status.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Export.Status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Export.Paths" xml:space="preserve">
+    <value>Paths</value>
+  </data>
+  <data name="Export.EventReservations" xml:space="preserve">
+    <value>Event bookings (.xlsx)</value>
+  </data>
+  <data name="Export.Reservations" xml:space="preserve">
+    <value>List of bookings (.xlsx)</value>
+  </data>
+  <data name="Export.ReservationsFile" xml:space="preserve">
+    <value>bookings</value>
+  </data>
+  <data name="Export.TermsSheet" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="Export.Path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Export.Place" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Export.ReservationId" xml:space="preserve">
+    <value>Booking no.</value>
+  </data>
+  <data name="Export.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Export.Person" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Export.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Export.Participants" xml:space="preserve">
+    <value>Participants</value>
+  </data>
+  <data name="Export.Guardians" xml:space="preserve">
+    <value>Guardians</value>
+  </data>
+  <data name="Export.Places" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="Export.Institution" xml:space="preserve">
+    <value>Institution</value>
+  </data>
+  <data name="Export.InstitutionAddress" xml:space="preserve">
+    <value>Institution address</value>
+  </data>
+  <data name="Export.GroupDescription" xml:space="preserve">
+    <value>Group description</value>
+  </data>
+  <data name="Export.BusParking" xml:space="preserve">
+    <value>Coach parking</value>
+  </data>
+  <data name="Export.Yes" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="Export.CreatedAt" xml:space="preserve">
+    <value>Booked at</value>
+  </data>
+  <data name="Export.Note" xml:space="preserve">
+    <value>Cancellation note</value>
+  </data>
+  <data name="Error.LimitHasReservations" xml:space="preserve">
+    <value>The limit cannot be removed from a date that has bookings.</value>
+  </data>
+  <data name="Error.OfferInActivePath" xml:space="preserve">
+    <value>Another date of this activity belongs to an active path, so the last active date cannot be deleted. Remove it from the path or cancel the path first.</value>
+  </data>
+  <data name="Reserve.Blocker.PrivateReserved" xml:space="preserve">
+    <value>You already have a private booking. You can change the number of people on the My bookings page.</value>
+  </data>
+  <data name="Reserve.Error.PrivateReservationExists" xml:space="preserve">
+    <value>You already have a private booking. You can change the number of people on the My bookings page.</value>
+  </data>
+  <data name="Grid.Busy" xml:space="preserve">
+    <value>Occupied</value>
+  </data>
+  <data name="Error.SlotInPast" xml:space="preserve">
+    <value>A session cannot be planned or moved to a day that has already passed.</value>
+  </data>
+  <data name="Mine.RegistrationClosed" xml:space="preserve">
+    <value>Registration is closed. You can only reduce the number of people now.</value>
+  </data>
+  <data name="Export.All" xml:space="preserve">
+    <value>all</value>
+  </data>
+  <data name="Error.SlotChanged" xml:space="preserve">
+    <value>Someone has changed this session in the meantime. The list shows the current data and your values are still in the form. Check them and save again.</value>
+  </data>
+  <data name="Plan.Changed" xml:space="preserve">
+    <value>Someone changed the terms of this activity.</value>
+  </data>
+  <data name="Plan.Refresh" xml:space="preserve">
+    <value>Refresh terms</value>
+  </data>
+  <data name="Error.KindHasReservations" xml:space="preserve">
+    <value>There are reservations of this kind, so it cannot be turned off. Cancel those reservations first.</value>
+  </data>
+  <data name="Plan.OnlyCancel.Reservations" xml:space="preserve">
+    <value>This date has bookings, so it can only be cancelled.</value>
+  </data>
+  <data name="Plan.OnlyCancel.Path" xml:space="preserve">
+    <value>This date is part of a path, so it can only be cancelled.</value>
+  </data>
+  <data name="Program.OnlyGroups" xml:space="preserve">
+    <value>Groups only (schools, institutions)</value>
+  </data>
+  <data name="Program.OnlyPrivate" xml:space="preserve">
+    <value>Individuals only</value>
+  </data>
+  <data name="Plan.CancelPublicNote" xml:space="preserve">
+    <value>Message (shown in the programme and in the e-mail to the people booked)</value>
+  </data>
+  <data name="Plan.OnlyCancel.History" xml:space="preserve">
+    <value>This date has already had bookings or waiting-list entries, so it can only be cancelled.</value>
+  </data>
+  <data name="Plan.KeptForHistory" xml:space="preserve">
+    <value>This date had bookings, so it stays in the plan as cancelled.</value>
+  </data>
+  <data name="Error.SlotHasHistory" xml:space="preserve">
+    <value>This date has already had bookings or waiting-list entries, so it stays in the plan to keep their history. You can cancel it.</value>
+  </data>
+  <data name="Export.TermState" xml:space="preserve">
+    <value>Date status</value>
+  </data>
+</root>

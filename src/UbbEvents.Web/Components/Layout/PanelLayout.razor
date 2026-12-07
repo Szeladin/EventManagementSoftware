@@ -1,0 +1,87 @@
+﻿@inherits LayoutComponentBase
+@using UbbEvents.Web.Formatting
+@inject IAuthorizationService Authorization
+
+<SkipLink />
+
+<div class="panel">
+    <aside class="panel-side">
+        <a class="panel-brand" href="">
+            <img class="panel-brand__logo" src="@Assets["img/ubb-logo-white.svg"]" alt="@L["Brand.University"]" width="190" height="34" />
+            <span class="panel-brand__app">@L["Brand.App"]</span>
+        </a>
+        <button type="button" class="panel-menu-btn" aria-expanded="false" aria-controls="panel-menu" aria-label="@L["Nav.Menu"]" data-menu-toggle>
+            <svg class="panel-menu-btn__open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+            <svg class="panel-menu-btn__close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+        </button>
+        <div class="panel-menu" id="panel-menu">
+            <nav class="panel-nav" aria-label="@L["Nav.Panel"]">
+                <AuthorizeView Policy="@Policies.Panel">
+                    <NavLink href="admin" Match="NavLinkMatch.All">@L["Panel.Dashboard"]</NavLink>
+                </AuthorizeView>
+                @foreach (var group in groups)
+                {
+                    <details class="panel-nav__group" open data-panel-group="@group.Key">
+                        <summary class="panel-nav__title">
+                            <span>@L[$"Panel.Group.{group.Key}"]</span>
+                            <svg class="panel-nav__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                        </summary>
+                        @foreach (var section in group.Sections)
+                        {
+                            <NavLink href="@section.Href">@L[$"Panel.{section.Key}"]</NavLink>
+                        }
+                    </details>
+                }
+                <details class="panel-nav__group" open data-panel-group="MyAccount">
+                    <summary class="panel-nav__title">
+                        <span>@L["Panel.MyAccount"]</span>
+                        <svg class="panel-nav__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                    </summary>
+                    <NavLink href="Account/Manage">@L["Panel.AccountSettings"]</NavLink>
+                    <ProgramNavLink>@L["Panel.PublicProgram"]</ProgramNavLink>
+                </details>
+            </nav>
+            <AuthorizeView>
+                <div class="user-badge user-badge--dark panel-user">
+                    <UserBadge Name="@AccountName.Of(context.User)" />
+                </div>
+            </AuthorizeView>
+        </div>
+    </aside>
+
+    <div class="panel-main">
+        <header class="panel-top">
+            <span class="panel-top__title">@L["Nav.Panel"]</span>
+            <div class="panel-top__actions">
+                <LangSwitch />
+                <form action="Account/Logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="" />
+                    <button type="submit" class="btn btn-ghost btn-sm">@L["Auth.Logout"]</button>
+                </form>
+            </div>
+        </header>
+        <PanelAccessNotice />
+        <main class="panel-content" id="main-content" tabindex="-1">
+            @Body
+        </main>
+    </div>
+</div>
+
+<AccessGuard @rendermode="RenderModes.Panel" />
+
+<div id="blazor-error-ui" data-nosnippet>
+    @L["Error.Unexpected"]
+    <a href="." class="reload">@L["Error.Reload"]</a>
+    <button type="button" class="dismiss" aria-label="@L["Error.Dismiss"]">🗙</button>
+</div>
+
+@code {
+    private IReadOnlyList<PanelGroup> groups = [];
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync() =>
+        groups = await PanelSections.VisibleAsync(Authorization, (await AuthenticationState).User);
+}

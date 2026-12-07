@@ -1,0 +1,30 @@
+﻿<span class="badge @Style badge-dot text-wrap text-start" id="program-registration">@Text</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public TimeWindowState State { get; set; }
+
+    [Parameter]
+    public DateOnly? OpensOn { get; set; }
+
+    [Parameter]
+    public DateOnly? ClosesOn { get; set; }
+
+    [Parameter]
+    public string OpenText { get; set; } = "Program.Registration.Open";
+
+    private string Text => State switch
+    {
+        TimeWindowState.Open => T[OpenText, DateText.Day(ClosesOn!.Value)],
+        TimeWindowState.Scheduled => T["Program.Registration.Scheduled", DateText.Day(OpensOn!.Value)],
+        TimeWindowState.Closed => T["Program.Registration.Closed"],
+        _ => T["Program.Registration.NotSet"],
+    };
+
+    private string Style => State switch
+    {
+        TimeWindowState.Open => "badge-ok",
+        TimeWindowState.Closed => "badge-mute",
+        _ => "badge-info",
+    };
+}

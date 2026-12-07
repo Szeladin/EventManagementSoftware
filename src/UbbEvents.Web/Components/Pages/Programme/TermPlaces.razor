@@ -1,0 +1,34 @@
+﻿@if (Term.IsCancelled)
+{
+    <span class="badge badge-err">@T["Program.Cancelled"]</span>
+    @if (Term.CancellationMessage is { } note)
+    {
+        <span class="small d-block mt-1">@note</span>
+    }
+}
+else if (Term.OnlyInPath)
+{
+    <span class="badge badge-info">@T["Program.OnlyInPath"]</span>
+}
+else if (!Term.AcceptsReservations)
+{
+    <span class="badge badge-info">@T["Program.OpenAccess"]</span>
+}
+else if (Term.FreePlaces == 0)
+{
+    <span class="badge badge-err">@T["Program.Full"]</span>
+}
+else
+{
+    <span class="small fw-bold d-block mb-1">@T["Program.Free", Term.FreePlaces, Term.Capacity!]</span>
+    <span class="places-bar" aria-hidden="true"><span style="width: @ProgramText.Taken(Term)%"></span></span>
+}
+@if (ProgramText.OnlyKind(Term) is { } only)
+{
+    <span class="small text-muted-ubb d-block mt-1">@T[only]</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ProgramTerm Term { get; set; } = default!;
+}

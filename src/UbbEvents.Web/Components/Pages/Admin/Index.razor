@@ -1,0 +1,44 @@
+﻿@page "/admin"
+@attribute [Authorize(Policy = Policies.Panel)]
+
+@using UbbEvents.Web.Components.Pages.Admin.Clauses
+@inject IAuthorizationService Authorization
+
+<PageTitle>@T["Dashboard.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Dashboard.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Dashboard.Lead"]</p>
+</div>
+
+<AuthorizeView Policy="@Policies.Admin" Context="_">
+    <ClauseWarning />
+</AuthorizeView>
+
+@foreach (var group in groups)
+{
+    <section class="mb-4" aria-labelledby="group-@group.Key">
+        <h2 class="h4 mb-3" id="group-@group.Key">@L[$"Panel.Group.{group.Key}"]</h2>
+        <div class="row g-3">
+            @foreach (var section in group.Sections)
+            {
+                <div class="col-sm-6 col-xl-3">
+                    <a class="card card-link p-4 h-100" href="@section.Href">
+                        <span class="h3 mb-2">@L[$"Panel.{section.Key}"]</span>
+                        <span class="text-muted-ubb">@T[$"Dashboard.{section.Key}"]</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<PanelGroup> groups = [];
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync() =>
+        groups = await PanelSections.VisibleAsync(Authorization, (await AuthenticationState).User);
+}

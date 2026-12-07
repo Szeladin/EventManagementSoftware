@@ -1,0 +1,133 @@
+﻿@page "/admin/users"
+@attribute [Authorize(Policy = Policies.Admin)]
+@rendermode RenderModes.Panel
+
+@inject ListAccounts Accounts
+@inject ListRoles Roles
+
+<PageTitle>@T["Accounts.Title"]</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-1">@T["Accounts.Title"]</h1>
+    <p class="text-muted-ubb mb-0">@T["Accounts.Lead"]</p>
+</div>
+
+<form class="card p-3 mb-3" @onsubmit="SearchAsync">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="u-search">@T["Accounts.SearchLabel"]</label>
+            <input id="u-search" type="search" class="form-control" maxlength="100" @bind="search" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="u-role">@T["Accounts.RoleFilter"]</label>
+            <select id="u-role" class="form-select" @bind="role">
+                <option value="">@T["Accounts.AllRoles"]</option>
+                @foreach (var item in roles)
+                {
+                    <option value="@item.Name"><RoleName Name="@item.Name" /></option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary">@T["Accounts.Search"]</button>
+        </div>
+    </div>
+</form>
+
+@if (items is null)
+{
+    <p class="text-muted-ubb">@T["Common.Loading"]</p>
+}
+else if (items.Count == 0)
+{
+    <p class="text-muted-ubb">@T["Accounts.Empty"]</p>
+}
+else
+{
+    <div class="card p-0 table-responsive mb-3">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">@T["Accounts.Col.Name"]</th>
+                    <th scope="col">@T["Accounts.Col.Email"]</th>
+                    <th scope="col">@T["Accounts.Col.Roles"]</th>
+                    <th scope="col">@T["Common.Status"]</th>
+                    <th scope="col"><span class="visually-hidden">@T["Common.Actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items)
+                {
+                    <tr @key="item.Id">
+                        <td class="fw-semibold cell-name">@item.FirstName @item.LastName</td>
+                        <td class="cell-name">@item.Email</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var name in item.Roles)
+                                {
+                                    <span class="badge @(BuiltInRoles.Is(name, BuiltInRoles.User) ? "badge-mute" : "badge-info")"><RoleName Name="@name" /></span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                <AccountBadges Account="item" />
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" href="admin/users/@item.Id">@T["Accounts.Open"]</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <span class="text-muted-ubb small">@T["Accounts.Shown", items.Count, total]</span>
+        @if (items.Count < total)
+        {
+            <button type="button" class="btn btn-outline-primary btn-sm" disabled="@busy" @onclick="LoadMoreAsync">@T["Accounts.More"]</button>
+        }
+    </div>
+}
+
+@code {
+    private const int PageSize = 25;
+
+    private IReadOnlyList<RoleItem> roles = [];
+    private List<AccountListItem>? items;
+    private int total;
+    private string? search;
+    private string? role;
+    private AccountQuery applied = new(null, null, 0, PageSize);
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        roles = await Roles.ExecuteAsync();
+        await SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        applied = new AccountQuery(search, role, 0, PageSize);
+        var page = await Accounts.ExecuteAsync(applied);
+        items = [.. page.Items];
+        total = page.Total;
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var page = await Accounts.ExecuteAsync(applied with { Skip = items!.Count });
+        items.AddRange(page.Items.Where(item => !items.Exists(shown => shown.Id == item.Id)));
+        total = page.Total;
+        busy = false;
+    }
+}

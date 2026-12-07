@@ -1,0 +1,54 @@
+﻿@page "/Account/Manage/ResetAuthenticator"
+
+@using UbbEvents.Application.Common
+
+@inject ResetTwoFactorKey ResetTwoFactorKey
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>@A["ResetAuthenticator.Title"]</PageTitle>
+
+<StatusMessage Message="@message" />
+<h3>@A["ResetAuthenticator.Title"]</h3>
+<div class="alert alert-warning" role="alert">
+    <p>
+        <strong>@A["ResetAuthenticator.Warning"]</strong>
+    </p>
+    <p>
+        @A["ResetAuthenticator.Text"]
+    </p>
+</div>
+<EditForm Model="Input" FormName="reset-authenticator" OnValidSubmit="OnSubmitAsync" method="post">
+    <DataAnnotationsValidator />
+    <PasswordField Input="Input" />
+    <button class="btn btn-danger" type="submit">@A["ResetAuthenticator.Title"]</button>
+</EditForm>
+
+@code {
+    private string? message;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private PasswordInput Input { get; set; } = default!;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task OnSubmitAsync()
+    {
+        var result = await ResetTwoFactorKey.ExecuteAsync(Input.Password);
+        if (result.Error == AppErrors.IncorrectPassword)
+        {
+            message = "Error.IncorrectPassword";
+            return;
+        }
+
+        if (!result.Succeeded)
+        {
+            RedirectManager.RedirectToInvalidUser(HttpContext);
+            return;
+        }
+
+        RedirectManager.RedirectToWithStatus("Account/Manage/EnableAuthenticator", "Status.AuthenticatorReset", HttpContext);
+    }
+}
